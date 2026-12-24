@@ -4,15 +4,9 @@ use super::{Center, Msg, Page, Step, parts};
 use crate::pages;
 use hale_ui::{Words, prelude::*, pressable, tokens::LINE_FOCUS, tokens::LINE_REST};
 
-/// The width of the list. The longest word of both languages fits, so that the content of every page
-/// begins at the same place.
-const LIST: f32 = 116.0;
-
 /// The whole window.
 pub(super) fn window(app: &Center, env: &Env) -> Node<Msg> {
-    // Grows with the window, so that the content of a large one does not stick to its edge.
-    let side = (env.width * 0.06).clamp(32.0, 120.0);
-    let gap = (env.width * 0.05).clamp(32.0, 88.0);
+    let (side, gap) = parts::margins(env);
     // Above the content, the height of the line, and below it. A quarter of a small screen is lower than
     // the smallest window, and the list has to fit there as well.
     let (top, high, under) = match env.height {
@@ -24,7 +18,7 @@ pub(super) fn window(app: &Center, env: &Env) -> Node<Msg> {
     let first = top + if parts::is_narrow(env) { 1.0 } else { 7.0 };
     let content = pages::draw(app, env).pad_each(gap, top, side, 28.0);
     let list = column(Page::ALL.map(|p| word(app, p))).gap(if env.height < 400.0 { 0.0 } else { 4.0 });
-    let list = list.width(side + LIST);
+    let list = list.width(side + parts::LIST);
     let line = foot(app, env).width(FILL).height(high);
     let upper = row([list.pad_each(side, first, 0.0, 0.0).align(Align::Start), scroll("page", content)]).fill();
     let lower = stack([line]).width(FILL).pad_each(side, 0.0, side, under);

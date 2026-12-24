@@ -8,9 +8,25 @@ pub const READABLE: f32 = 640.0;
 /// The width of the names in a list of facts.
 const NAMES: f32 = 148.0;
 
+/// The width of the list at the left. The longest word of both languages fits, so that the content of
+/// every page begins at the same place.
+pub const LIST: f32 = 116.0;
+
 /// A window near its smallest size.
 pub fn is_narrow(env: &Env) -> bool {
     env.width < 900.0
+}
+
+/// The distance to the edge of the window, and that between the list and the content. Both grow with the
+/// window, so that the content of a large one does not stick to its edge.
+pub fn margins(env: &Env) -> (f32, f32) {
+    ((env.width * 0.06).clamp(32.0, 120.0), (env.width * 0.05).clamp(32.0, 88.0))
+}
+
+/// How much of the window is left for the content.
+pub fn room(env: &Env) -> f32 {
+    let (side, gap) = margins(env);
+    env.width - 2.0 * side - LIST - gap
 }
 
 /// The one sentence a page begins with.

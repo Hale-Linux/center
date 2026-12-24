@@ -98,7 +98,7 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
         column([name, modes(app), hint]).gap(12.0).width(FILL)
     });
     // The switch brings a distance of its own above and below.
-    let facts = [Some(about(&app.assistant)), known.then(|| brake(app)), modes];
+    let facts = [Some(about(&app.assistant)), known.then(|| brake(app, env)), modes];
     parts::page([
         Some(parts::opening(env, title, more)),
         parts::news(app),
@@ -126,7 +126,7 @@ fn about(assistant: &Known<Assistant>) -> Node<Msg> {
 }
 
 /// The emergency brake: off stops everything the assistant is doing, at once.
-fn brake(app: &Center) -> Node<Msg> {
+fn brake(app: &Center, env: &Env) -> Node<Msg> {
     let locked = app.mode == Known::Yes(Mode::Locked);
     let stopping = app.jobs.iter().any(|j| j.deed == Deed::Stop);
     let deed = if locked { Deed::Mode(Mode::Hybrid) } else { Deed::Stop };
@@ -149,8 +149,9 @@ fn brake(app: &Center) -> Node<Msg> {
     )
     .detail(words)
     .enabled(!stopping && app.wanted_mode().is_none());
-    // The switch keeps a distance to its own edge; its words belong in line with everything else.
-    switch.shift(-INSET, 0.0).max_width(parts::READABLE + 2.0 * INSET)
+    // The switch keeps a distance to its own edges; its words and its ring belong in line with everything
+    // else, so it sticks out at both sides.
+    switch.width(parts::READABLE.min(parts::room(env)) + 2.0 * INSET).shift(-INSET, 0.0)
 }
 
 /// The three levels. The one in force has the heavy line at its side.
