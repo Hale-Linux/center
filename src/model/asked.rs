@@ -36,7 +36,8 @@ impl Asked {
         }
     }
 
-    fn is_memo(&self) -> bool {
+    /// Whether it was the assistant, and not something that calls itself so.
+    pub fn is_memo(&self) -> bool {
         self.known && self.who == "Memo"
     }
 }

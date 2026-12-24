@@ -192,8 +192,10 @@ fn way_back(app: &Center, e: &Event) -> Option<Words> {
         (State::Done, Undo::No) => Some(t("Geri alınamaz", "It cannot be undone")),
         (State::Done, Undo::Yes) if e.is_about_point() && e.action == "create" => {
             let gone = t("Geri alınırsa bu geri dönüş noktası silinir.", "Undoing it deletes this restore point.");
-            // Whoever has just made one may take it back without the password.
-            Some(if app.now() - e.time < YOUNG { gone } else { and(gone, sure) })
+            // Whoever has just made one may take it back without the password, as long as it is the newest.
+            let newer = |x: &Event| x.is_about_point() && x.action == "create" && x.time > e.time;
+            let replaced = [&app.events, &app.history.events].into_iter().filter_map(Known::get).flatten().any(newer);
+            Some(if app.now() - e.time < YOUNG && !replaced { gone } else { and(gone, sure) })
         }
         (State::Done, Undo::Yes) if e.is_about_point() => Some(and(t("Geri alınabilir.", "It can be undone."), sure)),
         // As long as it waits for the restart, only the wait is called off.
@@ -224,9 +226,10 @@ fn details(app: &Center, e: &Event) -> Node<Msg> {
     };
     let mut rows = vec![fact(t("Kim", "Who"), by(e))];
     if let Some(a) = &e.asked {
-        // The person used a program of the system for it: which one.
         if a.known && e.actor == Actor::User && !["", "Hale"].contains(&a.who.as_str()) {
-            rows.push(fact(t("Nereden", "From"), same(a.who.clone())));
+            // What the assistant wanted, the person wants now. Anything else is the program the person used.
+            let name = if a.is_memo() { t("İlk isteyen", "First asker") } else { t("Nereden", "From") };
+            rows.push(fact(name, same(a.who.clone())));
         }
         if !a.account.is_empty() {
             rows.push(fact(t("Hesap", "Account"), same(a.account.clone())));

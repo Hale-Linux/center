@@ -106,6 +106,19 @@ fn the_reason_is_that_of_the_program_and_never_of_the_person() {
     with(&[ask]).shows("İstek");
 }
 
+/// `Retry` keeps the first asker and his reason; who wants it now is the person.
+#[test]
+fn what_the_person_asks_for_once_more_still_names_the_first_asker() {
+    let one = event("1", 0, "user", ["Yazıcı eklendi", "The printer was added", "", ""], "done", "no");
+    let mut one: serde_json::Value = serde_json::from_str(&by(&one, "Memo", true, "")).unwrap();
+    one["reason"] = "Yazıcı ağda görünüyor.".into();
+    let play = with(&[one.to_string()]);
+    for text in ["Sen", "İlk isteyen", "Memo’nun verdiği gerekçe", "“Yazıcı ağda görünüyor.”"] {
+        play.shows(text);
+    }
+    play.hides("Nereden");
+}
+
 #[test]
 fn a_restore_point_is_only_taken_back_with_the_password() {
     let point = |ago: i64, action: &str| {
@@ -121,6 +134,11 @@ fn a_restore_point_is_only_taken_back_with_the_password() {
     let play = with(&[point(minute, "create")]);
     play.shows("Geri alınırsa bu geri dönüş noktası silinir.");
     play.hides("parolanı ister");
+    // Unless there is a newer one by now.
+    let newer = point(0, "create").replace(r#""id":"1""#, r#""id":"2""#);
+    let mut play = with(&[point(minute, "create")]);
+    play.change(Heard::Flow, |w| w.flow = Ok(list(&[newer, point(minute, "create")])));
+    play.shows("Geri alınırsa bu geri dönüş noktası silinir. Onay ekranı parolanı ister.");
     with(&[point(minute, "rollback")]).shows("Geri alınabilir. Onay ekranı parolanı ister.");
 }
 
