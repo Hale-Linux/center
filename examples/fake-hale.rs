@@ -3,8 +3,8 @@
 //!
 //!     DBUS_SYSTEM_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS hale-center & cargo run --example fake-hale
 //!
-//! Whatever needs approval is approved two seconds after the approval screen would have opened, and a
-//! download takes six seconds.
+//! Whatever needs approval is approved six seconds after the approval screen would have opened, and a
+//! download takes eighteen: long enough to look at both, or to take a picture on a busy machine.
 
 #[path = "../tests/fake/mod.rs"]
 mod fake;
@@ -59,16 +59,16 @@ fn main() {
         if !calls.iter().any(|c| c == "ShowApproval") {
             continue;
         }
-        sleep(Duration::from_secs(2));
+        sleep(Duration::from_secs(6));
         let Some(action) = approved(&shared) else { continue };
         for name in ["PendingChanged", "EventsChanged"] {
             signal(&system, SYSTEM, name);
         }
         if action == "bootc_upgrade" {
             for i in 1..20u64 {
-                sleep(Duration::from_millis(300));
+                sleep(Duration::from_millis(900));
                 let bytes = TOTAL / 20 * i;
-                shared.now().events[0]["progress"] = json!({"part": i as f64 / 20.0, "bytes": bytes, "total": TOTAL, "rate": 41_000_000, "eta": (20 - i) * 3 / 10});
+                shared.now().events[0]["progress"] = json!({"part": i as f64 / 20.0, "bytes": bytes, "total": TOTAL, "rate": 69_000_000, "eta": (20 - i) * 9 / 10});
                 signal(&system, SYSTEM, "EventsChanged");
             }
         }
