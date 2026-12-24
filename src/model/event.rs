@@ -1,6 +1,6 @@
 //! What was done, what waits, and the answers to requests.
 
-use super::{Asked, IMAGE_TOOL, Trouble, cut, read, shorten};
+use super::{Asked, IMAGE_TOOL, Trouble, cut, list, read, shorten, title};
 use hale_ui::Words;
 use serde::{Deserialize, Deserializer, de::DeserializeOwned};
 
@@ -175,11 +175,11 @@ impl Event {
 
 /// Reads a list of events; a service without any may say `null`.
 pub fn events(json: &str) -> Result<Vec<Event>, Trouble> {
-    let mut all = read::<Option<Vec<Event>>>(json)?.unwrap_or_default();
+    let mut all: Vec<Event> = list(read(json)?);
     all.retain(|e| !e.id.is_empty() && !e.title.is_empty());
     all.truncate(MOST_EVENTS);
     for e in &mut all {
-        shorten(&mut e.title, TITLE);
+        title(&mut e.title, TITLE);
         shorten(&mut e.detail, DETAIL);
         cut(&mut e.reason, REASON);
         e.asked.iter_mut().for_each(Asked::shorten);
@@ -202,10 +202,10 @@ pub struct Pending {
 
 /// Reads the list of what waits.
 pub fn pending(json: &str) -> Result<Vec<Pending>, Trouble> {
-    let mut all = read::<Option<Vec<Pending>>>(json)?.unwrap_or_default();
+    let mut all: Vec<Pending> = list(read(json)?);
     all.truncate(MOST_EVENTS);
     for p in &mut all {
-        shorten(&mut p.title, TITLE);
+        title(&mut p.title, TITLE);
         p.asked.iter_mut().for_each(Asked::shorten);
     }
     Ok(all)
@@ -241,6 +241,13 @@ pub struct Answer {
     pub snapshot_id: String,
     /// What to tell the person.
     pub text: Words,
+}
+
+/// Reads the answer to a request.
+pub fn answer(json: &str) -> Result<Answer, Trouble> {
+    let mut answer: Answer = read(json)?;
+    shorten(&mut answer.text, DETAIL);
+    Ok(answer)
 }
 
 impl Answer {

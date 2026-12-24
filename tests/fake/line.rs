@@ -87,7 +87,18 @@ impl Side {
     /// The answer to a question.
     #[track_caller]
     pub fn ask(&mut self, ask: Ask) -> Told {
+        self.begin(ask);
+        self.answer()
+    }
+
+    /// Asks and does not wait for the answer.
+    pub fn begin(&mut self, ask: Ask) {
         self.computer.ask(ask);
+    }
+
+    /// The next answer.
+    #[track_caller]
+    pub fn answer(&mut self) -> Told {
         loop {
             match self.next() {
                 Told::Heard(heard) => self.heard.push(heard),

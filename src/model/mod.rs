@@ -11,13 +11,15 @@ mod rules;
 pub use asked::{Asked, reason_title};
 pub use assistant::{Assistant, Change};
 pub use event::{
-    Actor, Answer, Event, MOST_EVENTS, POINTS_TOOL, Pending, Progress, State, Status, Undo, events, merged, pending,
+    Actor, Answer, Event, MOST_EVENTS, POINTS_TOOL, Pending, Progress, State, Status, Undo, answer, events, merged,
+    pending,
 };
 pub use image::{IMAGE_TOOL, Image, Images};
-pub use rules::{Kind, Mode, Rules, Updates, Verdict};
+pub use rules::{Kind, Mode, Rules, Updates, Verdict, rules};
 
 use hale_ui::{Words, t};
 use serde::de::DeserializeOwned;
+use serde_json::Value;
 
 /// A longer answer is not read: nothing a person looks at is this large.
 const MOST: usize = 8 << 20;
@@ -109,6 +111,29 @@ pub(crate) fn cut(text: &mut String, most: usize) {
 pub(crate) fn shorten(words: &mut Words, most: usize) {
     cut(words.tr.to_mut(), most);
     cut(words.en.to_mut(), most);
+}
+
+/// The same for a name or a title, which also has to stay on its line: a program could end the line in its own
+/// name and go on with words that look like those of the window. What does not belong there is seen as `\u{fffd}`.
+pub(crate) fn one_line(text: &mut String, most: usize) {
+    let breaks = |c: char| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}');
+    if text.contains(breaks) {
+        *text = text.replace(breaks, "\u{fffd}");
+    }
+    cut(text, most);
+}
+
+/// The same for a title in both languages.
+pub(crate) fn title(words: &mut Words, most: usize) {
+    one_line(words.tr.to_mut(), most);
+    one_line(words.en.to_mut(), most);
+}
+
+/// Reads a list, which a service without anything to say may write as `null`. An entry without sense is left
+/// out: it shall not cost all the others.
+pub(crate) fn list<T: DeserializeOwned>(all: Option<Vec<Value>>) -> Vec<T> {
+    let read = |v| serde_json::from_value(v).inspect_err(|e| eprintln!("hale-center: an entry of a list: {e}")).ok();
+    all.unwrap_or_default().into_iter().filter_map(read).collect()
 }
 
 /// Reads the JSON of a service.

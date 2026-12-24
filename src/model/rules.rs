@@ -1,7 +1,9 @@
 //! What the assistant may do.
 
+use super::{Trouble, list, read, title};
 use hale_ui::Words;
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
+use serde_json::Value;
 
 /// How much the assistant may do alone, from strict to free.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -102,7 +104,24 @@ pub struct Rules {
     /// Whether new versions come by themselves.
     pub updates: Updates,
     /// The kinds of action, in the order to show them.
+    #[serde(deserialize_with = "kinds")]
     pub kinds: Vec<Kind>,
+}
+
+/// Reads the rules in force.
+pub fn rules(json: &str) -> Result<Rules, Trouble> {
+    let mut rules: Rules = read(json)?;
+    rules.kinds.truncate(MOST_KINDS);
+    rules.kinds.iter_mut().for_each(|k| title(&mut k.title, TITLE));
+    Ok(rules)
+}
+
+/// Far more kinds of action than there are, and a longer name than any of them has.
+const MOST_KINDS: usize = 60;
+const TITLE: usize = 120;
+
+fn kinds<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<Kind>, D::Error> {
+    Option::<Vec<Value>>::deserialize(d).map(list)
 }
 
 impl Rules {

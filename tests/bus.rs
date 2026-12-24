@@ -196,6 +196,71 @@ fn errors_have_a_meaning() {
     assert!(begin.elapsed() < Duration::from_secs(2));
 }
 
+/// It takes a question and never answers.
+struct Stuck(mpsc::Sender<()>);
+
+#[interface(name = "org.halelinux.System1")]
+impl Stuck {
+    async fn get_mode(&self) -> String {
+        self.0.send(()).unwrap();
+        std::future::pending().await
+    }
+}
+
+#[test]
+fn a_service_or_a_bus_that_dies_in_the_middle_holds_nothing_up() {
+    let bus = Daemon::start("dies");
+    let (tell, asked) = mpsc::channel();
+    let stuck = |address: &str| {
+        let service = Builder::address(address).name(SYSTEM.0).serve_at(SYSTEM.1, Stuck(tell.clone()));
+        zbus::block_on(service.build()).unwrap()
+    };
+    // Without the number of this one bus, which the address of the real one does not have either.
+    let place = bus.address.split(',').next().unwrap().to_owned();
+    let mut side = Side::at(&place);
+    let service = stuck(&bus.address);
+    side.begin(Ask::Mode);
+    asked.recv_timeout(Duration::from_secs(10)).unwrap();
+    let begin = Instant::now();
+    zbus::block_on(service.close()).unwrap();
+    assert!(matches!(side.answer(), Told::Mode(Err(Trouble::Silent | Trouble::Missing))));
+    let _service = stuck(&bus.address);
+    side.begin(Ask::Mode);
+    asked.recv_timeout(Duration::from_secs(10)).unwrap();
+    drop(bus);
+    let answer = side.answer();
+    assert!(matches!(answer, Told::Mode(Err(Trouble::Missing))), "{answer:?}");
+    assert!(begin.elapsed() < Duration::from_secs(5), "{:?}", begin.elapsed());
+    side.hears(Heard::Lost);
+    assert!(matches!(side.ask(Ask::Mode), Told::Mode(Err(Trouble::Missing))));
+    // It is back: the questions reach it again, and so does what it says by itself.
+    let bus = Daemon::start("dies");
+    let system = usual().system(&bus.address);
+    let answer = side.ask(Ask::Mode);
+    assert!(matches!(answer, Told::Mode(Ok(Mode::Hybrid))), "{answer:?}");
+    signal(&system, SYSTEM, "EventsChanged");
+    side.hears(Heard::Events);
+}
+
+#[test]
+fn nonsense_from_a_service_is_an_error_and_not_a_crash() {
+    let bus = Daemon::start("nonsense");
+    let shared = usual();
+    {
+        let mut s = shared.now();
+        s.mode = "root".into();
+        s.rules = Some(json!("free"));
+        s.images = json!([1, 2]);
+        s.events.insert(0, json!(["no event"]));
+    }
+    let _system = shared.system(&bus.address);
+    let mut side = Side::at(&bus.address);
+    assert!(matches!(side.ask(Ask::Mode), Told::Mode(Err(Trouble::Unknown))));
+    assert!(matches!(side.ask(Ask::Rules), Told::Rules(Err(Trouble::Failed(_)))));
+    assert!(matches!(side.ask(Ask::Images), Told::Images(Err(Trouble::Failed(_)))));
+    assert!(matches!(side.ask(Ask::Events(5)), Told::Events(Ok(all)) if all.len() == 2));
+}
+
 struct Prompt(mpsc::Sender<String>);
 
 #[interface(name = "org.kde.LogoutPrompt")]

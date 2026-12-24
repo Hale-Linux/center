@@ -4,7 +4,7 @@ mod world;
 
 use hale_center::{
     app::{Msg, Page},
-    bus::Heard,
+    bus::{Heard, Service},
     model::Mode,
     work::{Deed, Told},
 };
@@ -124,6 +124,20 @@ fn an_idle_window_never_wakes() {
             assert_eq!(play.asked(), [], "{page:?} asks");
         }
     }
+}
+
+#[test]
+fn a_window_that_lost_the_bus_tells_what_is_so_now() {
+    let mut play = open(Page::Status);
+    play.shows("Her şey yolunda.");
+    play.asked();
+    play.change(Heard::Lost, |w| *w = World { asked: Vec::new(), ..World::broken() });
+    play.shows("Sistemin bir parçası çalışmıyor.");
+    assert!(play.asked().len() < 12);
+    play.stage.advance(600_000.0);
+    assert_eq!(play.asked(), [], "it does not ask again and again");
+    play.change(Heard::Owner(Service::System, true), |w| *w = World { asked: Vec::new(), ..World::ordinary() });
+    play.shows("Her şey yolunda.");
 }
 
 #[test]

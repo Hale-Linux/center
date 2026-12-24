@@ -1,7 +1,7 @@
 //! haled: the only one that changes the computer. Section 3.3 of CONTRACTS.md.
 
 use super::{Bus, Peer, Service};
-use crate::model::{Answer, Event, Mode, Pending, Rules, Status, Trouble, events, pending, read};
+use crate::model::{Answer, Event, Mode, Pending, Rules, Status, Trouble, answer, events, pending, rules};
 use std::{
     thread,
     time::{Duration, Instant},
@@ -31,7 +31,7 @@ impl System {
     }
 
     fn answer(&self, method: &str, of: &str) -> Result<Answer, Trouble> {
-        read(&self.0.call::<_, String>(&PEER, method, &of)?)
+        answer(&self.0.call::<_, String>(&PEER, method, &of)?)
     }
 
     /// What was done, newest first.
@@ -52,7 +52,7 @@ impl System {
 
     /// What the rules in force say about every kind of action.
     pub fn rules(&self) -> Result<Rules, Trouble> {
-        read(&self.json("GetRules")?)
+        rules(&self.json("GetRules")?)
     }
 
     /// Asks for an action without arguments. The answer comes as soon as there is something to say:

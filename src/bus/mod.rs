@@ -65,6 +65,8 @@ pub enum Heard {
     Assistant(Vec<Change>),
     /// A service is there now, or no longer.
     Owner(Service, bool),
+    /// The bus broke off. Whatever was said since is missed.
+    Lost,
 }
 
 /// An object of a service, with the interface it is used through.
@@ -103,8 +105,13 @@ impl Bus {
         let (tell, told) = mpsc::sync_channel(1);
         let bus = self.clone();
         let started = thread::Builder::new().name("bus".into()).spawn(move || {
-            zbus::block_on(listen::listen(bus.0.which, bus.0.address.as_deref(), tell, |heard| (bus.0.ear)(heard)));
-            *bus.0.held.lock().unwrap_or_else(PoisonError::into_inner) = None;
+            let (which, address) = (bus.0.which, bus.0.address.as_deref());
+            let was_there = zbus::block_on(listen::listen(which, address, tell, |heard| (bus.0.ear)(heard)));
+            // Without a connection of its own there is nothing to forget: another one may be held by now.
+            if was_there {
+                *bus.0.held.lock().unwrap_or_else(PoisonError::into_inner) = None;
+                (bus.0.ear)(Heard::Lost);
+            }
         });
         started.map_err(|e| Trouble::Failed(e.to_string()))?;
         let c = told.recv_timeout(PATIENCE).map_err(|_| Trouble::Silent)??;

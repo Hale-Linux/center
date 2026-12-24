@@ -1,7 +1,7 @@
 //! hale-session: what the desktop knows about the assistant. Section 4 of CONTRACTS.md.
 
 use super::{Bus, Peer, Service};
-use crate::model::{Answer, Assistant, Change, Event, Trouble, events, read};
+use crate::model::{Answer, Assistant, Change, Event, Trouble, answer, events};
 use hale_ui::Mood;
 use std::collections::HashMap;
 use zbus::wire::OwnedVariant;
@@ -36,7 +36,7 @@ impl Session {
 
     /// Takes something back.
     pub fn undo(&self, event: &str) -> Result<Answer, Trouble> {
-        read(&self.0.call::<_, String>(&PEER, "Undo", &event)?)
+        answer(&self.0.call::<_, String>(&PEER, "Undo", &event)?)
     }
 
     /// Asks once more for something that did not work.

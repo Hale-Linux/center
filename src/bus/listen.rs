@@ -37,23 +37,23 @@ fn rules(which: Which) -> Vec<String> {
     }
 }
 
-/// Connects, hands the connection over, and listens until it breaks.
+/// Connects, hands the connection over, and listens until it breaks. Tells whether there was one.
 pub(super) async fn listen(
     which: Which,
     address: Option<&str>,
     tell: SyncSender<Result<Connection, Trouble>>,
     hear: impl Fn(Heard),
-) {
+) -> bool {
     let (connection, mut stream) = match open(which, address).await {
         Ok(both) => both,
         Err(e) => {
             eprintln!("hale-center: no connection to the {which:?} bus: {e}");
             let _ = tell.send(Err(why(&e)));
-            return;
+            return false;
         }
     };
     if tell.send(Ok(connection)).is_err() {
-        return;
+        return false;
     }
     while let Some(message) = poll_fn(|cx| Pin::new(&mut stream).poll_next(cx)).await {
         match message {
@@ -68,6 +68,7 @@ pub(super) async fn listen(
             }
         }
     }
+    true
 }
 
 async fn open(which: Which, address: Option<&str>) -> zbus::Result<(Connection, MessageStream)> {

@@ -203,7 +203,11 @@ impl Center {
                 self.follow(cx);
                 self.arrived(Topic::Events, cx);
             }
-            Told::Flow(source, events) => {
+            Told::Flow(source, mut events) => {
+                // Not more than were asked for, whatever a service sends.
+                if let Ok(all) = &mut events {
+                    all.truncate(self.history.most as usize);
+                }
                 self.history.source = source;
                 self.history.events = events.into();
                 self.arrived(Topic::Flow, cx);
@@ -246,6 +250,8 @@ impl Center {
             Heard::Owner(Service::System, _) if !self.jobs.is_empty() => self.want(Topic::Events, cx),
             Heard::Owner(Service::System, _) => {}
             Heard::Owner(Service::Session, _) => self.want(Topic::Assistant, cx),
+            // Asking connects again, or tells that nobody is there.
+            Heard::Lost => self.refresh(cx),
         }
     }
 

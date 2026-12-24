@@ -1,6 +1,6 @@
 //! What the session says about the assistant.
 
-use super::cut;
+use super::one_line;
 use hale_ui::Mood;
 
 /// Longer than any word, sentence or name the session has for the assistant.
@@ -52,7 +52,7 @@ impl Assistant {
     /// Takes over what changed.
     pub fn apply(&mut self, changes: Vec<Change>) {
         let short = |mut text: String| {
-            cut(&mut text, LONGEST);
+            one_line(&mut text, LONGEST);
             text
         };
         for change in changes {

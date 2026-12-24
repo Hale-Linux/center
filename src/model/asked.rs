@@ -1,6 +1,6 @@
 //! Who asked for something, and whose words the reason is.
 
-use super::{Actor, cut};
+use super::{Actor, one_line};
 use hale_ui::{Words, same, t};
 use serde::Deserialize;
 
@@ -19,10 +19,10 @@ pub struct Asked {
 }
 
 impl Asked {
-    /// Cuts names nobody can read. A path is never longer than this.
+    /// Cuts names nobody can read, and keeps them on one line. A path is never longer than this.
     pub(super) fn shorten(&mut self) {
         for (text, most) in [(&mut self.who, 100), (&mut self.path, 4_096), (&mut self.account, 100)] {
-            cut(text, most);
+            one_line(text, most);
         }
     }
 
