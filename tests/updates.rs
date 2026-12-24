@@ -9,7 +9,7 @@ use hale_center::{
     work::{Deed, Source, Told},
 };
 use hale_ui::t;
-use world::{AVAILABLE, NEXT, NOW, OLDER, Play, World, about_image, answer, event, images, list, waiting};
+use world::{AVAILABLE, NEXT, NOW, OLDER, Play, World, about_image, answer, event, from_menu, images, list, waiting};
 
 /// A download as haled tells about it.
 fn download(state: &str, detail: &str) -> Vec<hale_center::model::Event> {
@@ -223,6 +223,68 @@ fn the_previous_version_is_one_press_away() {
     play.keep("updates/goes-back");
     // And back again.
     assert_eq!(play.press("call off").1, Deed::Undo(Source::System, "51".into()));
+}
+
+/// Nobody chose to go back: the newer version starts again with the next restart, unless the person stays.
+#[test]
+fn the_version_from_the_boot_menu_can_stay() {
+    let mut play = page();
+    let words = ["Sistem güncellemesi hazır", "The system update is ready", "", ""];
+    let update = about_image(&event("50", 3_600_000, "system", words, "done", "yes"), "bootc_upgrade");
+    play.change(Heard::Events, |w| {
+        w.events = Ok(list(std::slice::from_ref(&update)));
+        w.images = Ok(from_menu());
+    });
+    play.shows("Bu bilgisayar önceki sürümle çalışıyor.");
+    play.shows("Bilgisayar yeniden başlayınca Hale 0.2 yine açılır. Sorun çıkardıysa bu sürümde kalabilirsin.");
+    play.shows("Sırada");
+    play.hides("Önceki sürüme dönülecek.");
+    play.hides("Vazgeç");
+    play.keep("updates/from-menu");
+    assert_eq!(play.press("action").1, Deed::Restart);
+
+    let (job, deed) = play.press("stay");
+    assert_eq!(deed, Deed::Stay);
+    play.shows("Bu sürümde kalınıyor.");
+    play.world.borrow_mut().pending = Ok(waiting(&[("51", "Sürüm 0.1 kullanılacak", "Version 0.1 will be used")]));
+    play.tell(Told::Did(job, Ok(answer(Status::PendingApproval, "51", ("", "")))));
+    play.shows("Bu sürümde kalmak için onayın bekleniyor.");
+    play.keep("updates/stays-waiting");
+    let words = ["Sürüm 0.1 seçildi", "Version 0.1 was chosen", "", ""];
+    let stays = about_image(&event("51", 0, "user", words, "done", "yes"), "bootc_rollback");
+    // haled knows that the server has the newer one.
+    let Images { running, next, .. } = from_menu();
+    play.world.borrow_mut().pending = Ok(Vec::new());
+    play.change(Heard::Events, |w| {
+        w.events = Ok(list(&[stays, update]));
+        w.images = Ok(Images { running, available: next.clone(), previous: next, ..Images::default() });
+    });
+    play.shows("Başka yeni sürüm yok.");
+    play.hides("Sırada");
+    // The other one is still there, and it is not the older one of the two.
+    play.shows("Dosyaların, uygulamaların, parolan ve ayarların kalır.");
+    play.hides("eski sürümüne döner");
+    play.keep("updates/stayed");
+    assert_eq!(play.press("go back").1, Deed::GoBack);
+}
+
+/// Whoever calls off a version that waits does not go back.
+#[test]
+fn an_update_that_waits_can_be_called_off() {
+    let mut play = page();
+    play.change(Heard::Events, |w| {
+        let words = ["Sistem güncellemesi hazır", "The system update is ready", "", ""];
+        w.events = Ok(list(&[about_image(&event("50", 0, "system", words, "done", "yes"), "bootc_upgrade")]));
+        w.images = Ok(images(NEXT));
+    });
+    let (job, deed) = play.press("call off");
+    assert_eq!(deed, Deed::Undo(Source::System, "50".into()));
+    let words = ["Bekleyen güncelleme iptal edilecek", "The waiting update will be dropped", "", ""];
+    let off = about_image(&event("52", 0, "user", words, "waiting", "no"), "bootc_undo_upgrade");
+    play.world.borrow_mut().events.as_mut().unwrap().insert(0, list(&[off]).remove(0));
+    play.tell(Told::Did(job, Ok(answer(Status::PendingApproval, "52", ("", "")))));
+    play.shows("Bu sürümde kalmak için onayın bekleniyor.");
+    play.hides("Önceki sürüm için onayın bekleniyor.");
 }
 
 #[test]

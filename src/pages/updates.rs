@@ -23,8 +23,12 @@ pub enum Situation {
     Busy(Box<Event>),
     /// The previous version is being put in place, more is not known yet.
     Returning,
+    /// The version that runs is being kept, more is not known yet.
+    Staying,
     /// This version starts with the next restart.
     Ready(Words),
+    /// The older version was started from the boot menu. This newer one starts again with the next restart.
+    FromMenu(Words),
     /// The previous version starts with the next restart.
     GoesBack(Words),
     /// The last new version could not be brought in, and why.
@@ -42,10 +46,26 @@ pub enum Way {
     Up,
     /// To the previous one.
     Back,
+    /// Nowhere: the one that runs is kept, whatever was to start next.
+    Stay,
 }
 
 fn way(job: &Job) -> Way {
-    if job.deed == Deed::GoBack { Way::Back } else { Way::Up }
+    match job.deed {
+        Deed::GoBack => Way::Back,
+        Deed::Stay => Way::Stay,
+        _ => Way::Up,
+    }
+}
+
+/// The same for something that was asked for somewhere else, or that takes something back.
+fn way_of(app: &Center, e: &Event) -> Way {
+    let calls_off = |i: &Images| i.goes_back || i.returns || i.next.is_some() && e.action == "bootc_undo_upgrade";
+    match app.images.get() {
+        _ if e.is_upgrade() => Way::Up,
+        Some(i) if calls_off(i) => Way::Stay,
+        _ => Way::Back,
+    }
 }
 
 /// Finds out where the computer is.
@@ -60,13 +80,13 @@ pub fn situation(app: &Center) -> Situation {
             // Also for the moment between its end and the new list of versions.
             (Step::Running | Step::Settling, Some(e)) => Situation::Busy(Box::new(e.clone())),
             _ if job.deed == Deed::GoBack => Situation::Returning,
+            _ if job.deed == Deed::Stay => Situation::Staying,
             _ => Situation::Looking,
         };
     }
     if let Some(e) = app.image_work() {
-        let way = if e.is_upgrade() { Way::Up } else { Way::Back };
         return match e.state {
-            State::Waiting => Situation::Waiting(way),
+            State::Waiting => Situation::Waiting(way_of(app, e)),
             _ => Situation::Busy(Box::new(e.clone())),
         };
     }
@@ -76,7 +96,8 @@ pub fn situation(app: &Center) -> Situation {
         Known::Yes(i) => i,
     };
     if let Some(next) = &i.next {
-        return Situation::Ready(name_of(next, &i.running));
+        let name = name_of(next, &i.running);
+        return if i.returns { Situation::FromMenu(name) } else { Situation::Ready(name) };
     }
     if let Some(previous) = i.previous.as_ref().filter(|_| i.goes_back) {
         return Situation::GoesBack(name_of(previous, &i.running));
@@ -140,6 +161,24 @@ pub fn what_goes_back() -> Words {
     )
 }
 
+/// What there is to say when an older version was started from the boot menu and this one comes back.
+pub fn from_menu(newer: &Words) -> (Words, Words) {
+    (
+        t("Bu bilgisayar önceki sürümle çalışıyor.", "This computer is running the previous version."),
+        parts::with(
+            "Bilgisayar yeniden başlayınca {} yine açılır. Sorun çıkardıysa bu sürümde kalabilirsin.",
+            "{} starts again when the computer restarts. If it gave you trouble, you can stay with this version.",
+            newer,
+        ),
+    )
+}
+
+/// Keeps the older version for good.
+pub fn stay(app: &Center) -> Node<Msg> {
+    let free = app.image_job().is_none() && app.image_work().is_none();
+    link(t("Bu sürümde kal", "Stay with this version"), Msg::Do(Deed::Stay)).framed().id("stay").enabled(free).node()
+}
+
 /// The sentence of the page, and what there is to know about it.
 fn words(app: &Center, now: &Situation) -> (Words, Words) {
     let goes_on = || {
@@ -168,12 +207,21 @@ fn words(app: &Center, now: &Situation) -> (Words, Words) {
                 "When you allow it on the approval screen, the previous version starts with the next restart.",
             ),
         ),
+        Situation::Waiting(Way::Stay) => (
+            t("Bu sürümde kalmak için onayın bekleniyor.", "Staying with this version is waiting for your approval."),
+            t(
+                "Onay ekranında izin verince bilgisayar bu sürümle devam eder.",
+                "When you allow it on the approval screen, the computer stays with this version.",
+            ),
+        ),
         // It may be looking for the version, downloading it or getting it ready.
         Situation::Busy(e) if e.is_upgrade() && e.is_open() => (parts::sentence(&e.title), goes_on()),
         Situation::Busy(e) => (parts::sentence(&e.title), Words::default()),
         Situation::Returning => {
             (t("Önceki sürüm hazırlanıyor.", "The previous version is being prepared."), Words::default())
         }
+        Situation::Staying => (parts::sentence(&Deed::Stay.doing()), Words::default()),
+        Situation::FromMenu(name) => from_menu(name),
         Situation::Ready(name) => (
             parts::with("{} hazır.", "{} is ready.", name),
             t(
@@ -191,6 +239,9 @@ fn words(app: &Center, now: &Situation) -> (Words, Words) {
         Situation::Failed(why) => (t("Son güncelleme olmadı.", "The last update did not work."), why.clone()),
         Situation::Available(name) => {
             (t("Yeni bir sürüm var.", "There is a new version."), parts::with("{}.", "{}.", name))
+        }
+        Situation::Fine if app.images.get().is_some_and(Images::went_back) => {
+            (t("Başka yeni sürüm yok.", "There is no other new version."), habit(app))
         }
         Situation::Fine if app.looked.is_some() => (t("Sistem güncel.", "The system is up to date."), habit(app)),
         Situation::Fine => (t("Bilinen yeni sürüm yok.", "No new version is known."), habit(app)),
@@ -261,7 +312,8 @@ fn versions(app: &Center, i: &Images) -> Node<Msg> {
     let mut rows = Vec::new();
     let (next, previous) = if i.goes_back { (&i.previous, &None) } else { (&i.next, &i.previous) };
     if let Some(next) = next {
-        let undo = staged_by(app).filter(|_| free).map(|id| {
+        // After a start from the boot menu there is nothing to call off, but the page offers to stay.
+        let undo = staged_by(app).filter(|_| free && !i.returns).map(|id| {
             link(t("Vazgeç", "Cancel"), Msg::Do(Deed::Undo(Source::System, id)))
                 .framed()
                 .id("call off")
@@ -281,7 +333,14 @@ fn versions(app: &Center, i: &Images) -> Node<Msg> {
         });
         let hint = back.is_some().then(|| {
             // In line with the version, whose link it explains.
-            let words = text(what_goes_back()).size(14.0).ink(Ink::Text3).width(FILL);
+            let stays = || {
+                t(
+                    "Dosyaların, uygulamaların, parolan ve ayarların kalır.",
+                    "Your files, apps, password and settings stay.",
+                )
+            };
+            let words = if i.went_back() { stays() } else { what_goes_back() };
+            let words = text(words).size(14.0).ink(Ink::Text3).width(FILL);
             row([space().width(parts::NAMES), words]).gap(20.0).width(FILL)
         });
         let own = line(t("Önceki", "Previous"), previous, back);
@@ -312,8 +371,11 @@ pub fn actions(app: &Center) -> Vec<Node<Msg>> {
             );
             all
         }
-        Situation::Busy(_) | Situation::Returning => stop(app, t("Durdur", "Stop")).into_iter().collect(),
+        Situation::Busy(_) | Situation::Returning | Situation::Staying => {
+            stop(app, t("Durdur", "Stop")).into_iter().collect()
+        }
         Situation::Ready(_) | Situation::GoesBack(_) => vec![restart()],
+        Situation::FromMenu(_) => vec![stay(app), restart()],
         Situation::Failed(_) => vec![action(t("Yeniden dene", "Try again"), Msg::Do(Deed::Upgrade)).whole().node()],
         Situation::Available(_) => vec![action(t("İndir", "Download"), Msg::Do(Deed::Upgrade)).whole().node()],
         Situation::Fine => {

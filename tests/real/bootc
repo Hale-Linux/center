@@ -19,9 +19,10 @@ case "$1 $2" in
     [ -e loaded ] && next=$(entry 3 23 "" true)
     [ -e staged ] && next=$(entry 3 23)
     [ -e back ] && back=true
-    printf '{"apiVersion":"org.containers.bootc/v1","kind":"BootcHost","status":{"staged":%s,"booted":%s,' \
-        "$next" "$(entry 2 12 "$new")"
-    printf '"rollback":%s,"rollbackQueued":%s}}\n' "$(entry 1 02)" "$back"
+    runs=$(entry 2 12 "$new") other=$(entry 1 02)
+    [ -e menu ] && runs=$(entry 1 02) other=$(entry 2 12 "$new") # the older one was started from the boot menu
+    printf '{"apiVersion":"org.containers.bootc/v1","kind":"BootcHost","status":{"staged":%s,"booted":%s,' "$next" "$runs"
+    printf '"rollback":%s,"rollbackQueued":%s}}\n' "$other" "$back"
     ;;
 "upgrade --check") sleep 4 && touch known ;;
 "upgrade --quiet")
@@ -33,8 +34,10 @@ case "$1 $2" in
     sleep 1 && touch loaded
     ;;
 "upgrade --from-downloaded") mv loaded staged ;;
-# Never before people and settings have been taken along.
-"rollback "*) [ -e carried ] && touch back ;;
+"rollback "*)
+    # The one that runs comes first again, or the other one, but that never before people and settings have been taken along.
+    if [ -e back ]; then rm back; else [ -e carried ] && touch back; fi
+    ;;
 "cleanup --pending") rm staged ;;
 *) echo "$0 $*: not played" >&2 && exit 1 ;;
 esac

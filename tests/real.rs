@@ -282,6 +282,21 @@ fn the_way_of_an_update(core: &Core) {
     keep(&mut stage, "no-firewall");
 }
 
+/// The older version was started from the boot menu, and the person stays with it.
+fn from_the_boot_menu(core: &Core) {
+    fs::write(Path::new(PLAYED).join("menu"), "").unwrap();
+    let mut stage = window(&core.bus, Page::Updates);
+    until(&mut stage, "Bu bilgisayar önceki sürümle çalışıyor.");
+    until(&mut stage, "Bilgisayar yeniden başlayınca Hale 0.2 yine açılır.");
+    keep(&mut stage, "menu-1");
+    assert!(stage.click("stay"));
+    until(&mut stage, "Bu sürümde kalmak için onayın bekleniyor.");
+    until(&mut stage, "Başka yeni sürüm yok.");
+    keep(&mut stage, "menu-2");
+    assert!(stage.click("page history"));
+    until(&mut stage, "Sürüm 0.1 seçildi");
+}
+
 /// Who does not administer the computer is told so.
 fn not_for_everybody(core: &Core, side: &mut Side) {
     let answer = side.act(Deed::Mode(Mode::Hybrid)).unwrap();
@@ -332,6 +347,7 @@ fn the_real_services_and_this_program_understand_each_other() {
     if administers {
         asked_and_withdrawn(&core, &mut side);
         the_way_of_an_update(&core);
+        from_the_boot_menu(&core);
     } else {
         not_for_everybody(&core, &mut side);
     }

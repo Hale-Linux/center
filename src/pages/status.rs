@@ -4,7 +4,7 @@ use crate::{
     app::{Center, FAR_BACK, Msg, parts},
     facts::{SecureBoot, Space},
     model::{Assistant, Images, Known, Pending, Trouble},
-    pages::updates::name_of,
+    pages::updates::{from_menu, name_of, stay},
     time,
     work::Deed,
 };
@@ -27,6 +27,8 @@ pub enum Attention {
     Unprotected,
     /// A new version starts with the next restart.
     Ready(Words),
+    /// The older version was started from the boot menu. This newer one starts again with the next restart.
+    FromMenu(Words),
     /// The previous version starts with the next restart.
     GoesBack(Words),
     /// The last new version could not be brought in, and why.
@@ -64,7 +66,8 @@ fn about_images(app: &Center, images: Option<&Images>) -> Option<Attention> {
     let empty = Images::default();
     let i = images.unwrap_or(&empty);
     if let Some(next) = &i.next {
-        return Some(Attention::Ready(name_of(next, &i.running)));
+        let name = name_of(next, &i.running);
+        return Some(if i.returns { Attention::FromMenu(name) } else { Attention::Ready(name) });
     }
     if let Some(previous) = i.previous.as_ref().filter(|_| i.goes_back) {
         return Some(Attention::GoesBack(name_of(previous, &i.running)));
@@ -127,6 +130,7 @@ impl Attention {
                     "The computer will start with the new version. Your files and apps stay where they are.",
                 ),
             ),
+            Attention::FromMenu(name) => from_menu(name),
             Attention::GoesBack(name) => (
                 t("Önceki sürüme dönülecek.", "The computer will go back to the previous version."),
                 parts::with(
@@ -164,7 +168,7 @@ impl Attention {
     fn action(&self) -> Option<(Words, Deed)> {
         match self {
             Attention::Missing(Trouble::Away) => None,
-            Attention::Missing(_) | Attention::Ready(_) | Attention::GoesBack(_) => {
+            Attention::Missing(_) | Attention::Ready(_) | Attention::FromMenu(_) | Attention::GoesBack(_) => {
                 Some((t("Yeniden başlat", "Restart"), Deed::Restart))
             }
             Attention::Approval(..) => Some((t("Onay ekranını aç", "Open the approval screen"), Deed::ShowApproval)),
@@ -204,7 +208,9 @@ fn facts(app: &Center) -> Node<Msg> {
         (None, Known::Asked, _) | (None, Known::Yes(_), Known::Asked) => open(),
         // Without a previous version this is the one that was installed. With one there was an update,
         // but haled does not know about it, or no longer.
-        (None, Known::Yes(all), Known::Yes(i)) if i.previous.is_none() && all.len() < FAR_BACK as usize => {
+        (None, Known::Yes(all), Known::Yes(i))
+            if i.previous.is_none() && !i.returns && all.len() < FAR_BACK as usize =>
+        {
             t("Henüz yok", "None yet")
         }
         _ => parts::unknown(),
@@ -259,9 +265,11 @@ pub fn assistant(a: &Known<Assistant>) -> Words {
     }
 }
 
-/// The main action.
+/// The main action, and in front of it what else can be done.
 pub fn actions(app: &Center) -> Vec<Node<Msg>> {
-    let Some((words, deed)) = attention(app).action() else { return Vec::new() };
+    let now = attention(app);
+    let Some((words, deed)) = now.action() else { return Vec::new() };
     let free = !app.jobs.iter().any(|j| j.deed == deed);
-    vec![action(words, Msg::Do(deed)).whole().enabled(free).node()]
+    let other = matches!(now, Attention::FromMenu(_)).then(|| stay(app));
+    other.into_iter().chain([action(words, Msg::Do(deed)).whole().enabled(free).node()]).collect()
 }

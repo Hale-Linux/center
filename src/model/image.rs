@@ -51,6 +51,9 @@ pub struct Images {
     pub available: Option<Image>,
     /// The previous one starts after a restart.
     pub goes_back: bool,
+    /// An older version was started from the boot menu, and `next` is the newer one that starts again
+    /// after a restart.
+    pub returns: bool,
 }
 
 impl Images {
@@ -59,6 +62,12 @@ impl Images {
     pub fn newer(&self) -> Option<&Image> {
         let is_here = |i: &Image| self.previous.as_ref().is_some_and(|p| p.digest == i.digest);
         self.available.as_ref().filter(|i| !i.older && !is_here(i))
+    }
+
+    /// Whether somebody went back: the previous version is the newer one.
+    pub fn went_back(&self) -> bool {
+        let previous = self.previous.as_ref().and_then(Image::made);
+        matches!((previous, self.running.made()), (Some(a), Some(b)) if a > b)
     }
 }
 

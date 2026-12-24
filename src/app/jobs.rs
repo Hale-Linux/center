@@ -60,18 +60,18 @@ pub struct News {
 impl Deed {
     /// Whether it goes on for a while, so that the page tells about it.
     fn lasts(&self) -> bool {
-        use Deed::{GoBack, Look, Mode, Protect, Restyle, Retry, Undo, Upgrade};
-        matches!(self, Restyle(_) | Look | Upgrade | GoBack | Protect | Undo(..) | Retry(..) | Mode(_))
+        use Deed::{GoBack, Look, Mode, Protect, Restyle, Retry, Stay, Undo, Upgrade};
+        matches!(self, Restyle(_) | Look | Upgrade | GoBack | Stay | Protect | Undo(..) | Retry(..) | Mode(_))
     }
 
     /// Whether it changes the system itself, which nobody may while the assistant is locked.
     fn is_held_by_lock(&self) -> bool {
-        matches!(self, Deed::Upgrade | Deed::GoBack | Deed::Protect | Deed::Undo(..) | Deed::Retry(..))
+        matches!(self, Deed::Upgrade | Deed::GoBack | Deed::Stay | Deed::Protect | Deed::Undo(..) | Deed::Retry(..))
     }
 
     /// Whether it is about the version of the system.
     pub fn is_about_image(&self) -> bool {
-        matches!(self, Deed::Look | Deed::Upgrade | Deed::GoBack)
+        matches!(self, Deed::Look | Deed::Upgrade | Deed::GoBack | Deed::Stay)
     }
 
     /// What is going on while it is done.
@@ -79,6 +79,7 @@ impl Deed {
         match self {
             Deed::Look | Deed::Upgrade => t("Yeni sürüm aranıyor", "Looking for a new version"),
             Deed::GoBack => t("Önceki sürüme dönülüyor", "Going back to the previous version"),
+            Deed::Stay => t("Bu sürümde kalınıyor", "Staying with this version"),
             Deed::Protect => t("Güvenlik duvarı açılıyor", "Turning the firewall on"),
             Deed::Undo(..) => t("Geri alınıyor", "Undoing it"),
             Deed::Retry(..) => t("Yeniden deneniyor", "Trying again"),
@@ -94,6 +95,7 @@ impl Deed {
             Deed::Look => t("Yeni sürüm aranamadı.", "It was not possible to look for a new version."),
             Deed::Upgrade => t("Yeni sürüm indirilemedi.", "The new version was not downloaded."),
             Deed::GoBack => t("Önceki sürüme dönülemedi.", "The computer did not go back to the previous version."),
+            Deed::Stay => t("Bu sürümde kalınamadı.", "The computer does not stay with this version."),
             Deed::Protect => t("Güvenlik duvarı açılamadı.", "The firewall was not turned on."),
             Deed::Undo(..) => t("Geri alınamadı.", "It was not undone."),
             Deed::Retry(..) => t("Yeniden denenemedi.", "It was not tried again."),
@@ -112,7 +114,7 @@ impl Deed {
     /// What it may have changed.
     fn touches(&self) -> &'static [Topic] {
         match self {
-            Deed::Look | Deed::Upgrade | Deed::GoBack => &[Topic::Images],
+            Deed::Look | Deed::Upgrade | Deed::GoBack | Deed::Stay => &[Topic::Images],
             Deed::Protect => &[Topic::Firewall],
             Deed::Undo(..) | Deed::Retry(..) | Deed::Cancel(..) => {
                 &[Topic::Images, Topic::Firewall, Topic::Mode, Topic::Flow]

@@ -9,7 +9,7 @@ use hale_center::{
     model::{Images, Status, Trouble},
     work::{Ask, Deed, Told},
 };
-use world::{AVAILABLE, NEXT, OLDER, Play, World, about_image, answer, event, images, list, waiting};
+use world::{AVAILABLE, NEXT, OLDER, Play, World, about_image, answer, event, from_menu, images, list, waiting};
 
 const GB: u64 = 1_000_000_000;
 
@@ -119,11 +119,26 @@ fn a_restart_that_leads_back_is_announced() {
 }
 
 #[test]
+fn the_version_from_the_boot_menu_can_stay() {
+    let mut play = page(|w| {
+        w.images = Ok(from_menu());
+        w.events = Ok(Vec::new());
+    });
+    play.shows("Bu bilgisayar önceki sürümle çalışıyor.");
+    play.shows("Bilgisayar yeniden başlayınca Hale 0.2 yine açılır. Sorun çıkardıysa bu sürümde kalabilirsin.");
+    play.shows("Bilinmiyor"); // there was an update, but nobody wrote down when
+    play.keep("status/from-menu");
+    assert_eq!(play.press("action").1, Deed::Restart);
+    assert_eq!(play.press("stay").1, Deed::Stay);
+    assert!(play.stage.click("stay") && play.deeds().is_empty(), "once is enough");
+}
+
+#[test]
 fn only_a_new_version_is_called_one() {
     page(|w| w.images = Ok(images(OLDER))).shows("Her şey yolunda.");
     // Nor the one that somebody went back from.
-    let mut back = images(AVAILABLE);
-    back.previous = back.available.clone();
+    let Images { running, next, .. } = from_menu();
+    let back = Images { running, available: next.clone(), previous: next, ..Images::default() };
     page(|w| w.images = Ok(back)).shows("Her şey yolunda.");
 }
 

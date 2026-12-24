@@ -166,6 +166,7 @@ fn every_deed_reaches_the_right_service() {
     let mut side = Side::at(&bus.address);
     let id = || "2".to_owned();
     for (deed, call) in [
+        (Deed::Stay, "sys_package_env.bootc_rollback"),
         (Deed::Protect, "sys_systemd_manage.start {\"unit\":\"firewalld.service\"}"),
         (Deed::Undo(Source::System, id()), "Undo 2"),
         (Deed::Undo(Source::Session, id()), "session Undo 2"),

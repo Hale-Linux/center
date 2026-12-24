@@ -193,6 +193,15 @@ pub fn images(more: &str) -> Images {
     read(&versions(more)).unwrap()
 }
 
+/// The older version was started from the boot menu.
+pub fn from_menu() -> Images {
+    read(
+        r#"{"running":{"version":"0.1","time":"2026-12-12T10:00:00Z","digest":"sha256:0a1b2c3d4e5f"},"goes_back":false,"returns":true,
+            "next":{"version":"0.2","time":"2026-12-23T18:04:11Z","digest":"sha256:1f2e3d4c5b6a"}}"#,
+    )
+    .unwrap()
+}
+
 pub const NEXT: &str = r#","next":{"version":"0.3","time":"2026-12-24T17:30:00Z","digest":"sha256:aa"}"#;
 pub const AVAILABLE: &str = r#","available":{"version":"0.2","time":"2026-12-24T17:30:00Z","digest":"sha256:aa"}"#;
 pub const OLDER: &str =

@@ -67,6 +67,8 @@ pub enum Deed {
     Upgrade,
     /// Lets the previous version start next.
     GoBack,
+    /// Lets the version that runs start next as well, after it was started from the boot menu.
+    Stay,
     /// Starts the firewall.
     Protect,
     /// Takes something back.
@@ -280,7 +282,8 @@ impl Line {
                 other => other,
             },
             Deed::Upgrade => self.system.execute(IMAGE_TOOL, "bootc_upgrade"),
-            Deed::GoBack => self.system.execute(IMAGE_TOOL, "bootc_rollback"),
+            // haled knows which of the two runs.
+            Deed::GoBack | Deed::Stay => self.system.execute(IMAGE_TOOL, "bootc_rollback"),
             Deed::Protect => self.system.execute_with("sys_systemd_manage", "start", &[("unit", "firewalld.service")]),
             Deed::Undo(Source::System, id) => self.system.undo(id),
             Deed::Undo(Source::Session, id) => self.session.undo(id),
