@@ -1,8 +1,18 @@
 //! What was done, what waits, and the answers to requests.
 
-use super::{IMAGE_TOOL, Trouble, read};
+use super::{Asked, IMAGE_TOOL, Trouble, cut, read, shorten};
 use hale_ui::Words;
-use serde::{Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, de::DeserializeOwned};
+
+/// The tool of the restore points.
+pub const POINTS_TOOL: &str = "sys_btrfs_snapshot";
+/// haled lists no more events than this at once. More of them would only make the window slow.
+pub const MOST_EVENTS: usize = 500;
+/// More than anybody reads of a title, and of what there is to say about it.
+const TITLE: usize = 300;
+const DETAIL: usize = 2_000;
+/// haled takes no longer reason than this.
+const REASON: usize = 4_096;
 
 /// Who did something.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -78,8 +88,11 @@ pub struct Event {
     pub state: State,
     /// Whether it can be taken back.
     pub undo: Undo,
-    /// What the person asked for.
+    /// Why, in the words of the program that asked.
     pub reason: String,
+    /// Who asked; missing when the service does not say.
+    #[serde(deserialize_with = "leniently")]
+    pub asked: Option<Asked>,
     /// How far it is, while it is being done and somebody knows.
     #[serde(deserialize_with = "leniently")]
     pub progress: Option<Progress>,
@@ -101,12 +114,13 @@ pub struct Progress {
     pub eta: u64,
 }
 
-/// A figure that makes no sense is left out; it must not cost the whole list.
-fn leniently<'de, D: Deserializer<'de>>(from: D) -> Result<Option<Progress>, D::Error> {
+/// What makes no sense is left out; it must not cost the whole list.
+fn leniently<'de, D: Deserializer<'de>, T: DeserializeOwned>(from: D) -> Result<Option<T>, D::Error> {
     Ok(serde_json::from_value(serde_json::Value::deserialize(from)?).ok())
 }
 
-/// Puts newer events in front of the ones that were known already.
+/// Puts newer events in front of the ones that were known already. A window that stays open for weeks
+/// forgets the oldest.
 pub fn merged(new: Vec<Event>, known: &[Event]) -> Vec<Event> {
     let Some(oldest) = new.last().map(|e| e.time) else { return known.to_vec() };
     let mut all = new;
@@ -116,6 +130,7 @@ pub fn merged(new: Vec<Event>, known: &[Event]) -> Vec<Event> {
             all.push(e.clone());
         }
     }
+    all.truncate(MOST_EVENTS);
     all
 }
 
@@ -135,6 +150,16 @@ impl Event {
         self.tool == IMAGE_TOOL && self.action == "bootc_upgrade"
     }
 
+    /// What is known about the program that asked, if nobody checked its name.
+    pub fn stranger(&self) -> Option<Words> {
+        self.asked.as_ref()?.stranger()
+    }
+
+    /// Whether it is about a restore point of the person's files.
+    pub fn is_about_point(&self) -> bool {
+        self.tool == POINTS_TOOL
+    }
+
     /// Whether it did bring one. When there was none, that is also done, but there is nothing to take
     /// back.
     pub fn brought_version(&self) -> bool {
@@ -152,6 +177,13 @@ impl Event {
 pub fn events(json: &str) -> Result<Vec<Event>, Trouble> {
     let mut all = read::<Option<Vec<Event>>>(json)?.unwrap_or_default();
     all.retain(|e| !e.id.is_empty() && !e.title.is_empty());
+    all.truncate(MOST_EVENTS);
+    for e in &mut all {
+        shorten(&mut e.title, TITLE);
+        shorten(&mut e.detail, DETAIL);
+        cut(&mut e.reason, REASON);
+        e.asked.iter_mut().for_each(Asked::shorten);
+    }
     Ok(all)
 }
 
@@ -161,13 +193,22 @@ pub fn events(json: &str) -> Result<Vec<Event>, Trouble> {
 pub struct Pending {
     /// The event it belongs to.
     pub id: String,
-    /// What would happen. Who asks is told on the approval screen, which knows whether the name is true.
+    /// What would happen.
     pub title: Words,
+    /// Who asks; missing when the service does not say.
+    #[serde(deserialize_with = "leniently")]
+    pub asked: Option<Asked>,
 }
 
 /// Reads the list of what waits.
 pub fn pending(json: &str) -> Result<Vec<Pending>, Trouble> {
-    Ok(read::<Option<Vec<Pending>>>(json)?.unwrap_or_default())
+    let mut all = read::<Option<Vec<Pending>>>(json)?.unwrap_or_default();
+    all.truncate(MOST_EVENTS);
+    for p in &mut all {
+        shorten(&mut p.title, TITLE);
+        p.asked.iter_mut().for_each(Asked::shorten);
+    }
+    Ok(all)
 }
 
 /// What became of a request.
@@ -231,6 +272,11 @@ mod tests {
         assert_eq!((all[0].actor, all[0].state, all[0].undo), (Actor::Memo, State::Done, Undo::Yes));
         assert_eq!((all[1].actor, all[1].state, all[1].undo), (Actor::Other, State::Other, Undo::No));
         assert_eq!(events("null").unwrap(), []);
+        // Who asked is told since 24 December; what cannot be understood costs nothing.
+        let who = r#"[{"id":"1","title":{"tr":"a"},"asked":{"who":"Memo","known":true}},
+                      {"id":"2","title":{"tr":"b"},"asked":"Memo"}, {"id":"3","title":{"tr":"c"}}]"#;
+        let who: Vec<_> = events(who).unwrap().into_iter().map(|e| e.asked.map(|a| (a.who, a.known))).collect();
+        assert_eq!(who, [Some(("Memo".to_owned(), true)), None, None]);
         assert!(matches!(events("{"), Err(Trouble::Failed(_))));
     }
 
@@ -255,6 +301,33 @@ mod tests {
         let short: Vec<_> = all.iter().map(|e| (e.id.as_str(), e.state)).collect();
         assert_eq!(short, [("4", State::Running), ("3", State::Done), ("2", State::Done), ("1", State::Done)]);
         assert_eq!(merged(Vec::new(), &known), known);
+    }
+
+    #[test]
+    fn a_flood_and_texts_without_an_end_are_cut() {
+        let one = |i: usize| {
+            format!(
+                r#"{{"id":"{i}","time":{},"title":{{"tr":"{}"}},"detail":{{"en":"{}"}},"reason":"{}"}}"#,
+                20_000 - i,
+                "ş".repeat(600),
+                "x".repeat(2_500),
+                "y".repeat(5_000)
+            )
+        };
+        let json = format!("[{}]", (0..600).map(one).collect::<Vec<_>>().join(","));
+        let all = events(&json).unwrap();
+        assert_eq!(all.len(), MOST_EVENTS);
+        let long = |w: &str| w.chars().count();
+        assert_eq!((long(&all[0].title.tr), long(&all[0].detail.en), long(&all[0].reason)), (301, 2_001, 4_097));
+        assert!(all[0].title.tr.ends_with('…') && all[0].title.en.is_empty());
+        // What is known already does not pile up either.
+        let newer: Vec<Event> = all
+            .iter()
+            .take(30)
+            .cloned()
+            .map(|e| Event { id: format!("n{}", e.id), time: e.time + 90_000, ..e })
+            .collect();
+        assert_eq!(merged(newer, &all).len(), MOST_EVENTS);
     }
 
     #[test]

@@ -3,7 +3,7 @@
 use super::{Center, PAGE_OF_EVENTS, Page, Topic, Turn};
 use crate::{
     bus::{Heard, Service},
-    model::{Event, Known, State, merged},
+    model::{Event, Known, MOST_EVENTS, State, merged},
     work::{Ask, Deed, Told},
 };
 use hale_ui::prelude::*;
@@ -14,8 +14,6 @@ const BREATH: f64 = 500.0;
 const LOST: f64 = 60_000.0;
 /// After this long without an answer the page says so.
 const PATIENCE: f64 = 6_000.0;
-/// haled lists no more than this at once.
-const MOST_EVENTS: u32 = 500;
 
 /// What can happen.
 #[derive(Clone, Debug)]
@@ -71,7 +69,7 @@ impl Center {
                 self.news = None;
             }
             Msg::More => {
-                self.history.most = (self.history.most + PAGE_OF_EVENTS).min(MOST_EVENTS);
+                self.history.most = (self.history.most + PAGE_OF_EVENTS).min(MOST_EVENTS as u32);
                 self.want(Topic::Flow, cx);
             }
             Msg::Refresh => self.refresh(cx),

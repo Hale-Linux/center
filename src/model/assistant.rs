@@ -1,6 +1,10 @@
 //! What the session says about the assistant.
 
+use super::cut;
 use hale_ui::Mood;
+
+/// Longer than any word, sentence or name the session has for the assistant.
+const LONGEST: usize = 300;
 
 /// What is known about the assistant: 4 of the contract.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -47,16 +51,20 @@ pub enum Change {
 impl Assistant {
     /// Takes over what changed.
     pub fn apply(&mut self, changes: Vec<Change>) {
+        let short = |mut text: String| {
+            cut(&mut text, LONGEST);
+            text
+        };
         for change in changes {
             match change {
                 Change::State(v) => self.state = v,
-                Change::Word(v) => self.word = v,
-                Change::Detail(v) => self.detail = v,
+                Change::Word(v) => self.word = short(v),
+                Change::Detail(v) => self.detail = short(v),
                 Change::Ready(v) => self.ready = v,
                 Change::Configured(v) => self.configured = v,
                 Change::Mood(v) => self.mood = Some(v),
                 Change::ModelKind(v) => self.model_kind = v,
-                Change::ModelName(v) => self.model_name = v,
+                Change::ModelName(v) => self.model_name = short(v),
             }
         }
     }

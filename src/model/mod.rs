@@ -2,13 +2,17 @@
 //! here, once; the pages can rely on it. Values this program does not know become `Other`, so that a
 //! newer service never makes a page fail.
 
+mod asked;
 mod assistant;
 mod event;
 mod image;
 mod rules;
 
+pub use asked::{Asked, reason_title};
 pub use assistant::{Assistant, Change};
-pub use event::{Actor, Answer, Event, Pending, Progress, State, Status, Undo, events, merged, pending};
+pub use event::{
+    Actor, Answer, Event, MOST_EVENTS, POINTS_TOOL, Pending, Progress, State, Status, Undo, events, merged, pending,
+};
 pub use image::{IMAGE_TOOL, Image, Images};
 pub use rules::{Kind, Mode, Rules, Updates, Verdict};
 
@@ -91,6 +95,20 @@ impl<T> From<Result<T, Trouble>> for Known<T> {
     fn from(r: Result<T, Trouble>) -> Self {
         r.map_or_else(Known::No, Known::Yes)
     }
+}
+
+/// Cuts a text that is longer than anything a person reads: laying it out would hold up the window.
+pub(crate) fn cut(text: &mut String, most: usize) {
+    if let Some((end, _)) = text.char_indices().nth(most) {
+        text.truncate(end);
+        text.push('…');
+    }
+}
+
+/// The same for a text in both languages.
+pub(crate) fn shorten(words: &mut Words, most: usize) {
+    cut(words.tr.to_mut(), most);
+    cut(words.en.to_mut(), most);
 }
 
 /// Reads the JSON of a service.
