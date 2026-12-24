@@ -240,16 +240,30 @@ fn picture_of(s: &Sketch, width: f32) -> Node<Msg> {
     }
     let at = if s.top { away } else { height - tall - away };
     let (halo_at, window_at) = (height * if s.top { 0.18 } else { 0.06 }, height * if s.top { 0.32 } else { 0.22 });
-    stack([
+    let mut layers: Vec<Node<Msg>> = s.heights.map(|h| put(heavens(h, width, height), 0.0, 0.0)).into_iter().collect();
+    layers.extend([
         put(halo, (width - height * 0.78) / 2.0, halo_at),
         put(window, width * 0.27, window_at),
         put(strip, (width - wide) / 2.0, at),
-    ])
-    .width(width)
-    .height(height)
-    .back(ink(s.sky))
-    .radius(4.0)
-    .clip()
+    ]);
+    stack(layers).width(width).height(height).back(ink(s.sky)).radius(4.0).clip()
+}
+
+/// A colour on the way from one to another.
+fn between(a: Color, b: Color, share: f32) -> Color {
+    let part = |a: u8, b: u8| (f32::from(a) + (f32::from(b) - f32::from(a)) * share).round() as u8;
+    Color::rgba(part(a.r, b.r), part(a.g, b.g), part(a.b, b.b), 255)
+}
+
+/// A sky with three colours, painted in lines so thin that nobody sees them.
+fn heavens([top, middle, bottom]: [Color; 3], width: f32, height: f32) -> Node<Msg> {
+    let lines = (height / 3.0).ceil().max(2.0);
+    let line = |i: f32| {
+        let at = i / (lines - 1.0) * 2.0;
+        let color = if at < 1.0 { between(top, middle, at) } else { between(middle, bottom, at - 1.0) };
+        space().width(width).height(3.0).back(Ink::Raw(color))
+    };
+    column((0..lines as u32).map(|i| line(i as f32))).width(width)
 }
 
 /// The last changes. The newest is taken back alone; an older one takes those after it along.

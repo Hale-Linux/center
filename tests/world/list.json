@@ -1,1 +1,999 @@
-{"designs":[{"name":"cam","title":{"tr":"Cam","en":"Glass"},"about":{"tr":"Buzlu cam arkasında deniz: saydam çizgi, yuvarlak köşeler","en":"The sea behind frosted glass: a translucent strip and round corners"},"source":"hale","preview":{"version":1,"id":"","name":"Cam","look":"day","moods":{"day":{"accent":"#1F6FA8","accentText":"#1F6FA8","action":"#1D2B36","base":"#EAF2F8","border":"#1D2B3642","bronze":"#1F6FA8","green":"#3E6E4B","hairline":"#1D2B3629","hover":"#DCE4EA","onAccent":"#FFFFFF","onAction":"#E0E8EE","orange":"#8A5A17","panel":"#F4F8FC","raised":"#FBFCFE","red":"#98453C","ring":"#1F6FA8","selection":"#1F6FA842","shadow":"#2A272338","sheet":"#FBFCFE","sky":"#E0E8EE","text":"#1D2B36","text2":"#3A4751","text3":"#5D6972"},"night":{"accent":"#6FC1F0","accentText":"#6FC1F0","action":"#E2EEF6","base":"#14202A","border":"#E2EEF657","bronze":"#6FC1F0","green":"#8DB598","hairline":"#E2EEF61A","hover":"#2F3B45","onAccent":"#1B1712","onAction":"#111C25","orange":"#D3A869","panel":"#1B2731","raised":"#232F39","red":"#D08A82","ring":"#E2EEF6","selection":"#6FC1F042","shadow":"#00000070","sheet":"#17232D","sky":"#111C25","text":"#E2EEF6","text2":"#C5D1D9","text3":"#A2AEB7"}},"sky":{"day":{"bottom":"#F2F7FB","light":"#FBFCFE","middle":"#E0E8EE","top":"#D6DFE5","warm":"#B1CDE2"},"night":{"coolGlow":"#919CA5","crest":"#D4E9F5","haze":"#19252E","warmEdge":"#7DC6F1"}},"fonts":{"heading":"Schibsted Grotesk","mono":"JetBrains Mono","text":"Inter"},"scale":1,"radius":16,"motion":{"normal":220,"quick":120,"slow":420},"strip":{"clock":"","date":false,"floating":true,"ground":true,"height":60,"marks":"color","opacity":0.6,"position":"bottom","width":"compact"},"wallpaper":{"halo":true,"kind":"picture"},"keys":{"calendar":"Meta+C","close":"Alt+F4","field":"Meta","panel":"Meta+M","stream":"Meta+A","terminal":"Meta+Return"}},"mood":"day"},{"name":"fosfor","title":{"tr":"Fosfor","en":"Phosphor"},"about":{"tr":"Eski bir ekranın yeşil ışığı, her yerde aynı genişlikte harfler","en":"The green light of an old screen, with letters of equal width everywhere"},"source":"hale","preview":{"version":1,"id":"","name":"Fosfor","look":"night","moods":{"day":{"accent":"#1B7A3C","accentText":"#1B7A3C","action":"#12301B","base":"#EDF5EE","border":"#12301B42","bronze":"#1B7A3C","green":"#3E6E4B","hairline":"#12301B29","hover":"#DEE7DF","onAccent":"#FFFFFF","onAction":"#E2EBE3","orange":"#8A5A17","panel":"#F5FAF6","raised":"#FBFDFC","red":"#98453C","ring":"#1B7A3C","selection":"#1B7A3C42","shadow":"#2A272338","sheet":"#FBFDFC","sky":"#E2EBE3","text":"#12301B","text2":"#314C39","text3":"#566D5C"},"night":{"accent":"#4BE37A","accentText":"#4BE37A","action":"#A8F0B8","base":"#07100A","border":"#A8F0B857","bronze":"#4BE37A","green":"#8DB598","hairline":"#A8F0B81A","hover":"#1C2D21","onAccent":"#1B1712","onAction":"#060E09","orange":"#D7E36B","panel":"#0D1810","raised":"#132117","red":"#D08A82","ring":"#4BE37A","selection":"#4BE37A42","shadow":"#00000070","sheet":"#09130D","sky":"#060E09","text":"#A8F0B8","text2":"#91D1A0","text3":"#76AB82"}},"sky":{"day":{"bottom":"#F4F9F5","light":"#FBFDFC","middle":"#E2EBE3","top":"#D8E2D9","warm":"#B2D3BC"},"night":{"coolGlow":"#699873","crest":"#4BE37A","haze":"#0C170F","warmEdge":"#56E581"}},"fonts":{"heading":"JetBrains Mono","mono":"JetBrains Mono","text":"JetBrains Mono"},"scale":1,"radius":0,"motion":{"normal":0,"quick":0,"slow":0},"strip":{"clock":"24h","date":false,"floating":false,"ground":false,"height":40,"marks":"color","opacity":1,"position":"bottom","width":"full"},"wallpaper":{"color":"#050B07","halo":true,"kind":"color"},"keys":{"calendar":"Meta+C","close":"Alt+F4","field":"Meta","panel":"Meta+M","stream":"Meta+A","terminal":"Meta+Return"}},"mood":"night"},{"name":"gunbatimi","title":{"tr":"Gün batımı","en":"Sunset"},"about":{"tr":"Koyu mor bir akşam, mercan rengi ışıklar","en":"A deep purple evening with coral lights"},"source":"hale","preview":{"version":1,"id":"","name":"Gün batımı","look":"night","moods":{"day":{"accent":"#B23A5E","accentText":"#B23A5E","action":"#40203A","base":"#FFF1EC","border":"#40203A42","bronze":"#B23A5E","green":"#3E6E4B","hairline":"#40203A29","hover":"#F2E2E0","onAccent":"#FFFFFF","onAction":"#F5E7E3","orange":"#8A5A17","panel":"#FFF8F5","raised":"#FFFCFB","red":"#98453C","ring":"#B23A5E","selection":"#B23A5E42","shadow":"#2A272338","sheet":"#FFFCFB","sky":"#F5E7E3","text":"#40203A","text2":"#5B3D53","text3":"#7B6171"},"night":{"accent":"#FF7E93","accentText":"#FF7E93","action":"#F3E6FF","base":"#1C1230","border":"#F3E6FF57","bronze":"#FF7E93","green":"#7FE0B8","hairline":"#F3E6FF1A","hover":"#3D3056","onAccent":"#1B1712","onAction":"#18102A","orange":"#FFB37A","panel":"#291C44","raised":"#31244B","red":"#D08A82","ring":"#FFB37A","selection":"#FF7E9342","shadow":"#00000070","sheet":"#251840","sky":"#18102A","text":"#F3E6FF","text2":"#D5C8E2","text3":"#B0A4BF"}},"sky":{"day":{"bottom":"#FFF7F4","light":"#FFFCFB","middle":"#F5E7E3","top":"#ECDDDB","warm":"#E9BEC4"},"night":{"coolGlow":"#9E92AD","crest":"#FFAD7D","haze":"#231939","warmEdge":"#FE8AA0"}},"fonts":{"heading":"Schibsted Grotesk","mono":"JetBrains Mono","text":"Inter"},"scale":1,"radius":10,"motion":{"normal":220,"quick":120,"slow":420},"strip":{"clock":"","date":false,"floating":true,"ground":true,"height":56,"marks":"color","opacity":0.85,"position":"bottom","width":"full"},"wallpaper":{"halo":true,"kind":"sky"},"keys":{"calendar":"Meta+C","close":"Alt+F4","field":"Meta","panel":"Meta+M","stream":"Meta+A","terminal":"Meta+Return"}},"mood":"night"},{"name":"kagit","title":{"tr":"Kağıt","en":"Paper"},"about":{"tr":"Beyaz kağıt, siyah yazı ve başka hiçbir şey","en":"White paper, black words and nothing else"},"source":"hale","preview":{"version":1,"id":"","name":"Kağıt","look":"day","moods":{"day":{"accent":"#4A4A4A","accentText":"#4A4A4A","action":"#1C1C1C","base":"#F6F6F4","border":"#1C1C1C42","bronze":"#4A4A4A","green":"#3E6E4B","hairline":"#1C1C1C29","hover":"#E7E7E5","onAccent":"#FFFFFF","onAction":"#EBEBE9","orange":"#8A5A17","panel":"#FBFBFB","raised":"#FFFFFF","red":"#98453C","ring":"#1C1C1C","selection":"#4A4A4A42","shadow":"#2A272338","sheet":"#FFFFFF","sky":"#EBEBE9","text":"#1C1C1C","text2":"#3B3B3A","text3":"#60605F"},"night":{"accent":"#BDBDBD","accentText":"#BDBDBD","action":"#EDEDED","base":"#161616","border":"#EDEDED57","bronze":"#BDBDBD","green":"#8DB598","hairline":"#EDEDED1A","hover":"#323232","onAccent":"#1B1712","onAction":"#131313","orange":"#D3A869","panel":"#1E1E1E","raised":"#262626","red":"#D08A82","ring":"#EDEDED","selection":"#BDBDBD42","shadow":"#00000070","sheet":"#191919","sky":"#131313","text":"#EDEDED","text2":"#CFCFCF","text3":"#AAAAAA"}},"sky":{"day":{"bottom":"#FAFAF8","light":"#FDFDFD","middle":"#EBEBE9","top":"#E1E1DF","warm":"#C6C6C4"},"night":{"coolGlow":"#989898","crest":"#E7E7E7","haze":"#1C1C1C","warmEdge":"#C3C3C3"}},"fonts":{"heading":"Schibsted Grotesk","mono":"JetBrains Mono","text":"Inter"},"scale":1,"radius":0,"motion":{"normal":110,"quick":60,"slow":210},"strip":{"clock":"","date":false,"floating":false,"ground":false,"height":44,"marks":"line","opacity":1,"position":"bottom","width":"full"},"wallpaper":{"color":"#ECECE8","halo":true,"kind":"color"},"keys":{"calendar":"Meta+C","close":"Alt+F4","field":"Meta","panel":"Meta+M","stream":"Meta+A","terminal":"Meta+Return"}},"mood":"day"},{"name":"kutup","title":{"tr":"Kutup","en":"Arctic"},"about":{"tr":"Kar, buz ve soğuk mavi, üstte sakin bir çizgi","en":"Snow, ice and cold blue, with a calm strip at the top"},"source":"hale","preview":{"version":1,"id":"","name":"Kutup","look":"night","moods":{"day":{"accent":"#3B6C94","accentText":"#3B6C94","action":"#2B3240","base":"#EDF0F5","border":"#2B324042","bronze":"#3B6C94","green":"#3E6E4B","hairline":"#2B324029","hover":"#DFE3E8","onAccent":"#FFFFFF","onAction":"#E3E7EC","orange":"#8A5A17","panel":"#F5F7FA","raised":"#FBFCFD","red":"#98453C","ring":"#3B6C94","selection":"#3B6C9442","shadow":"#2A272338","sheet":"#FBFCFD","sky":"#E3E7EC","text":"#2B3240","text2":"#464D59","text3":"#676D78"},"night":{"accent":"#88C0D0","accentText":"#88C0D0","action":"#E5E9F0","base":"#2A303C","border":"#E5E9F057","bronze":"#88C0D0","green":"#A3BE8C","hairline":"#E5E9F01A","hover":"#424853","onAccent":"#1B1712","onAction":"#252A34","orange":"#EBCB8B","panel":"#313642","raised":"#383E4A","red":"#F0A3AA","ring":"#D8DEE9","selection":"#88C0D042","shadow":"#00000070","sheet":"#2D333F","sky":"#252A34","text":"#E5E9F0","text2":"#CBCFD7","text3":"#ABB0B8"}},"sky":{"day":{"bottom":"#F4F6F9","light":"#FBFCFD","middle":"#E3E7EC","top":"#DADEE3","warm":"#BBCBDA"},"night":{"coolGlow":"#9BA0A8","crest":"#CEDAE6","haze":"#2E333E","warmEdge":"#93C5D4"}},"fonts":{"heading":"Schibsted Grotesk","mono":"JetBrains Mono","text":"Inter"},"scale":1,"radius":6,"motion":{"normal":220,"quick":120,"slow":420},"strip":{"clock":"","date":false,"floating":false,"ground":false,"height":48,"marks":"color","opacity":1,"position":"top","width":"full"},"wallpaper":{"halo":true,"kind":"picture"},"keys":{"calendar":"Meta+C","close":"Alt+F4","field":"Meta","panel":"Meta+M","stream":"Meta+A","terminal":"Meta+Return"}},"mood":"night"},{"name":"lavanta","title":{"tr":"Lavanta","en":"Lavender"},"about":{"tr":"Yumuşak pastel renkler, üstte yüzen çizgi, aralıklı pencereler","en":"Soft pastels, a floating strip at the top, windows with room between them"},"source":"hale","preview":{"version":1,"id":"","name":"Lavanta","look":"night","moods":{"day":{"accent":"#7A4FB0","accentText":"#7A4FB0","action":"#3A3350","base":"#F6F2FA","border":"#3A335042","bronze":"#7A4FB0","green":"#3E6E4B","hairline":"#3A335029","hover":"#E9E5EE","onAccent":"#FFFFFF","onAction":"#EDE8F2","orange":"#8A5A17","panel":"#FAF8FC","raised":"#FDFCFE","red":"#98453C","ring":"#7A4FB0","selection":"#7A4FB042","shadow":"#2A272338","sheet":"#FDFCFE","sky":"#EDE8F2","text":"#3A3350","text2":"#544E68","text3":"#726C83"},"night":{"accent":"#C4A7E7","accentText":"#C4A7E7","action":"#E0DDF2","base":"#1F1D2E","border":"#E0DDF257","bronze":"#C4A7E7","green":"#9CCFB8","hairline":"#E0DDF21A","hover":"#383647","onAccent":"#1B1712","onAction":"#1B1928","orange":"#F2C48D","panel":"#262435","raised":"#2D2B3D","red":"#EB8FA5","ring":"#EBBCBA","selection":"#C4A7E742","shadow":"#00000070","sheet":"#222031","sky":"#1B1928","text":"#E0DDF2","text2":"#C5C2D7","text3":"#A4A1B5"}},"sky":{"day":{"bottom":"#FAF7FC","light":"#FDFCFE","middle":"#EDE8F2","top":"#E4DFEA","warm":"#D3C4E5"},"night":{"coolGlow":"#9491A4","crest":"#E6B9BF","haze":"#232131","warmEdge":"#C7ADE8"}},"fonts":{"heading":"Schibsted Grotesk","mono":"JetBrains Mono","text":"Inter"},"scale":1,"radius":12,"motion":{"normal":220,"quick":120,"slow":420},"strip":{"clock":"","date":false,"floating":true,"ground":false,"height":44,"marks":"color","opacity":1,"position":"top","width":"full"},"wallpaper":{"halo":true,"kind":"sky"},"keys":{"calendar":"Meta+C","close":"Alt+F4","field":"Meta","panel":"Meta+M","stream":"Meta+A","terminal":"Meta+Return"}},"mood":"night"},{"name":"nane","title":{"tr":"Nane","en":"Mint"},"about":{"tr":"Tanıdık ve ferah: renkli simgeler, tarihli saat, nane yeşili","en":"Familiar and fresh: icons in colour, a clock with the date, mint green"},"source":"hale","preview":{"version":1,"id":"","name":"Nane","look":"day","moods":{"day":{"accent":"#2F7D5B","accentText":"#2F7D5B","action":"#22302A","base":"#EFF6F1","border":"#22302A42","bronze":"#2F7D5B","green":"#3E6E4B","hairline":"#22302A29","hover":"#E1E8E3","onAccent":"#FFFFFF","onAction":"#E5ECE7","orange":"#8A5A17","panel":"#F9FBF9","raised":"#FFFFFF","red":"#98453C","ring":"#2F7D5B","selection":"#2F7D5B42","shadow":"#2A272338","sheet":"#FFFFFF","sky":"#E5ECE7","text":"#22302A","text2":"#3F4C46","text3":"#626D68"},"night":{"accent":"#86CFAC","accentText":"#86CFAC","action":"#E3EDE7","base":"#1E2623","border":"#E3EDE757","bronze":"#86CFAC","green":"#8DB598","hairline":"#E3EDE71A","hover":"#38403C","onAccent":"#1B1712","onAction":"#1A211E","orange":"#D3A869","panel":"#252D2A","raised":"#2D3532","red":"#D08A82","ring":"#86CFAC","selection":"#86CFAC42","shadow":"#00000070","sheet":"#212926","sky":"#1A211E","text":"#E3EDE7","text2":"#C7D1CC","text3":"#A6AFAA"}},"sky":{"day":{"bottom":"#F5FAF7","light":"#FCFDFC","middle":"#E5ECE7","top":"#DBE3DE","warm":"#B9D4C7"},"night":{"coolGlow":"#959E99","crest":"#86CFAC","haze":"#232A27","warmEdge":"#91D3B3"}},"fonts":{"heading":"Schibsted Grotesk","mono":"JetBrains Mono","text":"Inter"},"scale":1,"radius":8,"motion":{"normal":220,"quick":120,"slow":420},"strip":{"clock":"","date":true,"floating":false,"ground":true,"height":52,"marks":"color","opacity":1,"position":"bottom","width":"full"},"wallpaper":{"halo":true,"kind":"sky"},"keys":{"calendar":"Meta+C","close":"Alt+F4","field":"Meta","panel":"Meta+M","stream":"Meta+A","terminal":"Meta+Return"}},"mood":"day"},{"name":"plak","title":{"tr":"Plak","en":"Record"},"about":{"tr":"Eski plak kapakları gibi sıcak: kahve, krem ve turuncu, tarihli saat","en":"Warm like old record sleeves: coffee, cream and orange, and a clock with the date"},"source":"hale","preview":{"version":1,"id":"","name":"Plak","look":"night","moods":{"day":{"accent":"#A8501B","accentText":"#A8501B","action":"#3C312A","base":"#F7ECD3","border":"#3C312A42","bronze":"#A8501B","green":"#3E6E4B","hairline":"#3C312A29","hover":"#EADFC7","onAccent":"#FFFFFF","onAction":"#EEE3CB","orange":"#8A5A17","panel":"#FBF5E8","raised":"#FDFBF6","red":"#98453C","ring":"#A8501B","selection":"#A8501B42","shadow":"#2A272338","sheet":"#FDFBF6","sky":"#EEE3CB","text":"#3C312A","text2":"#564B42","text3":"#756A5D"},"night":{"accent":"#E08E45","accentText":"#E08E45","action":"#EADBBF","base":"#282420","border":"#EADBBF57","bronze":"#E08E45","green":"#A9B665","hairline":"#EADBBF1A","hover":"#413C35","onAccent":"#1B1712","onAction":"#231F1C","orange":"#E9B44C","panel":"#2F2A26","raised":"#37322C","red":"#EC7F70","ring":"#E9B44C","selection":"#E08E4542","shadow":"#00000070","sheet":"#2B2722","sky":"#231F1C","text":"#EADBBF","text2":"#CFC1A9","text3":"#AEA28E"}},"sky":{"day":{"bottom":"#FAF4E5","light":"#FDFBF6","middle":"#EEE3CB","top":"#E5DAC3","warm":"#E1C09F"},"night":{"coolGlow":"#9D9280","crest":"#E8AF4B","haze":"#2C2823","warmEdge":"#E19754"}},"fonts":{"heading":"Schibsted Grotesk","mono":"JetBrains Mono","text":"Inter"},"scale":1,"radius":0,"motion":{"normal":220,"quick":120,"slow":420},"strip":{"clock":"24h","date":true,"floating":false,"ground":false,"height":52,"marks":"color","opacity":1,"position":"bottom","width":"full"},"wallpaper":{"halo":true,"kind":"sky"},"keys":{"calendar":"Meta+C","close":"Alt+F4","field":"Meta","panel":"Meta+M","stream":"Meta+A","terminal":"Meta+Return"}},"mood":"night"}],"ok":true}
+{
+  "designs": [
+    {
+      "name": "cam",
+      "title": {
+        "tr": "Cam",
+        "en": "Glass"
+      },
+      "about": {
+        "tr": "Derin deniz üstünde buzlu cam: saydam pencereler, ortada kısa bir çizgi",
+        "en": "Frosted glass over a deep sea: translucent windows and a short strip in the middle"
+      },
+      "source": "hale",
+      "preview": {
+        "version": 1,
+        "id": "",
+        "name": "Cam",
+        "look": "night",
+        "moods": {
+          "day": {
+            "accent": "#0B7480",
+            "accentText": "#0B7480",
+            "action": "#123238",
+            "base": "#E6F4F5",
+            "border": "#12323842",
+            "bronze": "#0B7480",
+            "green": "#3E6E4B",
+            "hairline": "#12323829",
+            "hover": "#D7E6E8",
+            "onAccent": "#FFFFFF",
+            "onAction": "#E8F6F7",
+            "orange": "#8A5A17",
+            "panel": "#F2F9FA",
+            "raised": "#FAFDFD",
+            "red": "#98453C",
+            "ring": "#0B7480",
+            "selection": "#0B748042",
+            "shadow": "#2A272338",
+            "sheet": "#FAFDFD",
+            "sky": "#E8F6F7",
+            "text": "#123238",
+            "text2": "#304D52",
+            "text3": "#546E73"
+          },
+          "night": {
+            "accent": "#5CE0D8",
+            "accentText": "#5CE0D8",
+            "action": "#DDF4F5",
+            "base": "#0C2730",
+            "border": "#DDF4F557",
+            "bronze": "#5CE0D8",
+            "green": "#8CE8B0",
+            "hairline": "#DDF4F51A",
+            "hover": "#27424A",
+            "onAccent": "#1B1712",
+            "onAction": "#07323F",
+            "orange": "#FFD28A",
+            "panel": "#132E37",
+            "raised": "#1C363F",
+            "red": "#FF9C97",
+            "ring": "#A5FFF2",
+            "selection": "#5CE0D842",
+            "shadow": "#00000070",
+            "sheet": "#0F2A33",
+            "sky": "#07323F",
+            "text": "#DDF4F5",
+            "text2": "#C0D7D9",
+            "text3": "#9CB4B8"
+          }
+        },
+        "sky": {
+          "day": {
+            "bottom": "#E8F6F7",
+            "light": "#DEF2F4",
+            "middle": "#7CCBD4",
+            "top": "#E3F3F4",
+            "warm": "#4FA8B2"
+          },
+          "night": {
+            "bottom": "#07323F",
+            "coolGlow": "#4CCFCC",
+            "crest": "#9CFBEF",
+            "haze": "#2EA9B2",
+            "middle": "#1A9AA6",
+            "top": "#062A38",
+            "warmEdge": "#6EE8DF"
+          }
+        },
+        "fonts": {
+          "heading": "Schibsted Grotesk",
+          "mono": "JetBrains Mono",
+          "text": "Inter"
+        },
+        "scale": 1,
+        "radius": 18,
+        "motion": {
+          "normal": 220,
+          "quick": 120,
+          "slow": 420
+        },
+        "strip": {
+          "clock": "",
+          "date": false,
+          "floating": true,
+          "ground": true,
+          "height": 62,
+          "marks": "color",
+          "opacity": 0.55,
+          "position": "bottom",
+          "width": "compact"
+        },
+        "wallpaper": {
+          "halo": true,
+          "kind": "sky"
+        },
+        "keys": {
+          "calendar": "Meta+C",
+          "close": "Alt+F4",
+          "field": "Meta",
+          "panel": "Meta+M",
+          "stream": "Meta+A",
+          "terminal": "Meta+Return"
+        }
+      },
+      "mood": "night"
+    },
+    {
+      "name": "fosfor",
+      "title": {
+        "tr": "Fosfor",
+        "en": "Phosphor"
+      },
+      "about": {
+        "tr": "Eski bir ekranın yeşil ışığı, her yerde aynı genişlikte harfler",
+        "en": "The green light of an old screen, with letters of equal width everywhere"
+      },
+      "source": "hale",
+      "preview": {
+        "version": 1,
+        "id": "",
+        "name": "Fosfor",
+        "look": "night",
+        "moods": {
+          "day": {
+            "accent": "#1B7A3C",
+            "accentText": "#1B7A3C",
+            "action": "#12301B",
+            "base": "#EDF5EE",
+            "border": "#12301B42",
+            "bronze": "#1B7A3C",
+            "green": "#3E6E4B",
+            "hairline": "#12301B29",
+            "hover": "#DEE7DF",
+            "onAccent": "#FFFFFF",
+            "onAction": "#EDF5EE",
+            "orange": "#8A5A17",
+            "panel": "#F5FAF6",
+            "raised": "#FBFDFC",
+            "red": "#98453C",
+            "ring": "#1B7A3C",
+            "selection": "#1B7A3C42",
+            "shadow": "#2A272338",
+            "sheet": "#FBFDFC",
+            "sky": "#EDF5EE",
+            "text": "#12301B",
+            "text2": "#314C39",
+            "text3": "#566D5C"
+          },
+          "night": {
+            "accent": "#39FF7A",
+            "accentText": "#39FF7A",
+            "action": "#A8F0B8",
+            "base": "#050B07",
+            "border": "#A8F0B857",
+            "bronze": "#39FF7A",
+            "green": "#8DB598",
+            "hairline": "#A8F0B81A",
+            "hover": "#1A291E",
+            "onAccent": "#1B1712",
+            "onAction": "#020503",
+            "orange": "#D7E36B",
+            "panel": "#0B130D",
+            "raised": "#111C14",
+            "red": "#D08A82",
+            "ring": "#39FF7A",
+            "selection": "#39FF7A42",
+            "shadow": "#00000070",
+            "sheet": "#070E0A",
+            "sky": "#020503",
+            "text": "#A8F0B8",
+            "text2": "#91D09F",
+            "text3": "#75A981"
+          }
+        },
+        "sky": {
+          "day": {
+            "bottom": "#EDF5EE",
+            "light": "#E3E5E3",
+            "middle": "#8F9590",
+            "top": "#EDF5EE",
+            "warm": "#618A6E"
+          },
+          "night": {
+            "bottom": "#020503",
+            "coolGlow": "#2BC15C",
+            "crest": "#39FF7A",
+            "haze": "#13371E",
+            "middle": "#020503",
+            "top": "#020503",
+            "warmEdge": "#39FF7A"
+          }
+        },
+        "fonts": {
+          "heading": "JetBrains Mono",
+          "mono": "JetBrains Mono",
+          "text": "JetBrains Mono"
+        },
+        "scale": 1,
+        "radius": 0,
+        "motion": {
+          "normal": 0,
+          "quick": 0,
+          "slow": 0
+        },
+        "strip": {
+          "clock": "24h",
+          "date": false,
+          "floating": false,
+          "ground": true,
+          "height": 40,
+          "marks": "line",
+          "opacity": 1,
+          "position": "top",
+          "width": "full"
+        },
+        "wallpaper": {
+          "color": "#020503",
+          "halo": true,
+          "kind": "color"
+        },
+        "keys": {
+          "calendar": "Meta+C",
+          "close": "Alt+F4",
+          "field": "Meta",
+          "panel": "Meta+M",
+          "stream": "Meta+A",
+          "terminal": "Meta+Return"
+        }
+      },
+      "mood": "night"
+    },
+    {
+      "name": "gunbatimi",
+      "title": {
+        "tr": "Gün batımı",
+        "en": "Sunset"
+      },
+      "about": {
+        "tr": "Mor bir akşamda mercan rengi ışık, yüzen bir çizgi",
+        "en": "Coral light in a purple evening, and a floating strip"
+      },
+      "source": "hale",
+      "preview": {
+        "version": 1,
+        "id": "",
+        "name": "Gün batımı",
+        "look": "night",
+        "moods": {
+          "day": {
+            "accent": "#B23A5E",
+            "accentText": "#B23A5E",
+            "action": "#40203A",
+            "base": "#FFF1EC",
+            "border": "#40203A42",
+            "bronze": "#B23A5E",
+            "green": "#3E6E4B",
+            "hairline": "#40203A29",
+            "hover": "#F2E2E0",
+            "onAccent": "#FFFFFF",
+            "onAction": "#FFF0E6",
+            "orange": "#8A5A17",
+            "panel": "#FFF8F5",
+            "raised": "#FFFCFB",
+            "red": "#98453C",
+            "ring": "#B23A5E",
+            "selection": "#B23A5E42",
+            "shadow": "#2A272338",
+            "sheet": "#FFFCFB",
+            "sky": "#FFF0E6",
+            "text": "#40203A",
+            "text2": "#5B3D53",
+            "text3": "#7B6171"
+          },
+          "night": {
+            "accent": "#FF7E93",
+            "accentText": "#FF7E93",
+            "action": "#FFE8EE",
+            "base": "#2A1238",
+            "border": "#FFE8EE57",
+            "bronze": "#FF7E93",
+            "green": "#7FE0B8",
+            "hairline": "#FFE8EE1A",
+            "hover": "#4A2F5A",
+            "onAccent": "#1B1712",
+            "onAction": "#4A1540",
+            "orange": "#FFB37A",
+            "panel": "#371B4A",
+            "raised": "#3F2451",
+            "red": "#FF9A9A",
+            "ring": "#FFD08A",
+            "selection": "#FF7E9342",
+            "shadow": "#00000070",
+            "sheet": "#331747",
+            "sky": "#4A1540",
+            "text": "#FFE8EE",
+            "text2": "#E1CAD5",
+            "text3": "#BDA6B6"
+          }
+        },
+        "sky": {
+          "day": {
+            "bottom": "#FFF0E6",
+            "light": "#FFEDE6",
+            "middle": "#FFB59A",
+            "top": "#FEE8E7",
+            "warm": "#E08482"
+          },
+          "night": {
+            "bottom": "#4A1540",
+            "coolGlow": "#FB788D",
+            "crest": "#FFC68B",
+            "haze": "#F36E84",
+            "middle": "#F0647A",
+            "top": "#2B1150",
+            "warmEdge": "#FF9391"
+          }
+        },
+        "fonts": {
+          "heading": "Schibsted Grotesk",
+          "mono": "JetBrains Mono",
+          "text": "Inter"
+        },
+        "scale": 1,
+        "radius": 12,
+        "motion": {
+          "normal": 220,
+          "quick": 120,
+          "slow": 420
+        },
+        "strip": {
+          "clock": "",
+          "date": false,
+          "floating": true,
+          "ground": true,
+          "height": 58,
+          "marks": "color",
+          "opacity": 0.75,
+          "position": "bottom",
+          "width": "full"
+        },
+        "wallpaper": {
+          "halo": true,
+          "kind": "sky"
+        },
+        "keys": {
+          "calendar": "Meta+C",
+          "close": "Alt+F4",
+          "field": "Meta",
+          "panel": "Meta+M",
+          "stream": "Meta+A",
+          "terminal": "Meta+Return"
+        }
+      },
+      "mood": "night"
+    },
+    {
+      "name": "kagit",
+      "title": {
+        "tr": "Kağıt",
+        "en": "Paper"
+      },
+      "about": {
+        "tr": "Beyaz kağıt, siyah yazı ve başka hiçbir şey",
+        "en": "White paper, black words and nothing else"
+      },
+      "source": "hale",
+      "preview": {
+        "version": 1,
+        "id": "",
+        "name": "Kağıt",
+        "look": "day",
+        "moods": {
+          "day": {
+            "accent": "#3A3A3A",
+            "accentText": "#3A3A3A",
+            "action": "#1C1C1C",
+            "base": "#F4F3EF",
+            "border": "#1C1C1C42",
+            "bronze": "#3A3A3A",
+            "green": "#3E6E4B",
+            "hairline": "#1C1C1C29",
+            "hover": "#E5E4E0",
+            "onAccent": "#FFFFFF",
+            "onAction": "#E4E2DB",
+            "orange": "#8A5A17",
+            "panel": "#FBFAF9",
+            "raised": "#FFFFFF",
+            "red": "#98453C",
+            "ring": "#1C1C1C",
+            "selection": "#3A3A3A42",
+            "shadow": "#2A272338",
+            "sheet": "#FFFFFF",
+            "sky": "#E4E2DB",
+            "text": "#1C1C1C",
+            "text2": "#3A3A3A",
+            "text3": "#5F5F5D"
+          },
+          "night": {
+            "accent": "#BDBDBD",
+            "accentText": "#BDBDBD",
+            "action": "#EDEDED",
+            "base": "#161616",
+            "border": "#EDEDED57",
+            "bronze": "#BDBDBD",
+            "green": "#8DB598",
+            "hairline": "#EDEDED1A",
+            "hover": "#323232",
+            "onAccent": "#1B1712",
+            "onAction": "#262626",
+            "orange": "#D3A869",
+            "panel": "#1E1E1E",
+            "raised": "#262626",
+            "red": "#D08A82",
+            "ring": "#EDEDED",
+            "selection": "#BDBDBD42",
+            "shadow": "#00000070",
+            "sheet": "#191919",
+            "sky": "#262626",
+            "text": "#EDEDED",
+            "text2": "#CFCFCF",
+            "text3": "#AAAAAA"
+          }
+        },
+        "sky": {
+          "day": {
+            "bottom": "#E4E2DB",
+            "light": "#F8F8F6",
+            "middle": "#E4E2DB",
+            "top": "#E4E2DB",
+            "warm": "#A09F9B"
+          },
+          "night": {
+            "bottom": "#262626",
+            "coolGlow": "#C7C6C5",
+            "crest": "#E7E7E7",
+            "haze": "#DFDDD7",
+            "middle": "#E4E2DB",
+            "top": "#262626",
+            "warmEdge": "#C9C9C9"
+          }
+        },
+        "fonts": {
+          "heading": "Schibsted Grotesk",
+          "mono": "JetBrains Mono",
+          "text": "Inter"
+        },
+        "scale": 1,
+        "radius": 0,
+        "motion": {
+          "normal": 110,
+          "quick": 60,
+          "slow": 210
+        },
+        "strip": {
+          "clock": "",
+          "date": false,
+          "floating": false,
+          "ground": true,
+          "height": 44,
+          "marks": "line",
+          "opacity": 1,
+          "position": "bottom",
+          "width": "full"
+        },
+        "wallpaper": {
+          "color": "#E4E2DB",
+          "halo": true,
+          "kind": "color"
+        },
+        "keys": {
+          "calendar": "Meta+C",
+          "close": "Alt+F4",
+          "field": "Meta",
+          "panel": "Meta+M",
+          "stream": "Meta+A",
+          "terminal": "Meta+Return"
+        }
+      },
+      "mood": "day"
+    },
+    {
+      "name": "kutup",
+      "title": {
+        "tr": "Kutup",
+        "en": "Arctic"
+      },
+      "about": {
+        "tr": "Buz halesi, kar ve soğuk mavi, üstte sakin bir çizgi",
+        "en": "A halo of ice, snow and cold blue, with a calm strip at the top"
+      },
+      "source": "hale",
+      "preview": {
+        "version": 1,
+        "id": "",
+        "name": "Kutup",
+        "look": "day",
+        "moods": {
+          "day": {
+            "accent": "#2F6394",
+            "accentText": "#2F6394",
+            "action": "#26303F",
+            "base": "#E5EBF2",
+            "border": "#26303F42",
+            "bronze": "#2F6394",
+            "green": "#3E6E4B",
+            "hairline": "#26303F29",
+            "hover": "#D8DEE5",
+            "onAccent": "#FFFFFF",
+            "onAction": "#E5EBF2",
+            "orange": "#8A5A17",
+            "panel": "#F0F4F9",
+            "raised": "#F8FAFD",
+            "red": "#98453C",
+            "ring": "#2F6394",
+            "selection": "#2F639442",
+            "shadow": "#2A272338",
+            "sheet": "#F8FAFD",
+            "sky": "#E5EBF2",
+            "text": "#26303F",
+            "text2": "#414A58",
+            "text3": "#616A76"
+          },
+          "night": {
+            "accent": "#88C0D0",
+            "accentText": "#88C0D0",
+            "action": "#E5E9F0",
+            "base": "#2A303C",
+            "border": "#E5E9F057",
+            "bronze": "#88C0D0",
+            "green": "#A3BE8C",
+            "hairline": "#E5E9F01A",
+            "hover": "#424853",
+            "onAccent": "#1B1712",
+            "onAction": "#1E222B",
+            "orange": "#EBCB8B",
+            "panel": "#313642",
+            "raised": "#383E4A",
+            "red": "#F0A3AA",
+            "ring": "#D8DEE9",
+            "selection": "#88C0D042",
+            "shadow": "#00000070",
+            "sheet": "#2D333F",
+            "sky": "#1E222B",
+            "text": "#E5E9F0",
+            "text2": "#CBCFD7",
+            "text3": "#ABB0B8"
+          }
+        },
+        "sky": {
+          "day": {
+            "bottom": "#EFF3F7",
+            "light": "#F5F7F9",
+            "middle": "#D6DFE8",
+            "top": "#E5EBF2",
+            "warm": "#93ADC6"
+          },
+          "night": {
+            "bottom": "#323E48",
+            "coolGlow": "#719DAB",
+            "crest": "#CEDAE6",
+            "haze": "#42515C",
+            "middle": "#2A323C",
+            "top": "#1E222B",
+            "warmEdge": "#9CC8D6"
+          }
+        },
+        "fonts": {
+          "heading": "Schibsted Grotesk",
+          "mono": "JetBrains Mono",
+          "text": "Inter"
+        },
+        "scale": 1,
+        "radius": 6,
+        "motion": {
+          "normal": 220,
+          "quick": 120,
+          "slow": 420
+        },
+        "strip": {
+          "clock": "",
+          "date": false,
+          "floating": false,
+          "ground": true,
+          "height": 48,
+          "marks": "line",
+          "opacity": 0.6,
+          "position": "top",
+          "width": "full"
+        },
+        "wallpaper": {
+          "halo": true,
+          "kind": "picture"
+        },
+        "keys": {
+          "calendar": "Meta+C",
+          "close": "Alt+F4",
+          "field": "Meta",
+          "panel": "Meta+M",
+          "stream": "Meta+A",
+          "terminal": "Meta+Return"
+        }
+      },
+      "mood": "day"
+    },
+    {
+      "name": "lavanta",
+      "title": {
+        "tr": "Lavanta",
+        "en": "Lavender"
+      },
+      "about": {
+        "tr": "Leylak rengi bir alacakaranlık, üstte yüzen kısa çizgi, aralıklı pencereler",
+        "en": "A lilac dusk, a short floating strip at the top, windows with room between them"
+      },
+      "source": "hale",
+      "preview": {
+        "version": 1,
+        "id": "",
+        "name": "Lavanta",
+        "look": "night",
+        "moods": {
+          "day": {
+            "accent": "#7A4FB0",
+            "accentText": "#7A4FB0",
+            "action": "#3A3350",
+            "base": "#F6F2FA",
+            "border": "#3A335042",
+            "bronze": "#7A4FB0",
+            "green": "#3E6E4B",
+            "hairline": "#3A335029",
+            "hover": "#E9E5EE",
+            "onAccent": "#FFFFFF",
+            "onAction": "#F6F2FA",
+            "orange": "#8A5A17",
+            "panel": "#FAF8FC",
+            "raised": "#FDFCFE",
+            "red": "#98453C",
+            "ring": "#7A4FB0",
+            "selection": "#7A4FB042",
+            "shadow": "#2A272338",
+            "sheet": "#FDFCFE",
+            "sky": "#F6F2FA",
+            "text": "#3A3350",
+            "text2": "#544E68",
+            "text3": "#726C83"
+          },
+          "night": {
+            "accent": "#CBA6F7",
+            "accentText": "#CBA6F7",
+            "action": "#E6E1F7",
+            "base": "#242138",
+            "border": "#E6E1F757",
+            "bronze": "#CBA6F7",
+            "green": "#A6E3B8",
+            "hairline": "#E6E1F71A",
+            "hover": "#3D3A51",
+            "onAccent": "#1B1712",
+            "onAction": "#2B2545",
+            "orange": "#F9D2A0",
+            "panel": "#2B283F",
+            "raised": "#332F46",
+            "red": "#F2A0B5",
+            "ring": "#F5C2E7",
+            "selection": "#CBA6F742",
+            "shadow": "#00000070",
+            "sheet": "#27243B",
+            "sky": "#2B2545",
+            "text": "#E6E1F7",
+            "text2": "#CBC6DC",
+            "text3": "#AAA5BC"
+          }
+        },
+        "sky": {
+          "day": {
+            "bottom": "#F7F1FC",
+            "light": "#FCFBFE",
+            "middle": "#F3EDF9",
+            "top": "#F6F2FA",
+            "warm": "#C3AEDC"
+          },
+          "night": {
+            "bottom": "#362C55",
+            "coolGlow": "#BF9CEA",
+            "crest": "#F0BFE9",
+            "haze": "#A58ACE",
+            "middle": "#9A7FC4",
+            "top": "#2B2545",
+            "warmEdge": "#D6ADF3"
+          }
+        },
+        "fonts": {
+          "heading": "Schibsted Grotesk",
+          "mono": "JetBrains Mono",
+          "text": "Inter"
+        },
+        "scale": 1,
+        "radius": 14,
+        "motion": {
+          "normal": 220,
+          "quick": 120,
+          "slow": 420
+        },
+        "strip": {
+          "clock": "",
+          "date": false,
+          "floating": true,
+          "ground": true,
+          "height": 46,
+          "marks": "line",
+          "opacity": 0.9,
+          "position": "top",
+          "width": "compact"
+        },
+        "wallpaper": {
+          "halo": true,
+          "kind": "sky"
+        },
+        "keys": {
+          "calendar": "Meta+C",
+          "close": "Alt+F4",
+          "field": "Meta",
+          "panel": "Meta+M",
+          "stream": "Meta+A",
+          "terminal": "Meta+Return"
+        }
+      },
+      "mood": "night"
+    },
+    {
+      "name": "nane",
+      "title": {
+        "tr": "Nane",
+        "en": "Mint"
+      },
+      "about": {
+        "tr": "Tanıdık ve ferah: renkli simgeler, tarihli saat, nane yeşili bir sabah",
+        "en": "Familiar and fresh: icons in colour, a clock with the date, a morning in mint green"
+      },
+      "source": "hale",
+      "preview": {
+        "version": 1,
+        "id": "",
+        "name": "Nane",
+        "look": "day",
+        "moods": {
+          "day": {
+            "accent": "#1F7A54",
+            "accentText": "#1F7A54",
+            "action": "#1D3228",
+            "base": "#E9F6EE",
+            "border": "#1D322842",
+            "bronze": "#1F7A54",
+            "green": "#3E6E4B",
+            "hairline": "#1D322829",
+            "hover": "#DBE8E0",
+            "onAccent": "#FFFFFF",
+            "onAction": "#E9F8EF",
+            "orange": "#8A5A17",
+            "panel": "#F6FBF8",
+            "raised": "#FFFFFF",
+            "red": "#98453C",
+            "ring": "#1F7A54",
+            "selection": "#1F7A5442",
+            "shadow": "#2A272338",
+            "sheet": "#FFFFFF",
+            "sky": "#E9F8EF",
+            "text": "#1D3228",
+            "text2": "#3A4D44",
+            "text3": "#5C6F65"
+          },
+          "night": {
+            "accent": "#86CFAC",
+            "accentText": "#86CFAC",
+            "action": "#E3EDE7",
+            "base": "#1B2722",
+            "border": "#E3EDE757",
+            "bronze": "#86CFAC",
+            "green": "#8DB598",
+            "hairline": "#E3EDE71A",
+            "hover": "#35413C",
+            "onAccent": "#1B1712",
+            "onAction": "#182C23",
+            "orange": "#D3A869",
+            "panel": "#222E29",
+            "raised": "#2A3631",
+            "red": "#D08A82",
+            "ring": "#86CFAC",
+            "selection": "#86CFAC42",
+            "shadow": "#00000070",
+            "sheet": "#1E2A25",
+            "sky": "#182C23",
+            "text": "#E3EDE7",
+            "text2": "#C7D1CB",
+            "text3": "#A5B0AA"
+          }
+        },
+        "sky": {
+          "day": {
+            "bottom": "#E9F8EF",
+            "light": "#DFF3E9",
+            "middle": "#7FD0A6",
+            "top": "#E7F6ED",
+            "warm": "#59AE85"
+          },
+          "night": {
+            "bottom": "#182C23",
+            "coolGlow": "#70BB98",
+            "crest": "#86CFAC",
+            "haze": "#458F6E",
+            "middle": "#2F7D5B",
+            "top": "#14241D",
+            "warmEdge": "#86CFAC"
+          }
+        },
+        "fonts": {
+          "heading": "Schibsted Grotesk",
+          "mono": "JetBrains Mono",
+          "text": "Inter"
+        },
+        "scale": 1,
+        "radius": 10,
+        "motion": {
+          "normal": 220,
+          "quick": 120,
+          "slow": 420
+        },
+        "strip": {
+          "clock": "",
+          "date": true,
+          "floating": false,
+          "ground": true,
+          "height": 56,
+          "marks": "color",
+          "opacity": 1,
+          "position": "bottom",
+          "width": "full"
+        },
+        "wallpaper": {
+          "halo": true,
+          "kind": "sky"
+        },
+        "keys": {
+          "calendar": "Meta+C",
+          "close": "Alt+F4",
+          "field": "Meta",
+          "panel": "Meta+M",
+          "stream": "Meta+A",
+          "terminal": "Meta+Return"
+        }
+      },
+      "mood": "day"
+    },
+    {
+      "name": "plak",
+      "title": {
+        "tr": "Plak",
+        "en": "Record"
+      },
+      "about": {
+        "tr": "Eski plak kapakları gibi: kahve, krem ve kor turuncusu, tarihli saat",
+        "en": "Like old record sleeves: coffee, cream and glowing orange, and a clock with the date"
+      },
+      "source": "hale",
+      "preview": {
+        "version": 1,
+        "id": "",
+        "name": "Plak",
+        "look": "night",
+        "moods": {
+          "day": {
+            "accent": "#A8501B",
+            "accentText": "#A8501B",
+            "action": "#3C312A",
+            "base": "#F7ECD3",
+            "border": "#3C312A42",
+            "bronze": "#A8501B",
+            "green": "#3E6E4B",
+            "hairline": "#3C312A29",
+            "hover": "#EADFC7",
+            "onAccent": "#FFFFFF",
+            "onAction": "#FAEFD8",
+            "orange": "#8A5A17",
+            "panel": "#FBF5E8",
+            "raised": "#FDFBF6",
+            "red": "#98453C",
+            "ring": "#A8501B",
+            "selection": "#A8501B42",
+            "shadow": "#2A272338",
+            "sheet": "#FDFBF6",
+            "sky": "#FAEFD8",
+            "text": "#3C312A",
+            "text2": "#564B42",
+            "text3": "#756A5D"
+          },
+          "night": {
+            "accent": "#F08A3C",
+            "accentText": "#F08A3C",
+            "action": "#F2DFBF",
+            "base": "#2B211B",
+            "border": "#F2DFBF57",
+            "bronze": "#F08A3C",
+            "green": "#B8BB56",
+            "hairline": "#F2DFBF1A",
+            "hover": "#493C31",
+            "onAccent": "#1B1712",
+            "onAction": "#2A1710",
+            "orange": "#F5B945",
+            "panel": "#372B22",
+            "raised": "#3E3229",
+            "red": "#F08672",
+            "ring": "#FFC15E",
+            "selection": "#F08A3C42",
+            "shadow": "#00000070",
+            "sheet": "#33271F",
+            "sky": "#2A1710",
+            "text": "#F2DFBF",
+            "text2": "#D6C4A8",
+            "text3": "#B4A48C"
+          }
+        },
+        "sky": {
+          "day": {
+            "bottom": "#FAEFD8",
+            "light": "#FDFAF3",
+            "middle": "#F7EACF",
+            "top": "#F7ECD3",
+            "warm": "#D7AC87"
+          },
+          "night": {
+            "bottom": "#2A1710",
+            "coolGlow": "#E67E36",
+            "crest": "#FDBA5A",
+            "haze": "#CF682E",
+            "middle": "#C65A22",
+            "top": "#3A1D12",
+            "warmEdge": "#F49845"
+          }
+        },
+        "fonts": {
+          "heading": "Schibsted Grotesk",
+          "mono": "JetBrains Mono",
+          "text": "Inter"
+        },
+        "scale": 1,
+        "radius": 0,
+        "motion": {
+          "normal": 220,
+          "quick": 120,
+          "slow": 420
+        },
+        "strip": {
+          "clock": "24h",
+          "date": true,
+          "floating": false,
+          "ground": false,
+          "height": 52,
+          "marks": "line",
+          "opacity": 1,
+          "position": "bottom",
+          "width": "full"
+        },
+        "wallpaper": {
+          "halo": true,
+          "kind": "sky"
+        },
+        "keys": {
+          "calendar": "Meta+C",
+          "close": "Alt+F4",
+          "field": "Meta",
+          "panel": "Meta+M",
+          "stream": "Meta+A",
+          "terminal": "Meta+Return"
+        }
+      },
+      "mood": "night"
+    }
+  ],
+  "ok": true
+}

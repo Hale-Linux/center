@@ -1,1 +1,161 @@
-{"can_undo":true,"choice":"night","design":{"colors":{"day":{"accent":"#B23A5E","ground":"#FFF1EC","ring":"#B23A5E","text":"#40203A"},"night":{"accent":"#FF7E93","green":"#7FE0B8","ground":"#1C1230","orange":"#FFB37A","ring":"#FFB37A","sheet":"#251840","text":"#F3E6FF"}},"fonts":{"scale":1.1},"keys":{"terminal":"Meta+T"},"look":"night","motion":"fast","name":"Akşam","strip":{"floating":true,"height":60,"opacity":0.85},"terminal":{"opacity":0.9,"padding":16,"prompt":"short"},"version":1,"windows":{"border":4,"gaps":10,"radius":10}},"mood":"night","ok":true,"result":{"version":1,"id":"20261224-113655-0002","name":"Akşam","look":"night","moods":{"day":{"accent":"#B23A5E","accentText":"#B23A5E","action":"#40203A","base":"#FFF1EC","border":"#40203A42","bronze":"#B23A5E","green":"#3E6E4B","hairline":"#40203A29","hover":"#F2E2E0","onAccent":"#FFFFFF","onAction":"#F5E7E3","orange":"#8A5A17","panel":"#FFF8F5","raised":"#FFFCFB","red":"#98453C","ring":"#B23A5E","selection":"#B23A5E42","shadow":"#2A272338","sheet":"#FFFCFB","sky":"#F5E7E3","text":"#40203A","text2":"#5B3D53","text3":"#7B6171"},"night":{"accent":"#FF7E93","accentText":"#FF7E93","action":"#F3E6FF","base":"#1C1230","border":"#F3E6FF57","bronze":"#FF7E93","green":"#7FE0B8","hairline":"#F3E6FF1A","hover":"#3D3056","onAccent":"#1B1712","onAction":"#18102A","orange":"#FFB37A","panel":"#291C44","raised":"#31244B","red":"#D08A82","ring":"#FFB37A","selection":"#FF7E9342","shadow":"#00000070","sheet":"#251840","sky":"#18102A","text":"#F3E6FF","text2":"#D5C8E2","text3":"#B0A4BF"}},"sky":{"day":{"bottom":"#FFF7F4","light":"#FFFCFB","middle":"#F5E7E3","top":"#ECDDDB","warm":"#E9BEC4"},"night":{"coolGlow":"#9E92AD","crest":"#FFAD7D","haze":"#231939","warmEdge":"#FE8AA0"}},"fonts":{"heading":"Schibsted Grotesk","mono":"JetBrains Mono","text":"Inter"},"scale":1.1,"radius":10,"motion":{"normal":110,"quick":60,"slow":210},"strip":{"clock":"","date":false,"floating":true,"ground":true,"height":60,"marks":"color","opacity":0.85,"position":"bottom","width":"full"},"wallpaper":{"halo":true,"kind":"sky"},"keys":{"calendar":"Meta+C","close":"Alt+F4","field":"Meta","panel":"Meta+M","stream":"Meta+A","terminal":"Meta+T"}}}
+{
+  "can_undo": true,
+  "choice": "night",
+  "design": {
+    "colors": {
+      "day": {
+        "accent": "#B23A5E",
+        "ground": "#FFF1EC",
+        "ring": "#B23A5E",
+        "text": "#40203A"
+      },
+      "night": {
+        "accent": "#FF7E93",
+        "green": "#7FE0B8",
+        "ground": "#1C1230",
+        "orange": "#FFB37A",
+        "ring": "#FFB37A",
+        "sheet": "#251840",
+        "text": "#F3E6FF"
+      }
+    },
+    "fonts": {
+      "scale": 1.1
+    },
+    "keys": {
+      "terminal": "Meta+T"
+    },
+    "look": "night",
+    "motion": "fast",
+    "name": "Akşam",
+    "strip": {
+      "floating": true,
+      "height": 60,
+      "opacity": 0.85
+    },
+    "terminal": {
+      "opacity": 0.9,
+      "padding": 16,
+      "prompt": "short"
+    },
+    "version": 1,
+    "windows": {
+      "border": 4,
+      "gaps": 10,
+      "radius": 10
+    }
+  },
+  "mood": "night",
+  "ok": true,
+  "result": {
+    "version": 1,
+    "id": "20261224-124542-0000",
+    "name": "Akşam",
+    "look": "night",
+    "moods": {
+      "day": {
+        "accent": "#B23A5E",
+        "accentText": "#B23A5E",
+        "action": "#40203A",
+        "base": "#FFF1EC",
+        "border": "#40203A42",
+        "bronze": "#B23A5E",
+        "green": "#3E6E4B",
+        "hairline": "#40203A29",
+        "hover": "#F2E2E0",
+        "onAccent": "#FFFFFF",
+        "onAction": "#FFF7F4",
+        "orange": "#8A5A17",
+        "panel": "#FFF8F5",
+        "raised": "#FFFCFB",
+        "red": "#98453C",
+        "ring": "#B23A5E",
+        "selection": "#B23A5E42",
+        "shadow": "#2A272338",
+        "sheet": "#FFFCFB",
+        "sky": "#FFF7F4",
+        "text": "#40203A",
+        "text2": "#5B3D53",
+        "text3": "#7B6171"
+      },
+      "night": {
+        "accent": "#FF7E93",
+        "accentText": "#FF7E93",
+        "action": "#F3E6FF",
+        "base": "#1C1230",
+        "border": "#F3E6FF57",
+        "bronze": "#FF7E93",
+        "green": "#7FE0B8",
+        "hairline": "#F3E6FF1A",
+        "hover": "#3D3056",
+        "onAccent": "#1B1712",
+        "onAction": "#361E38",
+        "orange": "#FFB37A",
+        "panel": "#291C44",
+        "raised": "#31244B",
+        "red": "#D08A82",
+        "ring": "#FFB37A",
+        "selection": "#FF7E9342",
+        "shadow": "#00000070",
+        "sheet": "#251840",
+        "sky": "#361E38",
+        "text": "#F3E6FF",
+        "text2": "#D5C8E2",
+        "text3": "#B0A4BF"
+      }
+    },
+    "sky": {
+      "day": {
+        "bottom": "#FFF7F4",
+        "light": "#FCF7F6",
+        "middle": "#F2DEDC",
+        "top": "#F8E5E2",
+        "warm": "#D89CAA"
+      },
+      "night": {
+        "bottom": "#361E38",
+        "coolGlow": "#C8647A",
+        "crest": "#FFAD7D",
+        "haze": "#503149",
+        "middle": "#24162F",
+        "top": "#140D22",
+        "warmEdge": "#FF8B8D"
+      }
+    },
+    "fonts": {
+      "heading": "Schibsted Grotesk",
+      "mono": "JetBrains Mono",
+      "text": "Inter"
+    },
+    "scale": 1.1,
+    "radius": 10,
+    "motion": {
+      "normal": 110,
+      "quick": 60,
+      "slow": 210
+    },
+    "strip": {
+      "clock": "",
+      "date": false,
+      "floating": true,
+      "ground": true,
+      "height": 60,
+      "marks": "color",
+      "opacity": 0.85,
+      "position": "bottom",
+      "width": "full"
+    },
+    "wallpaper": {
+      "halo": true,
+      "kind": "sky"
+    },
+    "keys": {
+      "calendar": "Meta+C",
+      "close": "Alt+F4",
+      "field": "Meta",
+      "panel": "Meta+M",
+      "stream": "Meta+A",
+      "terminal": "Meta+T"
+    }
+  }
+}

@@ -40,6 +40,8 @@ impl Hours {
 pub struct Sketch {
     /// Behind everything: the sky, or the plain colour of the wallpaper.
     pub sky: Color,
+    /// The same from top to bottom, when the sky has colours of its own.
+    pub heights: Option<[Color; 3]>,
     /// A window.
     pub sheet: Color,
     /// Its title.
@@ -111,6 +113,7 @@ pub struct Design {
 #[serde(default)]
 struct Preview {
     moods: Map<String, Value>,
+    sky: Map<String, Value>,
     strip: Strip,
     wallpaper: Paper,
     radius: f32,
@@ -128,6 +131,7 @@ struct Strip {
 #[derive(Default, Deserialize)]
 #[serde(default)]
 struct Paper {
+    kind: String,
     color: String,
 }
 
@@ -182,7 +186,11 @@ impl Preview {
             let own = colors.and_then(|c| c.get(name)).and_then(Value::as_str).and_then(color);
             own.unwrap_or(Color::rgba((n >> 16) as u8, (n >> 8) as u8, n as u8, 255))
         };
+        let sky = self.sky.get(if day { "day" } else { "night" });
+        let height = |name: &str| sky.and_then(|s| s.get(name)).and_then(Value::as_str).and_then(color);
+        let heights = || Some([height("top")?, height("middle")?, height("bottom")?]);
         Sketch {
+            heights: matches!(self.wallpaper.kind.as_str(), "" | "sky").then(heights).flatten(),
             sky: color(&self.wallpaper.color).unwrap_or_else(|| one("sky", 0x1a_1c_1f, 0xe3_e6_e6)),
             sheet: one("sheet", 0x21_23_28, 0xff_ff_ff),
             panel: one("panel", 0x25_28_2d, 0xfa_f7_f2),
@@ -313,6 +321,21 @@ mod tests {
         let s = d.ready[0].sketch;
         assert_eq!((s.sky, s.text, s.height), (Color::rgba(1, 2, 3, 255), Color::rgba(0x2a, 0x27, 0x23, 255), 96.0));
         assert_eq!((d.changes.len(), d.changes[0].time), (1, 0));
+    }
+
+    #[test]
+    fn a_sky_is_shown_only_whole_and_only_where_it_is_the_wallpaper() {
+        let of = |kind: &str, sky: &str| {
+            let list = format!(
+                r#"{{"designs":[{{"name":"a","mood":"night","preview":{{"sky":{{"night":{sky}}},"wallpaper":{{"kind":"{kind}"}}}}}}]}}"#
+            );
+            Design::read("{}", &list, "{}").unwrap().ready[0].sketch.heights
+        };
+        let whole = r##"{"top":"#010101","middle":"#020202","bottom":"#030303"}"##;
+        assert_eq!(of("sky", whole), Some([1, 2, 3].map(|n| Color::rgba(n, n, n, 255))));
+        assert_eq!(of("picture", whole), None);
+        assert_eq!(of("sky", r##"{"top":"#010101","middle":"red","bottom":"#030303"}"##), None);
+        assert_eq!(of("sky", r##"{"haze":"#010101"}"##), None);
     }
 
     #[test]
