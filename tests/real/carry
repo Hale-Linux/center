@@ -1,0 +1,3 @@
+#!/bin/sh
+# Plays `haled carry NAME`, which takes people, passwords and settings along to the version NAME.
+[ "$1 $2" = "carry $(printf '%064d' 1).0" ] && touch /run/pretended/carried

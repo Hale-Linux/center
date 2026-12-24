@@ -171,7 +171,7 @@ pub const RULES: &str = r#"{"updates":"auto","kinds":[
         {"title":{"tr":"Ses, ekran, görünüm, güç","en":"Sound, display, looks, power"},"locked":"hold","hybrid":"run","autonomous":"run"},
         {"title":{"tr":"Ayrı bir ortamda komut çalıştırmak","en":"Running commands in a separate place"},"locked":"hold","hybrid":"run","autonomous":"run"},
         {"title":{"tr":"Dosyaların için geri dönüş noktası almak","en":"Making a restore point of your files"},"locked":"hold","hybrid":"run","autonomous":"run"},
-        {"title":{"tr":"Servisler","en":"Services"},"locked":"refuse","hybrid":"hold","autonomous":"run"},
+        {"title":{"tr":"Hizmetler","en":"Services"},"locked":"refuse","hybrid":"hold","autonomous":"run"},
         {"title":{"tr":"Güvenlik duvarı","en":"Firewall"},"locked":"refuse","hybrid":"hold","autonomous":"run"},
         {"title":{"tr":"Sistemin sürümü","en":"The version of the system"},"locked":"refuse","hybrid":"hold","autonomous":"run"},
         {"title":{"tr":"Geri alınamayan ya da korunan işler","en":"What cannot be undone or is protected"},"locked":"refuse","hybrid":"password","autonomous":"password"}]}"#;

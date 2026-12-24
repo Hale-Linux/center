@@ -20,6 +20,7 @@ for admins in deniz ""; do
     PROOT_NO_SECCOMP=1 proot --kill-on-exit -b "$home:/person" -b "$home/run:/run/pretended" \
         -b "$home/passwd:/etc/passwd" -b "$home/group:/etc/group" \
         -b "$here/bootc:/usr/bin/bootc" -b "$here/bootc:/usr/bin/rpm-ostree" -b "$here/systemd-run:/usr/bin/systemd-run" \
+        -b "$here/carry:/usr/libexec/hale/haled" \
         env HOME=/person TMPDIR=/person/tmp HALE_CORE=/person ${out:+HALE_CENTER_OUT=/person/out} \
         setpriv --reuid=1000 --regid=1000 --clear-groups "/person/$(basename "$1")" "${@:2}" || failed=1
     kill $! && wait $! || true

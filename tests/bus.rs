@@ -44,7 +44,7 @@ fn usual() -> Shared {
         own: vec![event("own", 90_000, "memo", "failed")],
         images: json!({"running": {"version": "0.2", "time": "2026-12-23T18:04:11Z", "digest": "sha256:aa"}}),
         newer: Some(json!({"version": "0.3", "time": "2026-12-24T18:04:11Z", "digest": "sha256:bb"})),
-        rules: Some(json!({"updates": "auto", "kinds": [{"title": {"tr": "Servisler", "en": "Services"},
+        rules: Some(json!({"updates": "auto", "kinds": [{"title": {"tr": "Hizmetler", "en": "Services"},
                            "locked": "refuse", "hybrid": "hold", "autonomous": "run"}]})),
         assistant: assistant.into_iter().collect(),
         ..State::default()
