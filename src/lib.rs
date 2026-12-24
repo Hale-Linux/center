@@ -14,4 +14,5 @@ pub mod bus;
 pub mod facts;
 pub mod looks;
 pub mod model;
+pub mod report;
 pub mod time;
