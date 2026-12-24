@@ -1,0 +1,277 @@
+//! Güncellemeler: the versions of the system on this computer, and how to get from one to another.
+
+use crate::{
+    app::{Center, Job, Msg, Step, parts},
+    model::{Actor, Event, Image, Images, Known, State, Trouble, Undo, Updates},
+    time,
+    work::{Deed, Source},
+};
+use hale_ui::{Words, prelude::*};
+
+/// Where the computer is on its way to another version.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Situation {
+    /// Nobody has answered yet.
+    Asking,
+    /// Nobody can tell.
+    Unknown(Trouble),
+    /// A new version is being looked for.
+    Looking,
+    /// The person has to allow it.
+    Waiting(Way),
+    /// It is being done; the event that tells about it, if there is one.
+    Busy(Way, Option<Event>),
+    /// This version starts with the next restart.
+    Ready(Words),
+    /// The previous version starts with the next restart.
+    GoesBack(Words),
+    /// The last new version could not be brought in, and why.
+    Failed(Words),
+    /// There is a new version.
+    Available(Words),
+    /// There is none, as far as is known.
+    Fine,
+}
+
+/// Forward or back.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Way {
+    /// To a newer version.
+    Up,
+    /// To the previous one.
+    Back,
+}
+
+fn way(job: &Job) -> Way {
+    if job.deed == Deed::GoBack { Way::Back } else { Way::Up }
+}
+
+/// Finds out where the computer is.
+pub fn situation(app: &Center) -> Situation {
+    if let Some(trouble) = app.no_system() {
+        return Situation::Unknown(trouble.clone());
+    }
+    if let Some(job) = app.image_job() {
+        let event = app.events.get().and_then(|all| all.iter().find(|e| !job.event.is_empty() && e.id == job.event));
+        return match job.step {
+            Step::Waiting => Situation::Waiting(way(job)),
+            Step::Running => Situation::Busy(way(job), event.cloned()),
+            Step::Asked | Step::Settling if job.deed == Deed::GoBack => Situation::Busy(Way::Back, None),
+            Step::Asked | Step::Settling => Situation::Looking,
+        };
+    }
+    if let Some(e) = app.image_work() {
+        let way = if e.is_upgrade() { Way::Up } else { Way::Back };
+        return match e.state {
+            State::Waiting => Situation::Waiting(way),
+            _ => Situation::Busy(way, Some(e.clone())),
+        };
+    }
+    let i = match &app.images {
+        Known::Asked => return Situation::Asking,
+        Known::No(trouble) => return Situation::Unknown(trouble.clone()),
+        Known::Yes(i) => i,
+    };
+    if let Some(next) = &i.next {
+        return Situation::Ready(name_of(next, &i.running));
+    }
+    if let Some(previous) = i.previous.as_ref().filter(|_| i.goes_back) {
+        return Situation::GoesBack(name_of(previous, &i.running));
+    }
+    if let Some(e) = app.failed_upgrade() {
+        return Situation::Failed(e.detail.clone());
+    }
+    match &i.available {
+        Some(new) => Situation::Available(name_of(new, &i.running)),
+        None => Situation::Fine,
+    }
+}
+
+/// What to call a version next to the one that runs: by its number, or by its day when the number is
+/// the same.
+pub fn name_of(image: &Image, running: &Image) -> Words {
+    match image.made() {
+        Some(at) if image.version.is_empty() || image.version == running.version => {
+            let day = time::date(at);
+            t(format!("{} sürümü", day.tr), format!("The version of {}", day.en))
+        }
+        _ => {
+            let label = image.label();
+            t(format!("Hale {}", label.tr), format!("Hale {}", label.en))
+        }
+    }
+}
+
+/// The sentence of the page, and what there is to know about it.
+fn words(app: &Center, now: &Situation) -> (Words, Words) {
+    let goes_on = || {
+        t(
+            "Bilgisayarı kullanmaya devam edebilirsin, bu pencereyi kapatmak da indirmeyi durdurmaz.",
+            "You can go on using the computer. Closing this window does not stop the download.",
+        )
+    };
+    match now {
+        Situation::Asking => (t("Sürümlere bakılıyor.", "Looking at the versions."), Words::default()),
+        Situation::Unknown(why) => {
+            (t("Sürümler şu an görünmüyor.", "The versions cannot be shown right now."), why.words())
+        }
+        Situation::Looking => (t("Yeni sürüm aranıyor.", "Looking for a new version."), Words::default()),
+        Situation::Waiting(Way::Up) => (
+            t("Yeni sürüm için onayın bekleniyor.", "The new version is waiting for your approval."),
+            t(
+                "Onay ekranında izin verince indirme başlar.",
+                "The download starts when you allow it on the approval screen.",
+            ),
+        ),
+        Situation::Waiting(Way::Back) => (
+            t("Önceki sürüm için onayın bekleniyor.", "Going back is waiting for your approval."),
+            t(
+                "Onay ekranında izin verince önceki sürüm hazırlanır, yeniden başlayınca onunla açılır.",
+                "When you allow it on the approval screen, the previous version starts with the next restart.",
+            ),
+        ),
+        Situation::Busy(Way::Up, _) => {
+            (t("Yeni sürüm indiriliyor.", "The new version is being downloaded."), goes_on())
+        }
+        Situation::Busy(Way::Back, _) => {
+            (t("Önceki sürüm hazırlanıyor.", "The previous version is being prepared."), Words::default())
+        }
+        Situation::Ready(name) => (
+            parts::with("{} hazır.", "{} is ready.", name),
+            t(
+                "Bilgisayar yeniden başlayınca yeni sürümle açılır. Dosyaların ve uygulamaların yerinde kalır.",
+                "The computer will start with the new version. Your files and apps stay where they are.",
+            ),
+        ),
+        Situation::GoesBack(_) => (
+            t("Önceki sürüme dönülecek.", "The computer will go back to the previous version."),
+            t(
+                "Yeniden başlayınca önceki sürümle açılır. Dosyaların ve uygulamaların yerinde kalır.",
+                "It starts with the previous version after a restart. Your files and apps stay where they are.",
+            ),
+        ),
+        Situation::Failed(why) => (t("Son güncelleme olmadı.", "The last update did not work."), why.clone()),
+        Situation::Available(name) => {
+            (t("Yeni bir sürüm var.", "There is a new version."), parts::with("{}.", "{}.", name))
+        }
+        Situation::Fine if app.looked.is_some() => (t("Sistem güncel.", "The system is up to date."), habit(app)),
+        Situation::Fine => (t("Bilinen yeni sürüm yok.", "No new version is known."), habit(app)),
+    }
+}
+
+/// Whether new versions come by themselves.
+fn habit(app: &Center) -> Words {
+    match app.rules.get().map(|r| r.updates) {
+        Some(Updates::Auto) => t(
+            "Yeni sürümler kendiliğinden iner, bilgisayarı yeniden başlatınca devreye girer.",
+            "New versions are downloaded by themselves and start with the next restart.",
+        ),
+        Some(Updates::Off) => {
+            t("Yeni sürümler yalnızca sen isteyince iner.", "New versions are only downloaded when you ask for them.")
+        }
+        _ => Words::default(),
+    }
+}
+
+/// Draws the page.
+pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
+    let now = situation(app);
+    let (title, more) = words(app, &now);
+    let early = now == Situation::Asking && env.now < 400.0;
+    if early {
+        env.again_in(400.0 - env.now);
+    }
+    let detail = if let Situation::Busy(_, Some(e)) = &now { how_far(e) } else { None };
+    let images = app.images.get().map(|i| versions(app, i));
+    let opening = parts::opening(env, title, more).opacity(if early { 0.0 } else { 1.0 });
+    parts::page([Some(opening), detail, parts::news(app), images])
+}
+
+/// How far the download is, as well as haled can tell.
+fn how_far(e: &Event) -> Option<Node<Msg>> {
+    let Some(p) = e.progress else {
+        return (!e.detail.is_empty()).then(|| parts::lead(&e.detail));
+    };
+    let mut line = progress(p.part).words(&e.detail).bytes(p.bytes, p.total).rate(p.rate);
+    if p.eta > 0 {
+        line = line.eta(p.eta);
+    }
+    Some(line.max_width(parts::READABLE))
+}
+
+/// The versions on this computer, the next one first.
+fn versions(app: &Center, i: &Images) -> Node<Msg> {
+    let free = app.image_job().is_none() && app.image_work().is_none();
+    let days: Vec<Words> = [&i.next, &Some(i.running.clone()), &i.previous]
+        .iter()
+        .filter_map(|x| Some(time::date(x.as_ref()?.made()?)))
+        .collect();
+    // Two versions of one day are told apart by the time.
+    let close = (1..days.len()).any(|n| days[..n].contains(&days[n]));
+    let line = |name: Words, image: &Image, more: Option<Node<Msg>>| {
+        let label = image.label();
+        let version = t(format!("Hale {}", label.tr), format!("Hale {}", label.en));
+        let mut lines = vec![text(version).medium().lines(2).node()];
+        if let Some(at) = image.made() {
+            let clock = if close { time::clock(at) } else { Words::default() };
+            lines.push(text(parts::both(time::date(at), clock)).size(15.0).ink(Ink::Text2).node());
+        }
+        let mut value = vec![column(lines).gap(2.0).width(FILL)];
+        value.extend(more);
+        parts::fact_with(name, value)
+    };
+    let mut rows = Vec::new();
+    let (next, previous) = if i.goes_back { (&i.previous, &None) } else { (&i.next, &i.previous) };
+    if let Some(next) = next {
+        let undo = staged_by(app).filter(|_| free).map(|id| {
+            link(t("Vazgeç", "Call it off"), Msg::Do(Deed::Undo(Source::System, id))).id("call off").size(15.0).node()
+        });
+        rows.push(line(t("Sırada", "Next"), next, undo));
+    }
+    rows.push(line(t("Çalışan", "Running"), &i.running, None));
+    if let Some(previous) = previous {
+        let back = (free && i.next.is_none())
+            .then(|| link(t("Bu sürüme dön", "Go back to it"), Msg::Do(Deed::GoBack)).id("go back").size(15.0).node());
+        rows.push(line(t("Önceki", "Previous"), previous, back));
+    }
+    column(rows).gap(18.0).width(FILL).max_width(parts::READABLE)
+}
+
+/// The event that put the next version in place, if it can be taken back.
+fn staged_by(app: &Center) -> Option<String> {
+    let last = app.events.get()?.iter().find(|e| e.is_about_image() && e.state != State::Undone)?;
+    (last.state == State::Done && last.undo == Undo::Yes).then(|| last.id.clone())
+}
+
+/// The main action, and in front of it what else can be done.
+pub fn actions(app: &Center) -> Vec<Node<Msg>> {
+    let restart = || action(t("Yeniden başlat", "Restart"), Msg::Do(Deed::Restart)).node();
+    match situation(app) {
+        Situation::Asking | Situation::Unknown(Trouble::Away) => Vec::new(),
+        Situation::Unknown(_) => vec![action(t("Yeniden bak", "Look again"), Msg::Refresh).node()],
+        Situation::Looking => {
+            vec![action(t("Güncelleme ara", "Look for an update"), Msg::Do(Deed::Look)).enabled(false).node()]
+        }
+        Situation::Waiting(_) => {
+            let mut all: Vec<Node<Msg>> = stop(app, t("Vazgeç", "Call it off")).into_iter().collect();
+            all.push(action(t("Onay ekranını aç", "Open the approval screen"), Msg::Do(Deed::ShowApproval)).node());
+            all
+        }
+        Situation::Busy(..) => stop(app, t("Durdur", "Stop")).into_iter().collect(),
+        Situation::Ready(_) | Situation::GoesBack(_) => vec![restart()],
+        Situation::Failed(_) => vec![action(t("Yeniden dene", "Try again"), Msg::Do(Deed::Upgrade)).node()],
+        Situation::Available(_) => vec![action(t("İndir", "Download"), Msg::Do(Deed::Upgrade)).node()],
+        Situation::Fine => {
+            vec![action(t("Güncelleme ara", "Look for an update"), Msg::Do(Deed::Look)).node()]
+        }
+    }
+}
+
+/// Stops what is going on, if the person may: not what the computer does by itself.
+fn stop(app: &Center, words: Words) -> Option<Node<Msg>> {
+    let e = app.image_work().filter(|e| e.actor != Actor::System)?;
+    let deed = Deed::Cancel(Source::System, e.id.clone());
+    let free = !app.jobs.iter().any(|j| j.deed == deed);
+    let stop = link(words, Msg::Do(deed)).id("stop").enabled(free).node();
+    Some(stop.pad_each(0.0, 0.0, 0.0, 10.0))
+}

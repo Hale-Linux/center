@@ -10,9 +10,12 @@
 
 #![warn(missing_docs)]
 
+pub mod app;
 pub mod bus;
 pub mod facts;
 pub mod looks;
 pub mod model;
+pub mod pages;
 pub mod report;
 pub mod time;
+pub mod work;

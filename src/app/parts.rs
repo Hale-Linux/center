@@ -1,0 +1,123 @@
+//! What the pages are made of.
+
+use super::{Center, Msg};
+use hale_ui::{Words, prelude::*};
+
+/// Text beside a list never gets wider than this: longer lines are hard to read.
+pub const READABLE: f32 = 640.0;
+/// The width of the names in a list of facts.
+const NAMES: f32 = 148.0;
+
+/// A window near its smallest size.
+pub fn is_narrow(env: &Env) -> bool {
+    env.width < 900.0
+}
+
+/// The one sentence a page begins with.
+pub fn title(env: &Env, words: impl Into<Words>) -> Node<Msg> {
+    heading(words).size(if is_narrow(env) { 26.0 } else { 32.0 }).max_width(760.0)
+}
+
+/// What there is to know about it.
+pub fn lead(words: impl Into<Words>) -> Node<Msg> {
+    text(words).ink(Ink::Text2).max_width(READABLE)
+}
+
+/// The title with the text under it.
+pub fn opening(env: &Env, words: impl Into<Words>, more: impl Into<Words>) -> Node<Msg> {
+    let more = more.into();
+    let mut rows = vec![title(env, words)];
+    if !more.is_empty() {
+        rows.push(lead(more));
+    }
+    column(rows).gap(12.0).width(FILL)
+}
+
+/// A name and what belongs to it.
+pub fn fact(name: impl Into<Words>, value: impl Into<Words>) -> Node<Msg> {
+    fact_with(name, vec![text(value).width(FILL)])
+}
+
+/// A name, and more than words beside it.
+pub fn fact_with(name: impl Into<Words>, value: Vec<Node<Msg>>) -> Node<Msg> {
+    let name = text(name).size(15.0).ink(Ink::Text3).width(NAMES);
+    let mut all = vec![name];
+    all.extend(value);
+    row(all).gap(20.0).items(Align::Baseline).width(FILL)
+}
+
+/// Facts one below the other.
+pub fn facts(rows: Vec<Node<Msg>>) -> Node<Msg> {
+    column(rows).gap(14.0).width(FILL)
+}
+
+/// A small quiet title above a group.
+pub fn group(words: impl Into<Words>) -> Node<Msg> {
+    text(words).size(14.0).medium().ink(Ink::Text2).node()
+}
+
+/// What did not go as asked, if this is the page where it was asked for.
+pub fn news(app: &Center) -> Option<Node<Msg>> {
+    let n = app.news.as_ref().filter(|n| n.page == app.page)?;
+    Some(note(n.tone, &n.title, &n.detail).max_width(READABLE))
+}
+
+/// The parts of a page, one below the other.
+pub fn page(parts: impl IntoIterator<Item = Option<Node<Msg>>>) -> Node<Msg> {
+    column(parts.into_iter().flatten()).gap(32.0).width(FILL)
+}
+
+/// On or off, as a word.
+pub fn on_off(on: bool) -> Words {
+    if on { t("Açık", "On") } else { t("Kapalı", "Off") }
+}
+
+/// A word for something nobody could tell.
+pub fn unknown() -> Words {
+    t("Bilinmiyor", "Unknown")
+}
+
+/// A number with its thousands apart: `12.480` in Turkish, `12,480` in English.
+pub fn number(n: usize) -> Words {
+    let digits = n.to_string();
+    let apart = |sign: char| {
+        let mut all = String::new();
+        for (i, c) in digits.chars().enumerate() {
+            if i > 0 && (digits.len() - i).is_multiple_of(3) {
+                all.push(sign);
+            }
+            all.push(c);
+        }
+        all
+    };
+    t(apart('.'), apart(','))
+}
+
+/// Joins two texts with a comma.
+pub fn both(a: Words, b: Words) -> Words {
+    if b.is_empty() {
+        return a;
+    }
+    if a.is_empty() {
+        return b;
+    }
+    t(format!("{}, {}", a.tr, b.tr), format!("{}, {}", a.en, b.en))
+}
+
+/// Puts a word of either language into a sentence: `with("{} hazır.", "{} is ready.", name)`.
+pub fn with(tr: &str, en: &str, words: &Words) -> Words {
+    t(tr.replace("{}", words.get(Lang::Tr)), en.replace("{}", words.get(Lang::En)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn numbers_and_sentences_follow_each_language() {
+        assert_eq!(number(12_480), t("12.480", "12,480"));
+        assert_eq!((number(7), number(1_000_000)), (same("7"), t("1.000.000", "1,000,000")));
+        assert_eq!(both(same("a"), Words::default()), same("a"));
+        assert_eq!(with("{} hazır.", "{} is ready.", &t("Yeni", "New")), t("Yeni hazır.", "New is ready."));
+    }
+}
