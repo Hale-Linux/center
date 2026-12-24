@@ -31,4 +31,6 @@ pretend() {
 gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
   --method org.freedesktop.DBus.UpdateActivationEnvironment \
   "{'WAYLAND_DISPLAY': '$WAYLAND_DISPLAY', 'QT_QPA_PLATFORM': 'wayland', 'LANG': '$LANG'}" >/dev/null
+# KWin makes the screen larger for --scale, but does not scale it.
+[[ $SCALE == 1 ]] || { kscreen-doctor "output.1.scale.$SCALE"; sleep 1; }
 install -Dm644 /run-test/bin/org.halelinux.center.desktop ~/.local/share/applications/org.halelinux.center.desktop

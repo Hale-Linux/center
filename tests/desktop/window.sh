@@ -10,7 +10,7 @@ page 4; input tap 15 tap 108 tap 108 wait 300   # Tab, down, down
 shot window-3-history
 cost "with a moving ring" $center 1500
 kwin 'w.minimized = true;'
-cost "out of sight" $center 60
+cost "out of sight" $center 120                 # the toolkit looks four times a second whether it is seen again
 kwin 'w.minimized = false; workspace.activeWindow = w; w.setMaximize(true, true);'
 shot window-4-maximized
 hale-center help & second=$!
