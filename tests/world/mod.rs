@@ -247,6 +247,7 @@ impl World {
                 disk: Some(Space { free: 412 * gb, total: 512 * gb }),
                 memory: Some(Space { free: 5_100_000_000, total: 8_200_000_000 }),
                 secure_boot: SecureBoot::On,
+                renewed: vec![("center".into(), "0.2".into()), ("memo".into(), "5.3.1".into())],
             },
             firewall: Ok(true),
             mode: Ok(Mode::Hybrid),
@@ -275,7 +276,7 @@ impl World {
     pub fn empty() -> Self {
         let images = r#"{"running":{"version":"","time":"","digest":"sha256:1f2e3d4c5b6a79"}}"#;
         World {
-            facts: Facts { secure_boot: SecureBoot::Absent, ..World::ordinary().facts },
+            facts: Facts { secure_boot: SecureBoot::Absent, renewed: Vec::new(), ..World::ordinary().facts },
             rules: Err(Trouble::Unknown),
             images: Ok(read(images).unwrap()),
             design: Ok(Design::read("{}", LOOKS, "{}").unwrap()),
@@ -304,6 +305,8 @@ impl World {
             list.as_mut().unwrap().iter_mut().for_each(long);
         }
         w.facts.system = "Hale 0.2.20261223.1845-uzun-deneme-sürümü".into();
+        let all = "memo center desktop ui design theme brand terminal apps guard boot memo-package core image tooling";
+        w.facts.renewed = all.split(' ').map(|name| (name.into(), "0.2.10".into())).collect();
         w.images = Ok(images(
             r#","next":{"version":"0.3.20261224.2015-uzun-deneme-sürümü","time":"2026-12-24T17:30:00Z","digest":"sha256:aa"}"#,
         ));

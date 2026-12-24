@@ -47,6 +47,8 @@ pub struct Facts {
     pub memory: Option<Space>,
     /// How the computer started.
     pub secure_boot: SecureBoot,
+    /// The parts that came new with this version of the system: the repository and its version.
+    pub renewed: Vec<(String, String)>,
 }
 
 impl Facts {
@@ -58,8 +60,21 @@ impl Facts {
             disk: disk(root),
             memory: memory(&text("proc/meminfo")),
             secure_boot: secure_boot(root),
+            renewed: renewed(&text("usr/share/hale/versions.txt")),
         }
     }
+}
+
+/// The release line of Hale writes a line for every part: the repository, its version, the commit, and the version
+/// before it if that was another one.
+fn renewed(versions: &str) -> Vec<(String, String)> {
+    let line = |l: &str| match l.split_whitespace().collect::<Vec<_>>()[..] {
+        [name, version, _, _] if !name.starts_with('#') => {
+            Some((name.to_owned(), version.trim_start_matches('v').to_owned()))
+        }
+        _ => None,
+    };
+    versions.lines().filter_map(line).collect()
 }
 
 /// The value of a line such as `NAME="Hale"`.
@@ -115,6 +130,14 @@ mod tests {
         assert_eq!(system("NAME=Hale\nPRETTY_NAME=\"Hale (test)\"\n"), "Hale (test)");
         assert_eq!(system(""), "Hale");
         assert_eq!(setting("VERSION_ID=45\nVERSION=\"\"\n", "VERSION"), None);
+    }
+
+    #[test]
+    fn a_part_with_a_version_before_it_came_new() {
+        let list = "# what it is\ncore v0.2.1 5fd9adf\nmemo v5.3.1 50823be v5.3.0\ncenter v0.2.2 abc -\n\nbad\n";
+        let all = [("memo".to_owned(), "5.3.1".to_owned()), ("center".to_owned(), "0.2.2".to_owned())];
+        assert_eq!(renewed(list), all);
+        assert!(renewed("").is_empty());
     }
 
     #[test]

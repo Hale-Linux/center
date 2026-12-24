@@ -105,6 +105,33 @@ pub fn name_of(image: &Image, running: &Image) -> Words {
     }
 }
 
+/// The parts of the system by names that say something to a person, the ones that are seen most first.
+const PARTS: [(&str, &str, &str); 14] = [
+    ("memo", "Memo", "Memo"),
+    ("center", "Hale Merkezi", "Hale Center"),
+    ("desktop", "Masaüstü", "Desktop"),
+    ("ui", "Giriş ve onay ekranı", "Login and approval screens"),
+    ("design", "Tasarımlar", "Designs"),
+    ("theme", "Görünüm", "Look"),
+    ("brand", "Simgeler ve resimler", "Icons and pictures"),
+    ("terminal", "Terminal", "Terminal"),
+    ("apps", "Küçük uygulamalar", "Small apps"),
+    ("guard", "Yardımcıların sınırları", "Limits for assistants"),
+    ("boot", "Açılış ekranı", "Start screen"),
+    ("memo-package", "Memo’nun Hale ayarları", "Memo’s settings for Hale"),
+    ("core", "Sistem hizmetleri", "System services"),
+    ("image", "Temel sistem", "Base system"),
+];
+
+/// What came new with the version that runs: `Memo 5.3.1, Terminal 0.2.2`.
+pub fn renewed(all: &[(String, String)]) -> Words {
+    let known = PARTS.iter().filter_map(|(repository, tr, en)| {
+        let (_, version) = all.iter().find(|(name, _)| name == repository)?;
+        Some(t(format!("{tr} {version}"), format!("{en} {version}")))
+    });
+    known.fold(Words::default(), parts::both)
+}
+
 /// What an older version brings back, and what it leaves alone. The approval screen says the same.
 pub fn what_goes_back() -> Words {
     t(
@@ -244,6 +271,10 @@ fn versions(app: &Center, i: &Images) -> Node<Msg> {
         rows.push(line(t("Sırada", "Next"), next, undo));
     }
     rows.push(line(t("Çalışan", "Running"), &i.running, None));
+    let new = app.facts.as_ref().map(|f| renewed(&f.renewed)).unwrap_or_default();
+    if !new.is_empty() {
+        rows.push(parts::fact_with(t("Yenilenen", "Renewed"), vec![text(new).size(15.0).ink(Ink::Text2).width(FILL)]));
+    }
     if let Some(previous) = previous {
         let back = (free && i.next.is_none()).then(|| {
             link(t("Bu sürüme dön", "Go back to it"), Msg::Do(Deed::GoBack)).framed().id("go back").size(15.0).node()

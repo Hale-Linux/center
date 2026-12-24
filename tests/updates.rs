@@ -190,6 +190,22 @@ fn what_the_computer_does_by_itself_is_shown_but_cannot_be_stopped() {
 }
 
 #[test]
+fn what_came_new_with_this_version_is_named() {
+    let mut play = page();
+    // The assistant first, whatever the order of the list.
+    play.shows("Memo 5.3.1, Hale Merkezi 0.2");
+    play.keep("updates/renewed");
+    // Every part at once, without the one that is not in the system.
+    play = Play::usual(World::long(), Page::Updates);
+    play.shows("Memo 0.2.10, Hale Merkezi 0.2.10, Masaüstü 0.2.10");
+    play.hides("tooling");
+    play.keep("updates/all-renewed");
+    // An image that nobody wrote a list for.
+    play = Play::usual(World::empty(), Page::Updates);
+    play.hides("Yenilenen");
+}
+
+#[test]
 fn the_previous_version_is_one_press_away() {
     let mut play = page();
     play.shows("Sistem programları eski sürümüne döner. Dosyaların, uygulamaların, parolan ve ayarların kalır.");
