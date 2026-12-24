@@ -349,10 +349,12 @@ fn versions(app: &Center, i: &Images) -> Node<Msg> {
     column(rows).gap(18.0).width(FILL).max_width(parts::READABLE)
 }
 
-/// The event that put the next version in place, if it can be taken back.
+/// The event that put the next version in place, if it can be taken back. What was refused, did not work or
+/// found nothing is none: it left that version as it was.
 fn staged_by(app: &Center) -> Option<String> {
-    let last = app.events.get()?.iter().find(|e| e.is_about_image() && e.state != State::Undone)?;
-    (last.state == State::Done && last.undo == Undo::Yes).then(|| last.id.clone())
+    let did = |e: &&Event| e.is_about_image() && e.state == State::Done && (e.brought_version() || !e.is_upgrade());
+    let last = app.events.get()?.iter().find(did)?;
+    (last.undo == Undo::Yes).then(|| last.id.clone())
 }
 
 /// The main action, and in front of it what else can be done.

@@ -287,6 +287,27 @@ fn an_update_that_waits_can_be_called_off() {
     play.hides("Önceki sürüm için onayın bekleniyor.");
 }
 
+/// Somebody said no on the approval screen, or the computer looked in vain: the next version is still the same.
+#[test]
+fn what_changed_nothing_does_not_take_the_way_out_away() {
+    let words = ["Sistem güncellemesi hazır", "The system update is ready", "", ""];
+    let update = about_image(&event("50", 3_600_000, "system", words, "done", "yes"), "bootc_upgrade");
+    let later = |words, state, action| about_image(&event("51", 60_000, "system", words, state, "no"), action);
+    for nothing in [
+        later(["Bekleyen güncelleme iptal edilmedi", "It was not dropped", "", ""], "refused", "bootc_undo_upgrade"),
+        later(["Yeni sürüm arandı", "Looked for a new version", "", ""], "done", "bootc_upgrade"),
+        later(["Sistem güncellenemedi", "The system could not be updated", "", ""], "failed", "bootc_upgrade"),
+    ] {
+        let mut play = page();
+        play.change(Heard::Events, |w| {
+            w.events = Ok(list(&[nothing, update.clone()]));
+            w.images = Ok(images(NEXT));
+        });
+        play.shows("Hale 0.3 hazır.");
+        assert_eq!(play.press("call off").1, Deed::Undo(Source::System, "50".into()));
+    }
+}
+
 #[test]
 fn an_older_version_on_the_server_is_no_new_one() {
     let mut play = page();
