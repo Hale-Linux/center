@@ -39,7 +39,7 @@ pub(super) fn parts(place: &Place, said: &Said) -> (Vec<Part>, Redactor) {
     add(t("Sistem", "System"), place.system(said));
     add(t("Donanım", "Hardware"), place.hardware());
     add(t("Diskler", "Disks"), place.run("lsblk", &["--output", "NAME,SIZE,TYPE,FSTYPE,MODEL,RO"]));
-    add(t("Olmayan servisler", "Failed services"), place.services());
+    add(t("Hata veren servisler", "Failed services"), place.services());
     add(t("Ağ", "Network"), place.network());
     add(t("Yapılanlar", "What was done"), place.events(said));
     add(t("Kayıtlar", "Log"), place.log());
@@ -139,7 +139,7 @@ impl Place<'_> {
         let list = ["--failed", "--plain", "--no-legend", "--no-pager"];
         let of_user = ["--user", "--failed", "--plain", "--no-legend", "--no-pager"];
         let all = [self.run("systemctl", &list), self.run("systemctl", &of_user)].concat();
-        if all.trim().is_empty() { self.word(t("Olmayan servis yok.", "No service has failed.")) } else { all }
+        if all.trim().is_empty() { self.word(t("Hata veren servis yok.", "No service has failed.")) } else { all }
     }
 
     fn network(&self) -> String {

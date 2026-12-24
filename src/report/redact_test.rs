@@ -101,6 +101,16 @@ fn addresses_and_ids_are_known_by_their_shape() {
             "cryptsetup@luks\\x2d[id 1].service",
         ),
         ("UUID=1A2B-3C4D /boot/efi", "UUID=[id 1] /boot/efi"),
+        ("Expecting device /dev/disk/by-uuid/1A2B-3C4D...", "Expecting device /dev/disk/by-uuid/[id 1]..."),
+        (
+            "systemd-fsck@dev-disk-by\\x2duuid-1A2B\\x2d3C4D.service: /dev/disk/by-uuid/1A2B-3C4D",
+            "systemd-fsck@dev-disk-by\\x2duuid-[id 1].service: /dev/disk/by-uuid/[id 1]",
+        ),
+        (
+            "/dev/disk/by-uuid/8c1a0b52-77aa-4d1c-9e3f-0123456789ab is \
+             dev-disk-by\\x2duuid-8c1a0b52\\x2d77aa\\x2d4d1c\\x2d9e3f\\x2d0123456789ab.device",
+            "/dev/disk/by-uuid/[id 1] is dev-disk-by\\x2duuid-[id 1].device",
+        ),
         ("Machine ID: 0123456789abcdef0123456789abcdef", "Machine ID: [id 1]"),
         ("write to seyma.kaya@example.com.tr.", "write to [e-mail address 1]."),
         ("şule@example.org", "[e-mail address 1]"),
@@ -126,6 +136,14 @@ fn serial_numbers_go_and_other_numbers_stay() {
         ),
         ("wwn-0x5000c500a1b2c3d4 nvme-eui.0025388b01b2c3d4", "wwn-[serial number 1] nvme-eui.[serial number 2]"),
         ("Serial: 8250/16550 driver, 32 ports", "Serial: 8250/16550 driver, 32 ports"),
+        (
+            "/dev/disk/by-id/usb-SanDisk_Cruzer_4C530001160510115270-0:0-part1",
+            "/dev/disk/by-id/usb-SanDisk_Cruzer_[serial number 1]-0:0-part1",
+        ),
+        (
+            "dev-disk-by\\x2did-usb\\x2dSanDisk_Cruzer_4C530001160510115270\\x2d0:0.device",
+            "dev-disk-by\\x2did-usb\\x2dSanDisk_Cruzer_[serial number 1]\\x2d0:0.device",
+        ),
         ("serial-getty@ttyS0.service", "serial-getty@ttyS0.service"),
     ] {
         assert_eq!(clean(line), wanted);
@@ -149,6 +167,8 @@ fn files_of_the_person_are_cut_and_settings_stay() {
         ("PWD=/home/baska ; USER=root", "PWD=/home/[user 1] ; USER=root"),
         ("/var/home/sdenizk", "/var/home/[user 1]"),
         ("/home/ is a folder", "/home/ is a folder"),
+        ("/dev/disk/by-label/YAZ\\x20TATILI: ok", "/dev/disk/by-label/[device name 1]: ok"),
+        ("dev-disk-by\\x2dlabel-YAZ.device", "dev-disk-by\\x2dlabel-[device name 1].device"),
     ] {
         assert_eq!(clean(line), wanted);
     }

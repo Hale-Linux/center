@@ -13,15 +13,21 @@ pub(super) fn window(app: &Center, env: &Env) -> Node<Msg> {
     // Grows with the window, so that the content of a large one does not stick to its edge.
     let side = (env.width * 0.06).clamp(32.0, 120.0);
     let gap = (env.width * 0.05).clamp(32.0, 88.0);
-    let low = env.height < 640.0;
-    let top = if low { 28.0 } else { 44.0 };
+    // Above the content, the height of the line, and below it. A quarter of a small screen is lower than
+    // the smallest window, and the list has to fit there as well.
+    let (top, high, under) = match env.height {
+        h if h < 400.0 => (12.0, 56.0, 12.0),
+        h if h < 640.0 => (28.0, 58.0, 24.0),
+        _ => (44.0, 66.0, 32.0),
+    };
     // The first word stands on the same line as the title of the page.
     let first = top + if parts::is_narrow(env) { 1.0 } else { 7.0 };
     let content = pages::draw(app, env).pad_each(gap, top, side, 28.0);
-    let list = column(Page::ALL.map(|p| word(app, p))).gap(4.0).width(side + LIST);
-    let line = foot(app, env).width(FILL).height(if low { 58.0 } else { 66.0 });
+    let list = column(Page::ALL.map(|p| word(app, p))).gap(if env.height < 400.0 { 0.0 } else { 4.0 });
+    let list = list.width(side + LIST);
+    let line = foot(app, env).width(FILL).height(high);
     let upper = row([list.pad_each(side, first, 0.0, 0.0).align(Align::Start), scroll("page", content)]).fill();
-    let lower = stack([line]).width(FILL).pad_each(side, 0.0, side, if low { 24.0 } else { 32.0 });
+    let lower = stack([line]).width(FILL).pad_each(side, 0.0, side, under);
     column([upper, lower]).fill().back(Ink::Panel)
 }
 

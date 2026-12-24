@@ -21,11 +21,14 @@ pub(super) fn find(text: &str) -> Vec<Find> {
     let mut start = 0;
     for line in text.split_inclusive('\n') {
         let mut add = |from: usize, to: usize, kind: Kind, key: &str| {
-            finds.push(Find { from: start + from, to: start + to, kind, key: key.to_ascii_lowercase() });
+            // systemd writes `-` as `\x2d` in the name of a unit; it is the same thing.
+            let key = key.to_ascii_lowercase().replace("\\x2d", "-");
+            finds.push(Find { from: start + from, to: start + to, kind, key });
         };
         homes(line, &mut add);
         networks(line, &mut add);
         serials(line, &mut add);
+        disks(line, &mut add);
         shapes(line, &mut add);
         start += line.len();
     }
@@ -191,10 +194,11 @@ fn ipv6(b: &[u8], from: usize) -> Option<(usize, Kind)> {
     Some((to, Kind::Address))
 }
 
+const UNITS: [&str; 11] =
+    ["service", "socket", "scope", "slice", "timer", "mount", "automount", "target", "path", "device", "swap"];
+
 /// `deniz@example.org`, but not the name of a unit such as `user@1000.service`.
 fn mail(line: &str, from: usize) -> Option<(usize, Kind)> {
-    const UNITS: [&str; 11] =
-        ["service", "socket", "scope", "slice", "timer", "mount", "automount", "target", "path", "device", "swap"];
     let rest = &line[from..];
     let name = rest.find(|c: char| !(c.is_alphanumeric() || "._%+-".contains(c)))?;
     let after = rest[name..].strip_prefix('@')?;
@@ -337,4 +341,49 @@ fn serials(line: &str, add: Add) {
             }
         }
     }
+}
+
+/// The names of a disk in `/dev/disk/by-…/`, also in the way systemd writes them for a unit:
+/// `dev-disk-by\x2duuid-1A2B\x2d3C4D.device`.
+fn disks(line: &str, add: Add) {
+    for (name, kind) in [("uuid", Kind::Id), ("partuuid", Kind::Id), ("label", Kind::Device), ("id", Kind::Serial)] {
+        for place in [format!("by-{name}/"), format!("by\\x2d{name}-")] {
+            for (at, _) in line.match_indices(&place) {
+                let from = at + place.len();
+                let disk = &line[from..][..disk_end(&line[from..])];
+                if kind != Kind::Serial {
+                    if !disk.is_empty() {
+                        add(from, from + disk.len(), kind, disk);
+                    }
+                    continue;
+                }
+                // `usb-SanDisk_Cruzer_4C530001160510115270-0:0`: only the number names this one alone.
+                let mut start = from;
+                for piece in disk.split("\\x2d") {
+                    for part in piece.split(['_', '-']) {
+                        if part.len() >= 8 && part.bytes().filter(u8::is_ascii_digit).count() >= 4 {
+                            add(start, start + part.len(), kind, part);
+                        }
+                        start += part.len() + 1;
+                    }
+                    // The last part had no sign behind it, but `\x2d`.
+                    start += 3;
+                }
+            }
+        }
+    }
+}
+
+/// Where the name of a disk ends: before the dots of a sentence, and before the kind of the unit.
+fn disk_end(rest: &str) -> usize {
+    let mut at = 0;
+    while let Some(c) = rest[at..].chars().next() {
+        if rest[at..].starts_with("\\x") || c.is_alphanumeric() || "-_.:+".contains(c) {
+            at += c.len_utf8();
+        } else {
+            break;
+        }
+    }
+    let name = rest[..at].trim_end_matches(['.', ':']);
+    UNITS.iter().find_map(|u| name.strip_suffix(u)?.strip_suffix('.')).unwrap_or(name).len()
 }

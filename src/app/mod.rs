@@ -294,7 +294,11 @@ impl App for Center {
             Code::F(5) => self.take(Msg::Refresh, cx),
             Code::Char('r') if key.mods.ctrl => self.take(Msg::Refresh, cx),
             Code::Char('q' | 'w') if key.mods.ctrl => cx.quit(0),
-            Code::Char(c @ '1'..='5') if chord => self.take(Msg::Go(Page::ALL[c as usize - '1' as usize]), cx),
+            Code::Char(c @ '1'..='5') if chord => {
+                // Enter means the main action of the page then, as if it had been opened from outside.
+                cx.unfocus();
+                self.take(Msg::Go(Page::ALL[c as usize - '1' as usize]), cx);
+            }
             Code::Escape => self.take(Msg::Close, cx),
             _ => {}
         }

@@ -5,6 +5,7 @@ use super::{
     run::Tools,
 };
 use crate::facts::setting;
+use serde::Deserialize;
 use std::{fs, path::Path, time::Duration};
 
 const PATIENCE: Duration = Duration::from_secs(4);
@@ -25,6 +26,7 @@ pub(super) fn known(root: &Path, tools: &Tools) -> Vec<Name> {
             all.add(Kind::Device, &[name]);
         }
     }
+    disks(tools, &mut all);
     serials(root, &mut all);
     all.names
 }
@@ -74,6 +76,27 @@ fn networks(tools: &Tools, all: &mut List) {
     }
     for name in ask(&["-t", "-f", "SSID", "device", "wifi", "list", "--rescan", "no"]).lines() {
         all.add(Kind::Network, &[&unescape(name)]);
+    }
+}
+
+/// The names people gave their disks.
+fn disks(tools: &Tools, all: &mut List) {
+    #[derive(Deserialize)]
+    struct Disks {
+        blockdevices: Vec<Disk>,
+    }
+    #[derive(Deserialize)]
+    struct Disk {
+        name: String,
+        label: Option<String>,
+    }
+    let text = tools.run("lsblk", &["--json", "--list", "--output", "NAME,LABEL"], MOST, PATIENCE).unwrap_or_default();
+    let Ok(Disks { blockdevices: disks }) = serde_json::from_str(&text) else { return };
+    for label in disks.iter().filter_map(|d| d.label.as_deref()) {
+        // `zram0` is called like the place it is in, and that is no name.
+        if !disks.iter().any(|d| d.name == label) {
+            all.add(Kind::Device, &[label]);
+        }
     }
 }
 
@@ -141,7 +164,13 @@ mod tests {
             "#!/bin/sh\ncase \"$*\" in *connection*) printf 'loopback:lo\\n802-3-ethernet:Wired connection 1\\n802-11-wireless:Kafe\\\\: Mola\\n';; *) printf 'Komşu\\n\\n';; esac\n",
         );
         write("bin/bluetoothctl", "#!/bin/sh\necho 'Device 3C:06:30:12:AB:CD Buds of Can'\n");
-        for tool in ["nmcli", "bluetoothctl"] {
+        write(
+            "bin/lsblk",
+            r#"#!/bin/sh
+echo '{"blockdevices":[{"name":"zram0","label":"zram0"},{"name":"sda1","label":"Can’s photos"},{"name":"sdb","label":null}]}'
+"#,
+        );
+        for tool in ["nmcli", "bluetoothctl", "lsblk"] {
             use std::os::unix::fs::PermissionsExt;
             fs::set_permissions(root.join("bin").join(tool), fs::Permissions::from_mode(0o755)).unwrap();
         }
@@ -159,6 +188,7 @@ mod tests {
                 (Kind::Network, "Kafe: Mola"),
                 (Kind::Network, "Komşu"),
                 (Kind::Device, "Buds of Can"),
+                (Kind::Device, "Can’s photos"),
                 (Kind::Serial, "S64DNX0R312345"),
             ]
         );

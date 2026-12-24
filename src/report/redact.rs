@@ -115,17 +115,17 @@ pub struct Redactor {
 /// looked for where a name has to be; elsewhere the word says nothing about them.
 const ORDINARY: &str = " access account active admin administrator agent alarm audio auto backup base bin block boot \
     bridge bus business cable camera can card case change channel chip clean client close cloud code config connect \
-    connection console control core cups daemon data date dbus default desktop device disk display dock done down drive \
+    connection console control core cups daemon data date dbus default depo desktop device disk display dock done down drive \
     error event fast fedora file files fire firewall first flat free game group guest hale help home host hotspot \
     hub image info input internet journal kablosuz kde kernel key keyboard kwin last launch laptop light link linux \
     list live load local lock login loop mail main manager mark master may media memo memory menu mobile mode model \
     monitor mount mouse name net network new next node none normal null office open other ozel panel pass phone pilot \
-    plasma play port power print printer private profile proxy public query quick radio range ready release remote \
+    plasma play port power print printer private profile proxy public query quick radio range ready recovery release remote \
     reset restart root router running safe scan screen search secure security server service session set shell side \
-    signal silver site sky sleep smart socket sound source space speed start state station status stop store stream \
-    super switch system table tablet target task team temp test time token tool touch tower tree trust tunnel type \
-    unit update user users value video view virtual wan wayland web wheel wifi will win window wire wired wireless \
-    wlan work workstation world write zone ";
+    signal silver site sky sleep smart socket sound source space speed start state station status stop storage store stream \
+    super swap switch system table tablet target task team temp test time token tool touch tower tree trust tunnel type \
+    unit update user users value video view virtual volume wan wayland web wheel wifi will win window windows wire wired wireless \
+    wlan work workstation world write yedek zone ";
 
 /// Whether a name cannot be told from an ordinary word.
 fn is_ordinary(name: &str) -> bool {

@@ -12,9 +12,18 @@ type Make = fn() -> World;
 const WORLDS: [(&str, Make); 4] =
     [("ordinary", World::ordinary), ("long", World::long), ("empty", World::empty), ("broken", World::broken)];
 
-/// Width and height in pixels, and the scale.
-const SCREENS: [(u32, u32, f32); 6] =
-    [(760, 520, 1.0), (1000, 680, 1.0), (1366, 768, 1.0), (1920, 1080, 1.25), (1140, 780, 1.5), (3840, 2160, 2.0)];
+/// Width and height in pixels, and the scale. The last two are a half and a quarter of a small screen,
+/// where KWin puts a window that is dragged to the edge without asking for its smallest size.
+const SCREENS: [(u32, u32, f32); 8] = [
+    (760, 520, 1.0),
+    (1000, 680, 1.0),
+    (1366, 768, 1.0),
+    (1920, 1080, 1.25),
+    (1140, 780, 1.5),
+    (3840, 2160, 2.0),
+    (683, 676, 1.0),
+    (683, 316, 1.0),
+];
 
 #[test]
 fn every_page_can_be_drawn() {
