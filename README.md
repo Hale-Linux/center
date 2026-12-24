@@ -22,6 +22,9 @@ Rust 1.90 or newer. The window is drawn with [ui](https://github.com/Hale-Linux/
 Tests need `dbus-daemon`. With `HALE_CENTER_OUT=folder make test` they keep a picture of every page
 there: both languages, night and day, ordinary, long and empty content, small and large windows.
 
+`HALE_CORE=../core cargo test --test real` asks the real `haled` and `hale-session` of a built core, on a
+bus of their own. It has to be run by a person, not by root; a member of `wheel` sees more of it.
+
 `make desktop TREE=…` runs the program in the KWin of an unpacked image, types into it, and measures
 what it costs. The services are played by `examples/fake-hale.rs`, which also helps to look at the window
 on a computer without Hale:

@@ -4,6 +4,8 @@
 
 #![allow(dead_code)] // the example and the tests use different parts of it
 
+pub mod line;
+
 use serde_json::{Value, json};
 use std::{
     collections::HashMap,

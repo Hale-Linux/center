@@ -3,110 +3,25 @@
 mod fake;
 mod world;
 
-use fake::{SESSION, SYSTEM, Shared, State, signal};
+use fake::{
+    SESSION, SYSTEM, Shared, State,
+    line::{Daemon, Side},
+    signal,
+};
 use hale_center::{
     app::{Center, Page},
     bus::{Heard, Service},
     model::{Change, Mode, Status, Trouble, Verdict},
-    work::{Ask, Backend, Computer, Deed, Source, Told},
+    work::{Ask, Computer, Deed, Source, Told},
 };
 use hale_ui::{Mood, Options, headless::Stage};
 use serde_json::{Value, json};
 use std::{
-    fs,
-    io::{BufRead, BufReader},
-    path::PathBuf,
-    process::{Child, Command, Stdio},
-    sync::{Arc, mpsc},
+    sync::mpsc,
     thread,
     time::{Duration, Instant},
 };
 use zbus::{Connection, connection::Builder, interface};
-
-/// A bus nobody else is on.
-struct Daemon {
-    process: Child,
-    folder: PathBuf,
-    address: String,
-}
-
-impl Daemon {
-    fn start(name: &str) -> Self {
-        let folder = std::env::temp_dir().join(format!("hale-center-{name}-{}", std::process::id()));
-        fs::create_dir_all(&folder).unwrap();
-        let config = folder.join("bus.conf");
-        let rules = format!(
-            "<!DOCTYPE busconfig PUBLIC \"-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN\" \
-             \"http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd\"><busconfig><listen>unix:path={}/bus</listen>\
-             <policy context=\"default\"><allow send_destination=\"*\" eavesdrop=\"true\"/><allow eavesdrop=\"true\"/>\
-             <allow own=\"*\"/></policy></busconfig>",
-            folder.display()
-        );
-        fs::write(&config, rules).unwrap();
-        let mut process = Command::new("dbus-daemon")
-            .arg(format!("--config-file={}", config.display()))
-            .args(["--nofork", "--print-address=1"])
-            .stdout(Stdio::piped())
-            .spawn()
-            .expect("dbus-daemon is needed for this test");
-        let mut address = String::new();
-        BufReader::new(process.stdout.as_mut().unwrap()).read_line(&mut address).unwrap();
-        Self { process, folder, address: address.trim().to_owned() }
-    }
-}
-
-impl Drop for Daemon {
-    fn drop(&mut self) {
-        let _ = (self.process.kill(), self.process.wait(), fs::remove_dir_all(&self.folder));
-    }
-}
-
-/// The program's side of the line, without a window.
-struct Side {
-    computer: Computer,
-    told: mpsc::Receiver<Told>,
-}
-
-impl Side {
-    fn at(address: &str) -> Self {
-        let (tell, told) = mpsc::channel();
-        let tell = std::sync::Mutex::new(tell);
-        let mut computer = Computer::at(address, address);
-        computer.begin(Arc::new(move |t| {
-            let _ = tell.lock().unwrap().send(t);
-        }));
-        Self { computer, told }
-    }
-
-    /// The answer; what was said by the way is dropped.
-    fn ask(&mut self, ask: Ask) -> Told {
-        self.computer.ask(ask);
-        self.next(|t| !matches!(t, Told::Heard(_)))
-    }
-
-    #[track_caller]
-    fn act(&mut self, deed: Deed) -> Result<hale_center::model::Answer, Trouble> {
-        let Told::Did(7, answer) = self.ask(Ask::Do(7, deed)) else { panic!("another answer") };
-        answer
-    }
-
-    #[track_caller]
-    fn next(&self, wanted: impl Fn(&Told) -> bool) -> Told {
-        let end = Instant::now() + Duration::from_secs(15);
-        loop {
-            let left = end.saturating_duration_since(Instant::now());
-            let told = self.told.recv_timeout(left).expect("nobody says anything");
-            if wanted(&told) {
-                return told;
-            }
-        }
-    }
-
-    #[track_caller]
-    fn hears(&self, wanted: Heard) {
-        self.next(|t| matches!(t, Told::Heard(h) if *h == wanted));
-    }
-}
 
 fn usual() -> Shared {
     let event = |id: &str, ago: i64, actor: &str, state: &str| {
