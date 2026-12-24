@@ -13,7 +13,7 @@ kwin 'w.minimized = true;'
 cost "out of sight" $center 120                 # the toolkit looks four times a second whether it is seen again
 kwin 'w.minimized = false; workspace.activeWindow = w; w.setMaximize(true, true);'
 shot window-4-maximized
-hale-center help & second=$!
+LANG=en_US.UTF-8 hale-center help & second=$!   # for somebody who speaks English
 sleep 3
 shot window-5-second
 ok "a second start opens a second window" kill -0 $center $second
