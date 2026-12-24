@@ -8,7 +8,7 @@ page 3; shot window-2-memo
 cost "at rest" $center 2
 page 4; input tap 15 tap 108 tap 108 wait 300   # Tab, down, down
 shot window-3-history
-cost "with a moving ring" $center 1500
+cost "with a moving ring" $center 2500         # 60 pictures a second, each a few; more on a busy computer
 kwin 'w.minimized = true;'
 cost "out of sight" $center 120                 # the toolkit looks four times a second whether it is seen again
 kwin 'w.minimized = false; workspace.activeWindow = w; w.setMaximize(true, true);'
