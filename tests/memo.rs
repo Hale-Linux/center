@@ -5,9 +5,10 @@ mod world;
 use hale_center::{
     app::Page,
     bus::Heard,
-    model::{Change, Known, Mode, Status, Trouble},
+    model::{Change, Known, Mode, Status, Trouble, Verdict},
     work::{Deed, Told},
 };
+use hale_ui::{Code, Lang, Mood};
 use world::{Play, World, answer, waiting};
 
 fn page() -> Play {
@@ -24,6 +25,39 @@ fn every_kind_of_action_is_shown_for_every_level() {
     let words = play.stage.words();
     let at = words.iter().position(|w| w == "Güvenlik duvarı").expect("the kind is in the table");
     assert_eq!(words[at..at + 4], ["Güvenlik duvarı", "Yapamaz", "Onay ister", "Kendi yapar"]);
+}
+
+#[test]
+fn the_words_of_the_table_are_explained() {
+    let approval = [
+        [
+            "Onay ister yazan işlerde Enter’ı basılı tutman yeter.",
+            "Ekran kilitlendikten sonraki ilk onay parolanı da ister.",
+        ],
+        [
+            "Where it asks you, holding Enter is enough.",
+            "The first approval after the screen was locked needs your password too.",
+        ],
+    ];
+    let guests = ["Bu hesap bilgisayarın yöneticisi değil.", "Only an administrator can ask for what it may not do."];
+    for guest in [false, true] {
+        for (i, (lang, mood)) in [(Lang::Tr, Mood::Night), (Lang::En, Mood::Day)].into_iter().enumerate() {
+            let mut world = World::ordinary();
+            if guest {
+                // What haled says to somebody who does not administer the computer.
+                let kinds = &mut world.rules.as_mut().unwrap().kinds;
+                for kind in kinds.iter_mut().filter(|k| k.locked == Verdict::Refuse) {
+                    (kind.hybrid, kind.autonomous) = (Verdict::Refuse, Verdict::Refuse);
+                }
+            }
+            let mut play = Play::new(world, Page::Memo, (1000, 720), 1.0, lang, mood);
+            approval[i].iter().for_each(|sentence| play.shows(sentence));
+            assert_eq!(play.has(guests[i]), guest);
+            (0..4).for_each(|_| play.stage.press(Code::PageDown));
+            play.stage.advance(700.0);
+            play.keep(&format!("memo/rules-{}-{}", if guest { "guest" } else { "admin" }, lang.code()));
+        }
+    }
 }
 
 #[test]
@@ -105,9 +139,9 @@ fn what_the_assistant_does_and_the_colours_follow_the_session() {
         vec![Change::State("working".into()), Change::Word("Kayıtları okuyor".into()), Change::Detail("1/4".into())];
     play.tell(Told::Heard(Heard::Assistant(now)));
     play.shows("Kayıtları okuyor");
-    play.tell(Told::Heard(Heard::Assistant(vec![Change::Mood(hale_ui::Mood::Day), Change::State("idle".into())])));
+    play.tell(Told::Heard(Heard::Assistant(vec![Change::Mood(Mood::Day), Change::State("idle".into())])));
     play.keep("memo/day");
-    assert_eq!(play.stage.app().assistant.get().unwrap().mood, Some(hale_ui::Mood::Day));
+    assert_eq!(play.stage.app().assistant.get().unwrap().mood, Some(Mood::Day));
 }
 
 #[test]

@@ -196,22 +196,32 @@ fn modes(app: &Center) -> Node<Msg> {
 fn table(app: &Center, env: &Env) -> Node<Msg> {
     let title = parts::group(t("Neyi nasıl yapar?", "What it does, and how"));
     let quiet = |words: Words| text(words).size(15.0).ink(Ink::Text2).max_width(parts::READABLE);
-    let body = match &app.rules {
-        Known::Yes(rules) if !rules.kinds.is_empty() => rows(rules, app.mode.get().copied(), env),
+    let rules = match &app.rules {
+        Known::Yes(rules) if !rules.kinds.is_empty() => rules,
         Known::Asked => return space().height(1.0),
-        _ => quiet(t(
-            "Sistemin bu sürümü işlerin ayrıntısını gösteremiyor.",
-            "This version of the system cannot show the details of every kind of action.",
-        )),
+        _ => {
+            let words = t(
+                "Sistemin bu sürümü işlerin ayrıntısını gösteremiyor.",
+                "This version of the system cannot show the details of every kind of action.",
+            );
+            return column([title, quiet(words)]).gap(12.0).width(FILL);
+        }
     };
-    let guest = app.rules.get().is_some_and(Rules::is_for_guest);
-    let mut all = vec![title, body];
-    if guest {
+    let mut all = vec![title, rows(rules, app.mode.get().copied(), env)];
+    if rules.is_for_guest() {
         all.push(quiet(t(
             "Bu hesap bilgisayarın yöneticisi değil. Yapamaz yazan işleri yalnızca bir yönetici isteyebilir.",
             "This account does not administer the computer. Only an administrator can ask for what it may not do.",
         )));
     }
+    let hints = [
+        t("Onay ister yazan işlerde Enter’ı basılı tutman yeter.", "Where it asks you, holding Enter is enough."),
+        t(
+            "Ekran kilitlendikten sonraki ilk onay parolanı da ister.",
+            "The first approval after the screen was locked needs your password too.",
+        ),
+    ];
+    all.push(column(hints.map(|h| text(h).size(14.0).ink(Ink::Text3).max_width(parts::READABLE))));
     column(all).gap(12.0).width(FILL).max_width(760.0)
 }
 
