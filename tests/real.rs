@@ -74,11 +74,24 @@ impl Drop for Running {
     }
 }
 
+/// Starts one of the services on this bus.
+fn run(core: &Path, bus: &Daemon, name: &str, args: &[&str]) -> Running {
+    let mut program = Command::new(core.join("build").join(name));
+    program.args(args).env("LANG", "tr_TR.UTF-8");
+    for (name, folder) in [("HOME", "home"), ("XDG_RUNTIME_DIR", "run")] {
+        program.env(name, bus.sub_folder(folder));
+    }
+    for name in ["DBUS_SYSTEM_BUS_ADDRESS", "DBUS_SESSION_BUS_ADDRESS"] {
+        program.env(name, &bus.address);
+    }
+    Running(program.spawn().unwrap())
+}
+
 struct Core {
-    bus: Daemon,
-    _logins: Connection,
     haled: Running,
     _session: Running,
+    _logins: Connection,
+    bus: Daemon,
 }
 
 fn start(core: &Path, uid: u32) -> Core {
@@ -88,26 +101,13 @@ fn start(core: &Path, uid: u32) -> Core {
         .serve_at("/org/freedesktop/login1", Logins(uid))
         .serve_at("/org/freedesktop/login1/session/_31", Login);
     let logins = zbus::block_on(logins.build()).unwrap();
-    let folder = |name: &str| {
-        let path = bus.folder.join(name);
-        fs::create_dir_all(&path).unwrap();
-        path
-    };
-    folder("root/var/lib/hale");
-    let policy = folder("root/usr/share/hale").join("policy.json");
+    bus.sub_folder("root/var/lib/hale");
+    let policy = bus.sub_folder("root/usr/share/hale").join("policy.json");
     fs::copy(core.join("data/share/policy.json"), policy).unwrap();
-    let run = |name: &str, args: &[&str]| {
-        let mut program = Command::new(core.join("build").join(name));
-        program.args(args).env("HOME", folder("home")).env("XDG_RUNTIME_DIR", folder("run")).env("LANG", "tr_TR.UTF-8");
-        for bus_of in ["DBUS_SYSTEM_BUS_ADDRESS", "DBUS_SESSION_BUS_ADDRESS"] {
-            program.env(bus_of, &bus.address);
-        }
-        Running(program.spawn().unwrap())
-    };
-    let root = bus.folder.join("root");
-    let haled = run("haled", &["-root", root.to_str().unwrap(), "-idle", "0"]);
-    let session = run("hale-session", &[]);
-    Core { bus, _logins: logins, haled, _session: session }
+    let root = bus.sub_folder("root");
+    let haled = run(core, &bus, "haled", &["-root", root.to_str().unwrap(), "-idle", "0"]);
+    let session = run(core, &bus, "hale-session", &[]);
+    Core { haled, _session: session, _logins: logins, bus }
 }
 
 /// Asks until both are there.
@@ -130,9 +130,9 @@ fn administers(uid: u32) -> bool {
     fields("/etc/group").iter().any(|f| f[0] == "wheel" && f[3].split(',').any(|who| who == name))
 }
 
-/// The window of the program, connected to these services.
-fn window(core: &Core) -> Stage<Center> {
-    let app = Center::new(Box::new(Computer::at(&core.bus.address, &core.bus.address)), Page::Memo);
+/// The window of the program, connected to the services on this bus.
+fn window(bus: &Daemon, page: Page) -> Stage<Center> {
+    let app = Center::new(Box::new(Computer::at(&bus.address, &bus.address)), page);
     Stage::new(app, 1000, 720, 1.0, Options::default())
 }
 
@@ -184,7 +184,7 @@ fn asked_and_withdrawn(core: &Core, side: &mut Side) {
     assert_eq!((pending.len(), &pending[0].id), (1, &answer.snapshot_id));
     assert!(!pending[0].title.tr.is_empty() && !pending[0].title.en.is_empty());
 
-    let mut stage = window(core);
+    let mut stage = window(&core.bus, Page::Memo);
     until(&mut stage, "Memo sisteme dokunamaz.");
     until(&mut stage, "Henüz kurulmadı");
     until(&mut stage, &pending[0].title.tr);
@@ -207,18 +207,25 @@ fn asked_and_withdrawn(core: &Core, side: &mut Side) {
 fn not_for_everybody(core: &Core, side: &mut Side) {
     let answer = side.act(Deed::Mode(Mode::Hybrid)).unwrap();
     assert_eq!(answer.status, Status::Denied);
-    let mut stage = window(core);
+    let mut stage = window(&core.bus, Page::Memo);
     until(&mut stage, "Memo sisteme dokunamaz.");
     assert!(stage.click("mode hybrid"));
     until(&mut stage, &answer.text.tr);
     keep(&mut stage, "refused");
 }
 
+/// Where core is, if somebody says so.
+fn core_folder() -> Option<PathBuf> {
+    let folder = std::env::var_os("HALE_CORE").map(PathBuf::from);
+    if folder.is_none() {
+        println!("HALE_CORE is not set, nothing to do");
+    }
+    folder
+}
+
 #[test]
 fn the_real_services_and_this_program_understand_each_other() {
-    let Some(core) = std::env::var_os("HALE_CORE").map(PathBuf::from) else {
-        return println!("HALE_CORE is not set, nothing to do");
-    };
+    let Some(core) = core_folder() else { return };
     let uid = fs::metadata("/proc/self").unwrap().uid();
     assert!(uid >= 1000, "a person has to run this test");
     let mut core = start(&core, uid);
@@ -242,4 +249,31 @@ fn the_real_services_and_this_program_understand_each_other() {
     core.haled.0.kill().unwrap();
     side.hears(Heard::Owner(Service::System, false));
     assert!(matches!(side.ask(Ask::Mode), Told::Mode(Err(Trouble::Missing))));
+}
+
+/// The session service plays the evening of the drafts; there is no haled.
+#[test]
+fn the_history_of_a_session_without_haled() {
+    let Some(core) = core_folder() else { return };
+    let bus = Daemon::start("story");
+    let story = core.join("demo/story.json");
+    let _session = run(&core, &bus, "hale-session", &["--demo", story.to_str().unwrap(), "--at", "idle"]);
+    let mut side = Side::at(&bus.address);
+    let end = Instant::now() + Duration::from_secs(20);
+    let flow = loop {
+        if let Told::Flow(Source::Session, Ok(flow)) = side.ask(Ask::Flow(50)) {
+            break flow;
+        }
+        assert!(Instant::now() < end, "the session service does not start");
+        thread::sleep(Duration::from_millis(100));
+    };
+    let mut stage = window(&bus, Page::History);
+    for event in &flow {
+        assert!(event.time > 0 && !event.title.en.is_empty());
+        until(&mut stage, &event.title.tr);
+    }
+    keep(&mut stage, "story");
+    assert!(stage.click("page status"));
+    until(&mut stage, "Hazır");
+    keep(&mut stage, "story-status");
 }

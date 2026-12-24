@@ -18,7 +18,7 @@ use std::{
 pub struct Daemon {
     process: Child,
     /// A folder of its own, gone with the bus.
-    pub folder: PathBuf,
+    folder: PathBuf,
     pub address: String,
 }
 
@@ -44,6 +44,13 @@ impl Daemon {
         let mut address = String::new();
         BufReader::new(process.stdout.as_mut().unwrap()).read_line(&mut address).unwrap();
         Self { process, folder, address: address.trim().to_owned() }
+    }
+
+    /// A folder below the one of the bus.
+    pub fn sub_folder(&self, name: &str) -> PathBuf {
+        let path = self.folder.join(name);
+        fs::create_dir_all(&path).unwrap();
+        path
     }
 }
 
