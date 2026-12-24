@@ -1,0 +1,65 @@
+//! The versions of the system on this computer.
+
+use hale_ui::{Words, same};
+use serde::Deserialize;
+
+/// The tool of the system image.
+pub const IMAGE_TOOL: &str = "sys_package_env";
+
+/// One version of the system.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct Image {
+    /// The number of the version, may be empty.
+    pub version: String,
+    /// When it was made, as RFC 3339, may be empty.
+    pub time: String,
+    /// The one name that is never the same twice.
+    pub digest: String,
+}
+
+impl Image {
+    /// The version as people see it: its number, else the beginning of its digest.
+    pub fn label(&self) -> Words {
+        let clean = |s: &str| s.chars().filter(|c| !c.is_control()).take(40).collect::<String>();
+        if self.version.trim().is_empty() {
+            let digest = self.digest.trim_start_matches("sha256:");
+            return same(clean(digest).chars().take(12).collect::<String>());
+        }
+        same(clean(self.version.trim()))
+    }
+
+    /// When it was made, in milliseconds since 1970.
+    pub fn made(&self) -> Option<i64> {
+        crate::time::parse(&self.time)
+    }
+}
+
+/// The versions on this computer: the output of `sys_package_env.bootc_status`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct Images {
+    /// The one that runs.
+    pub running: Image,
+    /// It starts after a restart.
+    pub next: Option<Image>,
+    /// It can be gone back to.
+    pub previous: Option<Image>,
+    /// It is known and not downloaded.
+    pub available: Option<Image>,
+    /// The previous one starts after a restart.
+    pub goes_back: bool,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_version_always_has_a_name() {
+        let numbered = Image { version: " 0.2\u{7} ".into(), ..Image::default() };
+        assert_eq!(numbered.label(), same("0.2"));
+        let bare = Image { digest: "sha256:0123456789abcdef0123".into(), ..Image::default() };
+        assert_eq!(bare.label(), same("0123456789ab"));
+    }
+}

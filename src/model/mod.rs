@@ -1,0 +1,95 @@
+//! What the services say, in the shapes of CONTRACTS.md. Everything that comes from outside is read
+//! here, once; the pages can rely on it. Values this program does not know become `Other`, so that a
+//! newer service never makes a page fail.
+
+mod assistant;
+mod event;
+mod image;
+mod rules;
+
+pub use assistant::{Assistant, Change};
+pub use event::{Actor, Answer, Asked, Event, Pending, Progress, State, Status, Undo, events, merged, pending};
+pub use image::{IMAGE_TOOL, Image, Images};
+pub use rules::{Kind, Mode, Rules, Updates, Verdict};
+
+use hale_ui::{Words, t};
+use serde::de::DeserializeOwned;
+
+/// A longer answer is not read: nothing a person looks at is this large.
+const MOST: usize = 8 << 20;
+
+/// Why something could not be learned or done.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Trouble {
+    /// The service is not there and cannot be started.
+    Missing,
+    /// It did not answer in time.
+    Silent,
+    /// Only somebody who sits at this computer may ask.
+    Away,
+    /// The service does not know what it was asked for; an older one, perhaps.
+    Unknown,
+    /// What it was asked about is no longer there.
+    Gone,
+    /// The service said why, in words for the person.
+    Said(Words),
+    /// Anything else, in the words of the service, for the log.
+    Failed(String),
+}
+
+impl Trouble {
+    /// What to tell the person.
+    pub fn words(&self) -> Words {
+        match self {
+            Trouble::Missing => {
+                t("Sistemin bu işi yapan parçası çalışmıyor.", "The part of the system that does this is not running.")
+            }
+            Trouble::Silent => t("Sistem yanıt vermedi.", "The system did not answer."),
+            Trouble::Away => t(
+                "Bunu yalnızca bilgisayarın başındaki kişi yapabilir.",
+                "Only somebody who sits at this computer can do this.",
+            ),
+            Trouble::Unknown => t("Sistemin bu sürümü bunu yapamıyor.", "This version of the system cannot do that."),
+            Trouble::Gone => t("Bu iş artık geçmişte yok.", "This is no longer in the history."),
+            Trouble::Said(words) => words.clone(),
+            Trouble::Failed(_) => t("Beklenmeyen bir hata oldu.", "Something unexpected went wrong."),
+        }
+    }
+}
+
+/// Something a service has to be asked for.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Known<T> {
+    /// There is no answer yet.
+    Asked,
+    /// The answer.
+    Yes(T),
+    /// There is none, and why.
+    No(Trouble),
+}
+
+impl<T> Known<T> {
+    /// The answer, if there is one.
+    pub fn get(&self) -> Option<&T> {
+        if let Known::Yes(v) = self { Some(v) } else { None }
+    }
+
+    /// Why there is none.
+    pub fn trouble(&self) -> Option<&Trouble> {
+        if let Known::No(t) = self { Some(t) } else { None }
+    }
+}
+
+impl<T> From<Result<T, Trouble>> for Known<T> {
+    fn from(r: Result<T, Trouble>) -> Self {
+        r.map_or_else(Known::No, Known::Yes)
+    }
+}
+
+/// Reads the JSON of a service.
+pub fn read<T: DeserializeOwned>(json: &str) -> Result<T, Trouble> {
+    if json.len() > MOST {
+        return Err(Trouble::Failed(format!("an answer of {} bytes", json.len())));
+    }
+    serde_json::from_str(json).map_err(|e| Trouble::Failed(e.to_string()))
+}

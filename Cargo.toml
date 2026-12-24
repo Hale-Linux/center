@@ -1,0 +1,39 @@
+[package]
+name = "hale-center"
+description = "Hale Center: the system, its updates and what the assistant may do"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+repository = "https://github.com/Hale-Linux/center"
+publish = false
+
+[dependencies]
+futures-core = { version = "0.3.34", default-features = false }
+hale-ui = { git = "https://github.com/Hale-Linux/ui", default-features = false, features = ["wayland"] }
+libc = "0.2.192"
+rustix = { version = "1.1.7", features = ["fs"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+zbus = { version = "6.8.0", default-features = false, features = ["comms", "default-rt"] }
+
+[dev-dependencies]
+hale-ui = { git = "https://github.com/Hale-Linux/ui", default-features = false, features = ["headless", "wayland"] }
+zbus = { version = "6.8.0", default-features = false, features = ["service"] }
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
