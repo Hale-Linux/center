@@ -52,6 +52,13 @@ pub fn about_image(event: &str, action: &str) -> String {
     event.replace("sys_systemd_manage", "sys_package_env").replace("\"restart\"", &format!("\"{action}\""))
 }
 
+/// The same event with who asked: a name haled has checked, or a program at this path.
+pub fn by(event: &str, who: &str, known: bool, path: &str) -> String {
+    let mut e: serde_json::Value = serde_json::from_str(event).unwrap();
+    e["asked"] = serde_json::json!({"who": who, "known": known, "path": path, "account": ""});
+    e.to_string()
+}
+
 fn upgrade(event: &str) -> String {
     about_image(event, "bootc_upgrade")
 }
@@ -190,7 +197,8 @@ pub const AVAILABLE: &str = r#","available":{"version":"0.2","time":"2026-12-24T
 
 pub fn waiting(all: &[(&str, &str, &str)]) -> Vec<Pending> {
     let one = |(id, tr, en): &(&str, &str, &str)| {
-        serde_json::json!({"id": id, "title": {"tr": tr, "en": en}, "asked": {"who": "Memo"}}).to_string()
+        serde_json::json!({"id": id, "title": {"tr": tr, "en": en}, "asked": {"who": "Memo", "known": true}})
+            .to_string()
     };
     pending(&format!("[{}]", all.iter().map(one).collect::<Vec<_>>().join(","))).unwrap()
 }

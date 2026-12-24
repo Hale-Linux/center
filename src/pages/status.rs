@@ -3,7 +3,7 @@
 use crate::{
     app::{Center, FAR_BACK, Msg, parts},
     facts::{SecureBoot, Space},
-    model::{Assistant, Images, Known, Trouble},
+    model::{Assistant, Images, Known, Pending, Trouble},
     pages::updates::name_of,
     time,
     work::Deed,
@@ -19,8 +19,8 @@ pub enum Attention {
     Silent,
     /// The part of the system that knows is not there.
     Missing(Trouble),
-    /// So many things wait for approval, the newest is called this.
-    Approval(usize, Words),
+    /// So many things wait for approval, and the newest of them.
+    Approval(usize, Pending),
     /// So little space is left.
     DiskFull(Space),
     /// The firewall is off.
@@ -43,7 +43,7 @@ pub fn attention(app: &Center) -> Attention {
         return Attention::Missing(trouble.clone());
     }
     if let Some([first, rest @ ..]) = app.pending.get().map(Vec::as_slice) {
-        return Attention::Approval(rest.len() + 1, first.title.clone());
+        return Attention::Approval(rest.len() + 1, first.clone());
     }
     if let Some(space) = app.facts.as_ref().and_then(|f| f.disk).filter(Space::is_scarce) {
         return Attention::DiskFull(space);
@@ -98,12 +98,12 @@ impl Attention {
                     "Updates, the history and what Memo may do cannot be shown right now. Restarting the computer usually helps.",
                 ),
             ),
-            Attention::Approval(1, title) => {
-                (t("Bir iş onayını bekliyor.", "Something is waiting for your approval."), parts::sentence(title))
+            Attention::Approval(1, p) => {
+                (t("Bir iş onayını bekliyor.", "Something is waiting for your approval."), parts::sentence(&p.title))
             }
-            Attention::Approval(n, title) => (
+            Attention::Approval(n, p) => (
                 t(format!("{n} iş onayını bekliyor."), format!("{n} things are waiting for your approval.")),
-                parts::sentence(title),
+                parts::sentence(&p.title),
             ),
             Attention::DiskFull(space) => (
                 t("Disk dolmak üzere.", "The disk is almost full."),
@@ -130,8 +130,8 @@ impl Attention {
             Attention::GoesBack(name) => (
                 t("Önceki sürüme dönülecek.", "The computer will go back to the previous version."),
                 parts::with(
-                    "Bilgisayar yeniden başlayınca şununla açılır: {}. Dosyaların yerinde kalır.",
-                    "After a restart it will use this one: {}. Your files stay where they are.",
+                    "Bilgisayar yeniden başlayınca şununla açılır: {}. Dosyaların, uygulamaların, parolan ve ayarların kalır.",
+                    "After a restart it will use this one: {}. Your files, apps, password and settings stay.",
                     name,
                 ),
             ),
@@ -145,6 +145,18 @@ impl Attention {
                 ),
             ),
             Attention::Fine => (t("Her şey yolunda.", "Everything is fine."), Words::default()),
+        }
+    }
+
+    /// Who asks for what waits. A name nobody checked is no answer, the place of the program is.
+    fn asker(&self) -> Option<Words> {
+        let Attention::Approval(_, Pending { asked: Some(a), .. }) = self else { return None };
+        match a.stranger() {
+            Some(path) => {
+                Some(parts::with("Tanınmayan bir program istiyor: {}", "An unknown program asks for it: {}", &path))
+            }
+            None if a.who.is_empty() => None,
+            None => Some(parts::with("{} istiyor.", "{} asks for it.", &same(a.who.clone()))),
         }
     }
 
@@ -174,6 +186,10 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
         env.again_in(400.0 - env.now);
     }
     let opening = parts::opening(env, title, more).opacity(if early { 0.0 } else { 1.0 });
+    let opening = match now.asker() {
+        Some(who) => column([opening, parts::lead(who)]).gap(4.0).width(FILL),
+        None => opening,
+    };
     parts::page([Some(opening), parts::news(app), Some(facts(app))])
 }
 

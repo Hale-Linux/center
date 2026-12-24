@@ -71,7 +71,8 @@ impl Shared {
         s.events[i]["title"] = s.events[i]["will"].take();
         s.events[i]["state"] = "waiting".into();
         let (id, title) = (s.events[i]["id"].clone(), s.events[i]["title"].clone());
-        s.pending.insert(0, json!({"id": id, "title": title, "asked": {"who": "Hale Merkezi", "quote": ""}}));
+        s.pending
+            .insert(0, json!({"id": id, "title": title, "asked": {"who": "Hale Merkezi", "known": true, "quote": ""}}));
     }
 
     /// haled on this bus. It is gone when the connection is dropped.

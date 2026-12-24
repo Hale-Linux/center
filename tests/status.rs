@@ -70,6 +70,7 @@ fn what_waits_for_the_person_comes_first() {
     });
     play.shows("Bir iş onayını bekliyor.");
     play.shows("Bluetooth yeniden başlatılacak.");
+    play.shows("Memo istiyor.");
     play.keep("status/approval");
     assert_eq!(play.press("action").1, Deed::ShowApproval);
 
@@ -96,10 +97,25 @@ fn what_waits_for_the_person_comes_first() {
 }
 
 #[test]
+fn a_stranger_that_asks_is_shown_with_its_place() {
+    let request = r#"[{"id":"9","title":{"tr":"Güvenlik duvarı kapatılacak","en":"The firewall will be turned off"},
+        "asked":{"who":"Memo","known":false,"path":"/home/deniz/İndirilenler/Memo","quote":"acil"}}]"#;
+    let play = page(|w| w.pending = hale_center::model::pending(request));
+    play.shows("Tanınmayan bir program istiyor: /home/deniz/İndirilenler/Memo");
+    play.hides("Memo istiyor.");
+    play.keep("status/approval-stranger");
+    // haled does not say who it is: nobody is accused, and nobody is named.
+    let request = r#"[{"id":"9","title":{"tr":"Bir iş","en":"A thing"}}]"#;
+    let play = page(|w| w.pending = hale_center::model::pending(request));
+    play.shows("Bir iş.");
+    play.hides("istiyor");
+}
+
+#[test]
 fn a_restart_that_leads_back_is_announced() {
     let play = page(|w| w.images = Ok(Images { goes_back: true, ..images("") }));
     play.shows("Önceki sürüme dönülecek.");
-    play.shows("Bilgisayar yeniden başlayınca şununla açılır: Hale 0.1. Dosyaların yerinde kalır.");
+    play.shows("Bilgisayar yeniden başlayınca şununla açılır: Hale 0.1. Dosyaların, uygulamaların, parolan ve ayarların kalır.");
 }
 
 #[test]

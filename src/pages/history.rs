@@ -1,8 +1,9 @@
 //! Geçmiş: what was done to this computer, by whom, and how to take it back.
 
+use super::updates::what_goes_back;
 use crate::{
     app::{Center, Msg, PAGE_OF_EVENTS, parts},
-    model::{Actor, Event, Known, State, Undo},
+    model::{Actor, Event, Known, State, Undo, reason_title},
     time,
     work::{Deed, Source},
 };
@@ -12,6 +13,10 @@ use hale_ui::{Color, Words, prelude::*, pressable};
 const TIMES: f32 = 60.0;
 /// The distance of words to the edge of the background behind them.
 const INSET: f32 = 12.0;
+/// A restore point younger than this can be taken back without the password by whoever asked for it.
+const YOUNG: i64 = 10 * 60 * 1000;
+/// The tool of a request to the assistant itself, which hale-session writes down.
+const ASK_TOOL: &str = "ask";
 
 impl Actor {
     /// Who that is for the person who reads it.
@@ -23,6 +28,11 @@ impl Actor {
             Actor::Other => parts::unknown(),
         }
     }
+}
+
+/// Who did it. A program whose name nobody checked is not called by that name.
+fn by(e: &Event) -> Words {
+    if e.stranger().is_some() { t("Tanınmayan program", "Unknown program") } else { e.actor.name() }
 }
 
 /// Draws the page.
@@ -86,11 +96,17 @@ fn list(app: &Center, all: &[&Event]) -> Node<Msg> {
 fn line(app: &Center, e: &Event) -> Node<Msg> {
     let open = app.history.open.as_deref() == Some(&e.id);
     let (event, busy) = (e.clone(), is_busy(app, e));
-    let details = open.then(|| details(e, app.now()));
+    let details = open.then(|| details(app, e));
     let body = pressable(&*format!("event {}", e.id), Some(Msg::Open(e.id.clone())), move |look| {
         let time = text(time::clock(event.time)).size(15.0).figures().ink(Ink::Text2).width(TIMES);
         let title = text(&event.title).strong().lines(if open { 6 } else { 2 }).node();
         let mut words = vec![title];
+        // Its name proves nothing, so where it is stands there without a press.
+        words.extend(
+            event
+                .stranger()
+                .map(|path| text(path).size(13.0).mono().ink(Ink::Text2).lines(if open { 12 } else { 2 }).node()),
+        );
         if let Some(line) = under(&event, open) {
             words.push(line);
         }
@@ -103,7 +119,7 @@ fn line(app: &Center, e: &Event) -> Node<Msg> {
         };
         stack([line.pad_xy(INSET, 9.0)]).width(FILL).back(back)
     });
-    let who = text(e.actor.name()).size(14.0).ink(Ink::Text3).lines(1).node();
+    let who = text(by(e)).size(14.0).ink(Ink::Text3).lines(1).node();
     // What can be done stands on the line of the words under the title.
     let right = column([who.height(24.0), remedy(app, e, busy).unwrap_or_else(space)]).items(Align::End);
     // The background sticks out at the left, so that the text stays in line with the title.
@@ -168,9 +184,30 @@ fn is_busy(app: &Center, e: &Event) -> bool {
     })
 }
 
+/// Whether it can be taken back, and what that comes to.
+fn way_back(app: &Center, e: &Event) -> Option<Words> {
+    let sure = t("Onay ekranı parolanı ister.", "The approval screen asks for your password.");
+    let and = |a: Words, b: Words| t(format!("{} {}", a.tr, b.tr), format!("{} {}", a.en, b.en));
+    match (e.state, e.undo) {
+        (State::Done, Undo::No) => Some(t("Geri alınamaz", "It cannot be undone")),
+        (State::Done, Undo::Yes) if e.is_about_point() && e.action == "create" => {
+            let gone = t("Geri alınırsa bu geri dönüş noktası silinir.", "Undoing it deletes this restore point.");
+            // Whoever has just made one may take it back without the password.
+            Some(if app.now() - e.time < YOUNG { gone } else { and(gone, sure) })
+        }
+        (State::Done, Undo::Yes) if e.is_about_point() => Some(and(t("Geri alınabilir.", "It can be undone."), sure)),
+        // As long as it waits for the restart, only the wait is called off.
+        (State::Done, Undo::Yes) if e.is_upgrade() && app.images.get().is_some_and(|i| i.next.is_none()) => {
+            Some(and(t("Geri alınabilir.", "It can be undone."), what_goes_back()))
+        }
+        (State::Done, Undo::Yes) => Some(t("Geri alınabilir", "It can be undone")),
+        _ => None,
+    }
+}
+
 /// Everything that is known about it.
-fn details(e: &Event, now: i64) -> Node<Msg> {
-    let (day, clock) = (time::day(e.time, now), time::clock(e.time));
+fn details(app: &Center, e: &Event) -> Node<Msg> {
+    let (day, clock) = (time::day(e.time, app.now()), time::clock(e.time));
     let when = parts::both(day, clock);
     let result = match e.state {
         State::Running => t("Sürüyor", "In progress"),
@@ -181,24 +218,32 @@ fn details(e: &Event, now: i64) -> Node<Msg> {
         State::Undone => t("Yapıldı, sonra geri alındı", "Done, then undone"),
         State::Other => parts::unknown(),
     };
-    let undo = match (e.state, e.undo) {
-        (State::Done, Undo::Yes) => Some(t("Geri alınabilir", "It can be undone")),
-        (State::Done, Undo::No) => Some(t("Geri alınamaz", "It cannot be undone")),
-        _ => None,
-    };
     let fact = |name: Words, value: Words| {
         let name = text(name).size(14.0).ink(Ink::Text3).width(96.0);
         row([name, text(value).size(14.0).ink(Ink::Text2).width(FILL)]).gap(12.0).items(Align::Baseline).width(FILL)
     };
-    let mut rows = vec![
-        fact(t("Kim", "Who"), e.actor.name()),
-        fact(t("Ne zaman", "When"), when),
-        fact(t("Sonuç", "Result"), result),
-    ];
-    rows.extend(undo.map(|words| fact(t("Geri alma", "Undo"), words)));
-    if !e.reason.trim().is_empty() {
-        let quote = e.reason.trim();
-        rows.push(fact(t("İstek", "Request"), t(format!("“{quote}”"), format!("“{quote}”"))));
+    let mut rows = vec![fact(t("Kim", "Who"), by(e))];
+    if let Some(a) = &e.asked {
+        // The person used a program of the system for it: which one.
+        if a.known && e.actor == Actor::User && !["", "Hale"].contains(&a.who.as_str()) {
+            rows.push(fact(t("Nereden", "From"), same(a.who.clone())));
+        }
+        if !a.account.is_empty() {
+            rows.push(fact(t("Hesap", "Account"), same(a.account.clone())));
+        }
+    }
+    rows.push(fact(t("Ne zaman", "When"), when));
+    rows.push(fact(t("Sonuç", "Result"), result));
+    rows.extend(way_back(app, e).map(|words| fact(t("Geri alma", "Undo"), words)));
+    let quote = e.reason.trim();
+    if !quote.is_empty() {
+        let words = t(format!("“{quote}”"), format!("“{quote}”"));
+        rows.push(if e.tool == ASK_TOOL {
+            fact(t("İstek", "Request"), words)
+        } else {
+            let title = text(reason_title(e.asked.as_ref(), e.actor)).size(14.0).ink(Ink::Text3).node();
+            column([title, text(words).size(14.0).ink(Ink::Text2).node()]).gap(2.0).width(FILL)
+        });
     }
     column(rows).gap(6.0).width(FILL).pad_each(0.0, 10.0, 0.0, 6.0)
 }

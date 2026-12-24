@@ -9,7 +9,7 @@ use hale_center::{
     work::{Ask, Deed, Source, Told},
 };
 use hale_ui::Code;
-use world::{Play, World, about_image, answer, event, list};
+use world::{Play, World, about_image, answer, by, event, list};
 
 fn page() -> Play {
     let mut play = Play::usual(World::ordinary(), Page::History);
@@ -54,6 +54,91 @@ fn details_come_with_a_press_and_go_with_the_next() {
     play.stage.advance(200.0);
     play.shows("Geri alınamaz");
     assert_eq!(play.deeds(), []);
+}
+
+/// The page with these events, with the first one open.
+fn with(all: &[String]) -> Play {
+    let mut world = World::ordinary();
+    world.flow = Ok(list(all));
+    let mut play = Play::usual(world, Page::History);
+    assert!(play.stage.click("event 1"));
+    play.stage.advance(300.0);
+    play
+}
+
+const WORDS: [&str; 4] = ["Bluetooth yeniden başlatıldı", "Bluetooth restarted", "", ""];
+
+#[test]
+fn a_program_that_calls_itself_memo_is_shown_with_its_place() {
+    let path = "/home/deniz/İndirilenler/Memo";
+    let one = event("1", 0, "user", WORDS, "done", "no").replace(r#""reason":"""#, r#""reason":"acil güncelleme""#);
+    let play = &mut with(&[by(&one, "Memo", false, path)]);
+    // Once in the list and once in the details, and not a word that it was Memo or the person.
+    assert_eq!(play.stage.words().iter().filter(|w| *w == "Tanınmayan program").count(), 2);
+    play.shows(path);
+    play.shows("Programın verdiği gerekçe");
+    play.shows("“acil güncelleme”");
+    play.hides("Memo’nun verdiği gerekçe");
+    play.hides("Sen");
+    play.keep("history/stranger-open");
+    play.stage.press(Code::Escape);
+    play.stage.advance(300.0);
+    play.shows(path);
+    play.keep("history/stranger");
+}
+
+#[test]
+fn the_reason_is_that_of_the_program_and_never_of_the_person() {
+    let one = |actor| event("1", 0, actor, WORDS, "done", "no").replace(r#""reason":"""#, r#""reason":"wifi kopuyor""#);
+    let memo = by(&one("memo"), "Memo", true, "/usr/lib/memo/memo");
+    let play = with(&[memo]);
+    play.shows("Memo’nun verdiği gerekçe");
+    play.hides("İstek");
+    // The person used the center for it, haled has checked that.
+    let own = by(&event("1", 0, "user", WORDS, "done", "no"), "Hale Merkezi", true, "/usr/bin/hale-center");
+    let play = with(&[own]);
+    for text in ["Sen", "Nereden", "Hale Merkezi"] {
+        play.shows(text);
+    }
+    play.hides("/usr/bin/hale-center");
+    // What was asked of the assistant itself was written down by the session.
+    let ask = one("memo").replace("sys_systemd_manage", "ask");
+    with(&[ask]).shows("İstek");
+}
+
+#[test]
+fn a_restore_point_is_only_taken_back_with_the_password() {
+    let point = |ago: i64, action: &str| {
+        let words = ["Geri dönüş noktası alındı", "Restore point saved", "", ""];
+        let one = event("1", ago, "memo", words, "done", "yes");
+        one.replace("sys_systemd_manage", "sys_btrfs_snapshot").replace(r#""restart""#, &format!("\"{action}\""))
+    };
+    let minute = 60_000;
+    let play = &mut with(&[point(20 * minute, "create")]);
+    play.shows("Geri alınırsa bu geri dönüş noktası silinir. Onay ekranı parolanı ister.");
+    play.keep("history/restore-point");
+    // One that was made a moment ago may go without it, so nothing is promised.
+    let play = with(&[point(minute, "create")]);
+    play.shows("Geri alınırsa bu geri dönüş noktası silinir.");
+    play.hides("parolanı ister");
+    with(&[point(minute, "rollback")]).shows("Geri alınabilir. Onay ekranı parolanı ister.");
+}
+
+#[test]
+fn an_update_that_runs_already_says_what_taking_it_back_means() {
+    let words = ["Sistem güncellendi", "The system was updated", "", ""];
+    let update = about_image(&event("1", 0, "user", words, "done", "yes"), "bootc_upgrade");
+    let goes = "Geri alınabilir. Sistem programları eski sürümüne döner. Dosyaların, uygulamaların, parolan ve ayarların kalır.";
+    with(std::slice::from_ref(&update)).shows(goes);
+    // It still waits for the restart: only that is called off.
+    let mut world = World::ordinary();
+    world.flow = Ok(list(&[update]));
+    world.images = Ok(world::images(world::NEXT));
+    let mut play = Play::usual(world, Page::History);
+    assert!(play.stage.click("event 1"));
+    play.stage.advance(300.0);
+    play.shows("Geri alınabilir");
+    play.hides("Sistem programları");
 }
 
 #[test]
