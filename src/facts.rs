@@ -79,7 +79,7 @@ fn system(os_release: &str) -> String {
 
 /// The part of the disk that changes: everything a person adds is below `/var`.
 fn disk(root: &Path) -> Option<Space> {
-    let s = rustix::fs::statvfs(root.join("var")).ok()?;
+    let s = rustix::fs::statvfs(root.join("var").as_path()).ok()?;
     let block = if s.f_frsize > 0 { s.f_frsize } else { s.f_bsize };
     let space = Space { free: s.f_bavail.saturating_mul(block), total: s.f_blocks.saturating_mul(block) };
     (space.total > 0).then_some(space)
