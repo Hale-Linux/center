@@ -2,6 +2,7 @@
 //! that draws it.
 
 pub mod help;
+pub mod helpers;
 pub mod history;
 pub mod look;
 pub mod memo;

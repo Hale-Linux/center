@@ -37,6 +37,12 @@ fn usual() -> Shared {
         ("Mood", json!("day")),
         ("ModelKind", json!("local")),
         ("ModelName", json!("Qwen3 8B")),
+        (
+            "Assistants",
+            json!(
+                r#"[{"id":"memo","name":"Memo","state":"ready","main":true},{"id":"codex","name":"Codex","state":"sign-in","main":false}]"#
+            ),
+        ),
     ];
     Shared::new(State {
         mode: "hybrid".into(),
@@ -71,6 +77,10 @@ fn everything_is_read_from_the_services() {
     let Told::Assistant(Ok(a)) = side.ask(Ask::Assistant) else { panic!("no assistant") };
     assert!(a.ready && a.configured);
     assert_eq!((a.mood, a.model_kind.as_str(), a.model_name.as_str()), (Some(Mood::Day), "local", "Qwen3 8B"));
+    assert_eq!(
+        a.helpers.iter().map(|h| (h.id.as_str(), h.main)).collect::<Vec<_>>(),
+        [("memo", true), ("codex", false)]
+    );
 }
 
 #[test]
@@ -166,6 +176,8 @@ fn every_deed_reaches_the_right_service() {
         (Deed::Stop, "Lockdown"),
         (Deed::ShowApproval, "ShowApproval"),
         (Deed::OpenAssistant, "OpenAssistant"),
+        (Deed::Choose("codex".into()), "SetAssistant codex"),
+        (Deed::Prepare("codex".into()), "PrepareAssistant codex"),
     ] {
         side.act(deed.clone()).unwrap_or_else(|e| panic!("{deed:?}: {e:?}"));
         assert_eq!(shared.calls(), [call]);

@@ -101,7 +101,8 @@ impl Deed {
             Deed::Mode(_) => t("Memo’nun yetkisi değişmedi.", "What Memo may do has not changed."),
             Deed::Stop => t("Memo durdurulamadı.", "Memo was not stopped."),
             Deed::ShowApproval => t("Onay ekranı açılamadı.", "The approval screen did not open."),
-            Deed::OpenAssistant => t("Memo açılamadı.", "Memo did not open."),
+            Deed::OpenAssistant | Deed::Prepare(_) => t("Memo açılamadı.", "Memo did not open."),
+            Deed::Choose(_) => t("Yanıtlayan değişmedi.", "The assistant that answers has not changed."),
             Deed::Restart => t("Bilgisayar yeniden başlatılamadı.", "The computer did not restart."),
             Deed::Restyle(_) => t("Görünüm değişmedi.", "The look has not changed."),
             Deed::ShowFile(_) => t("Klasör açılamadı.", "The folder did not open."),
@@ -118,6 +119,7 @@ impl Deed {
             }
             Deed::Mode(_) | Deed::Stop => &[Topic::Mode],
             Deed::Restyle(_) => &[Topic::Design],
+            Deed::Choose(_) => &[Topic::Assistant],
             _ => &[],
         }
     }
@@ -172,6 +174,13 @@ impl Center {
             Err(trouble) => {
                 let why = if self.jobs[i].deed == Deed::Restart {
                     t("Uygulama menüsünden yeniden başlatabilirsin.", "You can restart it from the application menu.")
+                } else if matches!(self.jobs[i].deed, Deed::Choose(_))
+                    && matches!(trouble, Trouble::Failed(_) | Trouble::Gone)
+                {
+                    t(
+                        "Şu an hazır değil. Listeden yeniden dene.",
+                        "It is not ready right now. Try again from the list.",
+                    )
                 } else {
                     trouble.words()
                 };

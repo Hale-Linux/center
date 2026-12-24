@@ -1,7 +1,7 @@
 //! hale-session: what the desktop knows about the assistant. Section 4 of CONTRACTS.md.
 
 use super::{Bus, Peer, Service};
-use crate::model::{Answer, Assistant, Change, Event, Trouble, answer, events};
+use crate::model::{Answer, Assistant, Change, Event, Trouble, answer, events, helpers};
 use hale_ui::Mood;
 use std::collections::HashMap;
 use zbus::wire::OwnedVariant;
@@ -53,6 +53,16 @@ impl Session {
     pub fn open_assistant(&self) -> Result<(), Trouble> {
         self.0.call(&PEER, "OpenAssistant", &())
     }
+
+    /// Lets this one answer in every new chat.
+    pub fn choose(&self, helper: &str) -> Result<(), Trouble> {
+        self.0.call(&PEER, "SetAssistant", &helper)
+    }
+
+    /// Opens the place where this one is installed or signed in.
+    pub fn prepare(&self, helper: &str) -> Result<(), Trouble> {
+        self.0.call(&PEER, "PrepareAssistant", &helper)
+    }
 }
 
 /// Reads properties; what this program does not know is left out.
@@ -69,6 +79,7 @@ pub(super) fn changes(all: HashMap<String, OwnedVariant>) -> Vec<Change> {
             "Mood" => Change::Mood(if text()? == "day" { Mood::Day } else { Mood::Night }),
             "ModelKind" => Change::ModelKind(text()?),
             "ModelName" => Change::ModelName(text()?),
+            "Assistants" => Change::Helpers(helpers(&text()?)),
             _ => return None,
         })
     };

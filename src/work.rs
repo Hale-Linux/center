@@ -82,6 +82,10 @@ pub enum Deed {
     ShowApproval,
     /// Opens the assistant.
     OpenAssistant,
+    /// Lets this assistant answer from now on.
+    Choose(String),
+    /// Opens the place where this assistant is made ready.
+    Prepare(String),
     /// Restarts the computer, after the desktop asked.
     Restart,
     /// Changes the look of the desktop.
@@ -275,6 +279,8 @@ impl Line {
             Deed::Stop => done(self.system.lockdown()),
             Deed::ShowApproval => done(self.system.show_approval()),
             Deed::OpenAssistant => done(self.session.open_assistant()),
+            Deed::Choose(id) => done(self.session.choose(id)),
+            Deed::Prepare(id) => done(self.session.prepare(id)),
             Deed::Restart => done(desktop::restart(&self.session_bus, &self.system_bus)),
             Deed::Restyle(change) => design::restyle(&self.designer, change),
             Deed::ShowFile(path) => done(desktop::show_file(&self.session_bus, &path.to_string_lossy())),

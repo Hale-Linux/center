@@ -1,10 +1,50 @@
 //! What the session says about the assistant.
 
-use super::one_line;
+use super::{list, one_line, read};
 use hale_ui::Mood;
+use serde::Deserialize;
 
 /// Longer than any word, sentence or name the session has for the assistant.
 const LONGEST: usize = 300;
+
+/// More assistants than anybody has.
+const MOST_HELPERS: usize = 12;
+
+/// Whether an assistant can be asked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Standing {
+    /// It can.
+    Ready,
+    /// Somebody has to sign in first; for Memo: it has no model.
+    SignIn,
+    /// It is not installed.
+    Missing,
+}
+
+/// Somebody who can answer: Memo, or another assistant that Memo runs.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct Helper {
+    /// `memo`, `claude-code`, …
+    pub id: String,
+    /// As a person knows it.
+    pub name: String,
+    /// Whether it can be asked.
+    pub state: Standing,
+    /// It answers in every new chat.
+    #[serde(default)]
+    pub main: bool,
+}
+
+/// Reads the list of the session. What cannot be read is left out.
+pub fn helpers(json: &str) -> Vec<Helper> {
+    let mut all: Vec<Helper> = list(read(json).ok());
+    let fine = |c: char| c.is_ascii_alphanumeric() || "-_.".contains(c);
+    all.retain(|h| !h.name.trim().is_empty() && (1..=64).contains(&h.id.len()) && h.id.chars().all(fine));
+    all.truncate(MOST_HELPERS);
+    all.iter_mut().for_each(|h| one_line(&mut h.name, 40));
+    all
+}
 
 /// What is known about the assistant: 4 of the contract.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -21,10 +61,12 @@ pub struct Assistant {
     pub configured: bool,
     /// Night or day.
     pub mood: Option<Mood>,
-    /// `local`, `key` or `free`; empty when the service does not say.
+    /// `local`, `key`, `free`, or `other` while another assistant answers; empty when the service does not say.
     pub model_kind: String,
-    /// The name of the model, may be empty.
+    /// The name of the model or of the other assistant, may be empty.
     pub model_name: String,
+    /// Everybody who can answer, Memo first. Empty when the service knows no others.
+    pub helpers: Vec<Helper>,
 }
 
 /// A property of the assistant that has another value now.
@@ -46,9 +88,17 @@ pub enum Change {
     ModelKind(String),
     /// See [`Assistant::model_name`].
     ModelName(String),
+    /// See [`Assistant::helpers`].
+    Helpers(Vec<Helper>),
 }
 
 impl Assistant {
+    /// The name of the other assistant that answers instead of Memo.
+    pub fn other(&self) -> Option<&str> {
+        let main = self.helpers.iter().find(|h| h.main && h.id != "memo").map(|h| h.name.as_str());
+        main.or((self.model_kind == "other" && !self.model_name.is_empty()).then_some(self.model_name.as_str()))
+    }
+
     /// Takes over what changed.
     pub fn apply(&mut self, changes: Vec<Change>) {
         let short = |mut text: String| {
@@ -65,6 +115,7 @@ impl Assistant {
                 Change::Mood(v) => self.mood = Some(v),
                 Change::ModelKind(v) => self.model_kind = v,
                 Change::ModelName(v) => self.model_name = short(v),
+                Change::Helpers(v) => self.helpers = v,
             }
         }
     }

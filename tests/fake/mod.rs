@@ -368,6 +368,19 @@ impl Session {
         self.0.now().calls.push("OpenAssistant".into());
     }
 
+    fn set_assistant(&self, id: &str) {
+        self.0.now().calls.push(format!("SetAssistant {id}"));
+    }
+
+    fn prepare_assistant(&self, id: &str) {
+        self.0.now().calls.push(format!("PrepareAssistant {id}"));
+    }
+
+    #[zbus(property)]
+    fn assistants(&self) -> String {
+        self.text("Assistants")
+    }
+
     #[zbus(property)]
     fn state(&self) -> String {
         self.text("State")

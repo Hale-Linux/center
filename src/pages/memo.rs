@@ -3,7 +3,7 @@
 use crate::{
     app::{Center, Msg, Step, parts},
     model::{Assistant, Known, Mode, Rules, Verdict},
-    pages::status,
+    pages::{helpers, status},
     work::Deed,
 };
 use hale_ui::{
@@ -110,6 +110,7 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
         Some(parts::opening(env, title, more)),
         parts::news(app),
         Some(column(facts.into_iter().flatten()).gap(18.0).width(FILL)),
+        helpers::draw(app),
         known.then(|| table(app, env)),
     ])
 }
@@ -121,6 +122,13 @@ fn is_guest(app: &Center) -> bool {
 
 /// Whether the assistant is there, and with which model.
 fn about(assistant: &Known<Assistant>) -> Node<Msg> {
+    if let Some((name, a)) = assistant.get().and_then(|a| Some((a.other()?, a))) {
+        let memo = if a.ready { t("Arkada bağlı", "Connected behind it") } else { status::assistant(assistant) };
+        return parts::facts(vec![
+            parts::fact(t("Yanıtlayan", "Answers"), same(name.to_owned())),
+            parts::fact("Memo", memo),
+        ]);
+    }
     let mut rows = vec![parts::fact("Memo", status::assistant(assistant))];
     if let Some(a) = assistant.get().filter(|a| a.configured) {
         let kind = match a.model_kind.as_str() {
