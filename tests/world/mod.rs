@@ -6,7 +6,7 @@
 use hale_center::{
     app::{Center, Msg, Page},
     facts::{Facts, SecureBoot, Space},
-    model::{Answer, Assistant, Event, Images, Mode, Pending, Rules, Status, Trouble, events, pending, read},
+    model::{Answer, Assistant, Design, Event, Images, Mode, Pending, Rules, Status, Trouble, events, pending, read},
     report::{Kind, Part, Report},
     work::{Ask, Backend, Deed, Source, Tell, Told},
 };
@@ -31,6 +31,7 @@ pub struct World {
     pub pending: Result<Vec<Pending>, Trouble>,
     pub assistant: Result<Assistant, Trouble>,
     pub report: Report,
+    pub design: Result<Design, Trouble>,
     /// Nobody answers at all.
     pub silent: bool,
     /// Every question so far.
@@ -225,6 +226,16 @@ pub fn report() -> Report {
     }
 }
 
+/// What `hale-design` prints on a computer with its ready designs.
+pub const SHOW: &str = include_str!("show.json");
+pub const LOOKS: &str = include_str!("list.json");
+pub const CHANGES: &str = include_str!("history.json");
+
+/// A look that the person has made their own.
+pub fn design() -> Design {
+    Design::read(SHOW, LOOKS, CHANGES).unwrap()
+}
+
 impl World {
     /// Everything is there and fine.
     pub fn ordinary() -> Self {
@@ -254,6 +265,7 @@ impl World {
                 ..Assistant::default()
             }),
             report: report(),
+            design: Ok(design()),
             silent: false,
             asked: Vec::new(),
         }
@@ -266,6 +278,7 @@ impl World {
             facts: Facts { secure_boot: SecureBoot::Absent, ..World::ordinary().facts },
             rules: Err(Trouble::Unknown),
             images: Ok(read(images).unwrap()),
+            design: Ok(Design::read("{}", LOOKS, "{}").unwrap()),
             events: Ok(Vec::new()),
             flow: Ok(Vec::new()),
             assistant: Ok(Assistant { state: "off".into(), ..Assistant::default() }),
@@ -294,6 +307,16 @@ impl World {
         w.images = Ok(images(
             r#","next":{"version":"0.3.20261224.2015-uzun-deneme-sürümü","time":"2026-12-24T17:30:00Z","digest":"sha256:aa"}"#,
         ));
+        let d = w.design.as_mut().unwrap();
+        d.name = "Kışın dağdaki kulübede şöminenin yanında otururken gördüğüm renkler".into();
+        d.ready.iter_mut().for_each(|r| {
+            r.present = false;
+            r.title = t("Kışın dağdaki kulübede akşam", "An evening in the mountain cabin in winter");
+            r.about = t(
+                "Şöminenin ışığı, camdaki buğu, dışarıda yağan kar ve çok ama çok uzun bir açıklama",
+                "The light of the fire, the misty window, the snow outside and a very, very long description",
+            );
+        });
         w.pending = Ok(waiting(&[
             (
                 "9",
@@ -323,6 +346,7 @@ impl World {
             flow: Err(Trouble::Missing),
             pending: Err(Trouble::Missing),
             assistant: Err(Trouble::Missing),
+            design: Err(Trouble::Missing),
             ..World::ordinary()
         }
     }
@@ -341,6 +365,7 @@ impl World {
             Ask::Flow(_) => Told::Flow(Source::Session, self.flow.clone()),
             Ask::Pending => Told::Pending(self.pending.clone()),
             Ask::Assistant => Told::Assistant(self.assistant.clone()),
+            Ask::Design => Told::Design(self.design.clone()),
             Ask::Report(lang) => Told::Report(Arc::new(Report { lang: *lang, ..self.report.clone() })),
             // The test decides what comes of it.
             Ask::Do(..) | Ask::Save(_) => return None,

@@ -148,7 +148,7 @@ fn a_long_page_begins_at_its_top() {
     }
     play.stage.advance(500.0);
     play.keep("window/memo-end");
-    play.stage.press_with(Code::Char('4'), Mods { ctrl: true, ..Mods::default() });
+    play.stage.press_with(Code::Char('5'), Mods { ctrl: true, ..Mods::default() });
     play.stage.advance(500.0);
     play.keep("window/history-begins");
     assert!(play.stage.click("event 7"), "the newest event is on screen");

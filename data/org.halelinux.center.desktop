@@ -4,22 +4,27 @@ Name=Hale Center
 Name[tr]=Hale Merkezi
 GenericName=System and assistant
 GenericName[tr]=Sistem ve yardımcı
-Comment=The state of the computer, its updates and what Memo may do
-Comment[tr]=Bilgisayarın durumu, güncellemeler ve Memo’nun yetkisi
+Comment=The state of the computer, its updates, its look and what Memo may do
+Comment[tr]=Bilgisayarın durumu, güncellemeler, görünüm ve Memo’nun yetkisi
 Exec=hale-center
 Icon=hale
 Terminal=false
 StartupNotify=true
 StartupWMClass=org.halelinux.center
 Categories=System;
-Keywords=update;upgrade;version;rollback;undo;history;permissions;assistant;memo;status;secure boot;firewall;problem;report;help;
-Keywords[tr]=güncelleme;güncelle;sürüm;geri dön;geri al;geçmiş;izin;yetki;yardımcı;asistan;memo;durum;güvenlik duvarı;sorun;rapor;yardım;
-Actions=updates;memo;history;help;
+Keywords=update;upgrade;version;rollback;undo;history;permissions;assistant;memo;status;secure boot;firewall;problem;report;help;look;theme;design;colors;colours;appearance;default;reset;dark;light;
+Keywords[tr]=güncelleme;güncelle;sürüm;geri dön;geri al;geçmiş;izin;yetki;yardımcı;asistan;memo;durum;güvenlik duvarı;sorun;rapor;yardım;görünüm;tema;tasarım;renk;varsayılan;sıfırla;gece;gündüz;koyu;açık;
+Actions=updates;look;memo;history;help;
 
 [Desktop Action updates]
 Name=Updates
 Name[tr]=Güncellemeler
 Exec=hale-center updates
+
+[Desktop Action look]
+Name=Look
+Name[tr]=Görünüm
+Exec=hale-center look
 
 [Desktop Action memo]
 Name=Memo

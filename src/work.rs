@@ -3,8 +3,9 @@
 
 use crate::{
     bus::{Bus, Heard, Which, desktop, session::Session, system::System},
+    design::{self, Restyle},
     facts::Facts,
-    model::{Answer, Assistant, Event, IMAGE_TOOL, Images, Mode, Pending, Rules, Status, Trouble, read},
+    model::{Answer, Assistant, Design, Event, IMAGE_TOOL, Images, Mode, Pending, Rules, Status, Trouble, read},
     report::{self, Place, Report, Said, Tools},
 };
 use hale_ui::{Lang, Words, t};
@@ -46,6 +47,8 @@ pub enum Ask {
     Pending,
     /// Everything about the assistant.
     Assistant,
+    /// How the desktop looks and what can be chosen.
+    Design,
     /// Something to be done; the number comes back with the answer.
     Do(u64, Deed),
     /// Collects a report about this computer, in this language.
@@ -81,6 +84,8 @@ pub enum Deed {
     OpenAssistant,
     /// Restarts the computer, after the desktop asked.
     Restart,
+    /// Changes the look of the desktop.
+    Restyle(Restyle),
     /// Shows a file in the file manager.
     ShowFile(PathBuf),
 }
@@ -108,6 +113,8 @@ pub enum Told {
     Pending(Result<Vec<Pending>, Trouble>),
     /// See [`Ask::Assistant`].
     Assistant(Result<Assistant, Trouble>),
+    /// See [`Ask::Design`].
+    Design(Result<Design, Trouble>),
     /// See [`Ask::Do`].
     Did(u64, Result<Answer, Trouble>),
     /// See [`Ask::Report`].
@@ -133,18 +140,25 @@ pub trait Backend {
 #[derive(Default)]
 pub struct Computer {
     addresses: Option<[String; 2]>,
+    designer: Option<PathBuf>,
     line: Option<Line>,
 }
 
 impl Computer {
     /// Looks for the services on the buses at these addresses.
     pub fn at(system: &str, session: &str) -> Self {
-        Self { addresses: Some([system.to_owned(), session.to_owned()]), line: None }
+        Self { addresses: Some([system.to_owned(), session.to_owned()]), ..Self::default() }
+    }
+
+    /// Changes the look with this program instead of the usual one.
+    pub fn with_designer(self, program: impl Into<PathBuf>) -> Self {
+        Self { designer: Some(program.into()), ..self }
     }
 }
 
 #[derive(Clone)]
 struct Line {
+    designer: PathBuf,
     tell: Tell,
     system_bus: Bus,
     session_bus: Bus,
@@ -162,6 +176,7 @@ impl Backend for Computer {
         let system_bus = Bus::new(Which::System, system, ear(&tell));
         let session_bus = Bus::new(Which::Session, session, ear(&tell));
         self.line = Some(Line {
+            designer: self.designer.clone().unwrap_or_else(|| design::PROGRAM.into()),
             system: System::new(system_bus.clone()),
             session: Session::new(session_bus.clone()),
             tell,
@@ -208,6 +223,7 @@ impl Line {
             Ask::Flow(most) => self.flow(most),
             Ask::Pending => Told::Pending(self.system.pending()),
             Ask::Assistant => Told::Assistant(self.session.assistant()),
+            Ask::Design => Told::Design(design::look(&self.designer)),
             Ask::Do(job, deed) => Told::Did(job, self.act(&deed)),
             Ask::Report(lang) => Told::Report(Arc::new(self.report(lang))),
             Ask::Save(report) => Told::Saved(save(&report)),
@@ -260,6 +276,7 @@ impl Line {
             Deed::ShowApproval => done(self.system.show_approval()),
             Deed::OpenAssistant => done(self.session.open_assistant()),
             Deed::Restart => done(desktop::restart(&self.session_bus, &self.system_bus)),
+            Deed::Restyle(change) => design::restyle(&self.designer, change),
             Deed::ShowFile(path) => done(desktop::show_file(&self.session_bus, &path.to_string_lossy())),
         }
     }

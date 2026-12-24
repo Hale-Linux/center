@@ -10,8 +10,8 @@ pub use update::Msg;
 
 use crate::{
     facts::Facts,
-    model::{Assistant, Event, Images, Known, Mode, Pending, Rules, State, Trouble},
-    pages::help::Help,
+    model::{Assistant, Design, Event, Images, Known, Mode, Pending, Rules, State, Trouble},
+    pages::{help::Help, look::Sure},
     work::{Ask, Backend, Source, Told},
 };
 use hale_ui::{Words, prelude::*};
@@ -25,6 +25,8 @@ pub enum Page {
     Status,
     /// The versions of the system.
     Updates,
+    /// How the desktop looks.
+    Look,
     /// What the assistant may do.
     Memo,
     /// What was done to this computer.
@@ -35,13 +37,14 @@ pub enum Page {
 
 impl Page {
     /// All of them.
-    pub const ALL: [Page; 5] = [Page::Status, Page::Updates, Page::Memo, Page::History, Page::Help];
+    pub const ALL: [Page; 6] = [Page::Status, Page::Updates, Page::Look, Page::Memo, Page::History, Page::Help];
 
     /// The word in the list.
     pub fn title(self) -> Words {
         match self {
             Page::Status => t("Durum", "Status"),
             Page::Updates => t("Güncellemeler", "Updates"),
+            Page::Look => t("Görünüm", "Look"),
             Page::Memo => same("Memo"),
             Page::History => t("Geçmiş", "History"),
             Page::Help => t("Yardım", "Help"),
@@ -53,6 +56,7 @@ impl Page {
         match self {
             Page::Status => "status",
             Page::Updates => "updates",
+            Page::Look => "look",
             Page::Memo => "memo",
             Page::History => "history",
             Page::Help => "help",
@@ -91,9 +95,11 @@ pub enum Topic {
     Pending,
     /// See [`Ask::Assistant`].
     Assistant,
+    /// See [`Ask::Design`].
+    Design,
 }
 
-const TOPICS: usize = Topic::Assistant as usize + 1;
+const TOPICS: usize = Topic::Design as usize + 1;
 
 /// One question of a kind is under way at a time, and there is a pause before the next one. Whatever
 /// happens meanwhile is asked for once more afterwards.
@@ -122,6 +128,17 @@ pub struct History {
     pub most: u32,
     /// The one whose details are shown.
     pub open: Option<String>,
+}
+
+/// The look of the desktop.
+#[derive(Clone, Debug)]
+pub struct Looks {
+    /// What it is and what can be chosen.
+    pub design: Known<Design>,
+    /// How far the person is on the way back to the default.
+    pub sure: Sure,
+    /// The last thing that was done here, and the name of what takes it back.
+    pub done: Option<(Words, String)>,
 }
 
 /// How many events the history shows at first, and how many more each time.
@@ -153,6 +170,8 @@ pub struct Center {
     pub assistant: Known<Assistant>,
     /// What was done to this computer.
     pub history: History,
+    /// The look of the desktop.
+    pub look: Looks,
     /// What the person asked for and is not finished.
     pub jobs: Vec<Job>,
     /// What came of the last thing that did not go as asked.
@@ -187,6 +206,7 @@ impl Center {
             pending: Known::Asked,
             assistant: Known::Asked,
             history: History { source: Source::default(), events: Known::Asked, most: PAGE_OF_EVENTS, open: None },
+            look: Looks { design: Known::Asked, sure: Sure::No, done: None },
             jobs: Vec::new(),
             news: None,
             help: Help::default(),
@@ -300,7 +320,7 @@ impl App for Center {
             Code::F(5) => self.take(Msg::Refresh, cx),
             Code::Char('r') if key.mods.ctrl => self.take(Msg::Refresh, cx),
             Code::Char('q' | 'w') if key.mods.ctrl => cx.quit(0),
-            Code::Char(c @ '1'..='5') if chord => {
+            Code::Char(c @ '1'..='6') if chord => {
                 // Enter means the main action of the page then, as if it had been opened from outside.
                 cx.unfocus();
                 self.take(Msg::Go(Page::ALL[c as usize - '1' as usize]), cx);
@@ -324,6 +344,7 @@ impl Topic {
             Topic::Flow => Ask::Flow(history.most),
             Topic::Pending => Ask::Pending,
             Topic::Assistant => Ask::Assistant,
+            Topic::Design => Ask::Design,
         }
     }
 }

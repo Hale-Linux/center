@@ -3,6 +3,7 @@
 use super::{Center, Msg, Page, Topic};
 use crate::{
     model::{Answer, Event, Known, Mode, State, Status, Trouble},
+    pages::look::Sure,
     work::{Ask, Deed},
 };
 use hale_ui::{Words, prelude::*};
@@ -59,8 +60,8 @@ pub struct News {
 impl Deed {
     /// Whether it goes on for a while, so that the page tells about it.
     fn lasts(&self) -> bool {
-        use Deed::{GoBack, Look, Mode, Protect, Retry, Undo, Upgrade};
-        matches!(self, Look | Upgrade | GoBack | Protect | Undo(..) | Retry(..) | Mode(_))
+        use Deed::{GoBack, Look, Mode, Protect, Restyle, Retry, Undo, Upgrade};
+        matches!(self, Restyle(_) | Look | Upgrade | GoBack | Protect | Undo(..) | Retry(..) | Mode(_))
     }
 
     /// Whether it changes the system itself, which nobody may while the assistant is locked.
@@ -82,6 +83,7 @@ impl Deed {
             Deed::Undo(..) => t("Geri alınıyor", "Undoing it"),
             Deed::Retry(..) => t("Yeniden deneniyor", "Trying again"),
             Deed::Mode(_) => t("Memo’nun yetkisi değişiyor", "Changing what Memo may do"),
+            Deed::Restyle(_) => t("Görünüm değişiyor", "Changing the look"),
             _ => Words::default(),
         }
     }
@@ -101,6 +103,7 @@ impl Deed {
             Deed::ShowApproval => t("Onay ekranı açılamadı.", "The approval screen did not open."),
             Deed::OpenAssistant => t("Memo açılamadı.", "Memo did not open."),
             Deed::Restart => t("Bilgisayar yeniden başlatılamadı.", "The computer did not restart."),
+            Deed::Restyle(_) => t("Görünüm değişmedi.", "The look has not changed."),
             Deed::ShowFile(_) => t("Klasör açılamadı.", "The folder did not open."),
         }
     }
@@ -114,6 +117,7 @@ impl Deed {
                 &[Topic::Images, Topic::Firewall, Topic::Mode, Topic::Flow]
             }
             Deed::Mode(_) | Deed::Stop => &[Topic::Mode],
+            Deed::Restyle(_) => &[Topic::Design],
             _ => &[],
         }
     }
@@ -126,6 +130,9 @@ impl Center {
             return;
         }
         self.news = None;
+        if matches!(deed, Deed::Restyle(_)) {
+            (self.look.sure, self.look.done) = (Sure::No, None);
+        }
         self.numbers += 1;
         let number = self.numbers;
         self.jobs.push(Job {
@@ -171,6 +178,12 @@ impl Center {
                 return self.failed(i, why, cx);
             }
         };
+        if matches!(self.jobs[i].deed, Deed::Restyle(_)) {
+            // haled has no part in it and is left asleep.
+            self.jobs.remove(i);
+            self.look.done = Some((answer.text, answer.snapshot_id));
+            return self.want(Topic::Design, cx);
+        }
         match answer.status {
             Status::Ok => self.succeeded(i, cx),
             Status::Failed => self.failed(i, answer.text, cx),

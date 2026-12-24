@@ -4,6 +4,7 @@ use super::{Center, PAGE_OF_EVENTS, Page, Topic, Turn};
 use crate::{
     bus::{Heard, Service},
     model::{Event, Known, MOST_EVENTS, State, merged},
+    pages::look::Sure,
     work::{Ask, Deed, Told},
 };
 use hale_ui::prelude::*;
@@ -24,6 +25,8 @@ pub enum Msg {
     Do(Deed),
     /// The person looks at one event, or closes it.
     Open(String),
+    /// The person goes a step towards the default look, or stops on the way.
+    Sure(Sure),
     /// The person closes what is open.
     Close,
     /// The person wants to see older events.
@@ -64,8 +67,10 @@ impl Center {
                 let same = self.history.open.as_ref() == Some(&id);
                 self.history.open = (!same).then_some(id);
             }
+            Msg::Sure(step) => self.look.sure = step,
             Msg::Close => {
                 self.history.open = None;
+                (self.look.sure, self.look.done) = (Sure::No, None);
                 self.news = None;
             }
             Msg::More => {
@@ -105,6 +110,7 @@ impl Center {
             self.page = page;
             self.news = None;
             self.history.open = None;
+            (self.look.sure, self.look.done) = (Sure::No, None);
             cx.to_top("page");
         }
         self.look_at_page(cx);
@@ -115,6 +121,7 @@ impl Center {
         match self.page {
             Page::Status => self.want(Topic::Facts, cx),
             Page::Updates | Page::Memo => self.want(Topic::Rules, cx),
+            Page::Look => self.want(Topic::Design, cx),
             Page::History => self.want(Topic::Flow, cx),
             Page::Help => {}
         }
@@ -221,6 +228,10 @@ impl Center {
                 self.assistant = assistant.into();
                 self.paint(cx);
                 self.arrived(Topic::Assistant, cx);
+            }
+            Told::Design(design) => {
+                self.look.design = design.into();
+                self.arrived(Topic::Design, cx);
             }
         }
     }

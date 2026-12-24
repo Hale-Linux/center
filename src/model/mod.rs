@@ -4,12 +4,14 @@
 
 mod asked;
 mod assistant;
+mod design;
 mod event;
 mod image;
 mod rules;
 
 pub use asked::{Asked, reason_title};
 pub use assistant::{Assistant, Change};
+pub use design::{Design, Hours, Ready, Restyled, Sketch, restyled};
 pub use event::{
     Actor, Answer, Event, MOST_EVENTS, POINTS_TOOL, Pending, Progress, State, Status, Undo, answer, events, merged,
     pending,

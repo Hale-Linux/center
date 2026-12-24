@@ -92,7 +92,7 @@ fn the_report_waits_while_other_pages_are_open() {
     play.stage.press_with(Code::Char('1'), hale_ui::Mods { ctrl: true, ..Default::default() });
     play.stage.advance(300.0);
     play.shows("Her şey yolunda.");
-    play.stage.press_with(Code::Char('5'), hale_ui::Mods { ctrl: true, ..Default::default() });
+    play.stage.press_with(Code::Char('6'), hale_ui::Mods { ctrl: true, ..Default::default() });
     play.stage.advance(300.0);
     play.shows("Rapor hazır.");
 }

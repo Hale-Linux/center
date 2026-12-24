@@ -1,4 +1,4 @@
-//! `hale-center [status | updates | memo | history | help]` opens the window on one of its pages.
+//! `hale-center [status | updates | look | memo | history | help]` opens the window on one of its pages.
 
 use hale_center::{
     app::{Center, Page},
@@ -10,8 +10,8 @@ use std::process::ExitCode;
 
 const HELP: &str = "\
 hale-center [PAGE]
-Hale Center: the computer, its versions and what the assistant may do.
-    PAGE        status (the usual one), updates, memo, history or help
+Hale Center: the computer, its versions, its look and what the assistant may do.
+    PAGE        status (the usual one), updates, look, memo, history or help
     --help      this text
     --version   the version of this program";
 
