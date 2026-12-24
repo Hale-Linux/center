@@ -8,7 +8,7 @@ mod image;
 mod rules;
 
 pub use assistant::{Assistant, Change};
-pub use event::{Actor, Answer, Asked, Event, Pending, Progress, State, Status, Undo, events, merged, pending};
+pub use event::{Actor, Answer, Event, Pending, Progress, State, Status, Undo, events, merged, pending};
 pub use image::{IMAGE_TOOL, Image, Images};
 pub use rules::{Kind, Mode, Rules, Updates, Verdict};
 

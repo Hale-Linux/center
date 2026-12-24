@@ -161,18 +161,8 @@ pub fn events(json: &str) -> Result<Vec<Event>, Trouble> {
 pub struct Pending {
     /// The event it belongs to.
     pub id: String,
-    /// What would happen.
+    /// What would happen. Who asks is told on the approval screen, which knows whether the name is true.
     pub title: Words,
-    /// Who asks.
-    pub asked: Asked,
-}
-
-/// Who asks for something.
-#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
-#[serde(default)]
-pub struct Asked {
-    /// The name of the program.
-    pub who: String,
 }
 
 /// Reads the list of what waits.
