@@ -105,6 +105,14 @@ pub fn name_of(image: &Image, running: &Image) -> Words {
     }
 }
 
+/// What an older version brings back, and what it leaves alone. The approval screen says the same.
+pub fn what_goes_back() -> Words {
+    t(
+        "Sistem programları eski sürümüne döner. Dosyaların, uygulamaların, parolan ve ayarların kalır.",
+        "The system’s programs go back to their older version. Your files, apps, password and settings stay.",
+    )
+}
+
 /// The sentence of the page, and what there is to know about it.
 fn words(app: &Center, now: &Situation) -> (Words, Words) {
     let goes_on = || {
@@ -149,8 +157,8 @@ fn words(app: &Center, now: &Situation) -> (Words, Words) {
         Situation::GoesBack(_) => (
             t("Önceki sürüme dönülecek.", "The computer will go back to the previous version."),
             t(
-                "Bilgisayar yeniden başlayınca önceki sürümle açılır. Dosyaların ve uygulamaların yerinde kalır.",
-                "The computer will start with the previous version. Your files and apps stay where they are.",
+                "Bilgisayar yeniden başlayınca sistem programları eski sürümüne döner. Dosyaların, uygulamaların, parolan ve ayarların kalır.",
+                "After a restart the system’s programs are those of the older version. Your files, apps, password and settings stay.",
             ),
         ),
         Situation::Failed(why) => (t("Son güncelleme olmadı.", "The last update did not work."), why.clone()),
@@ -235,7 +243,13 @@ fn versions(app: &Center, i: &Images) -> Node<Msg> {
     if let Some(previous) = previous {
         let back = (free && i.next.is_none())
             .then(|| link(t("Bu sürüme dön", "Go back to it"), Msg::Do(Deed::GoBack)).id("go back").size(15.0).node());
-        rows.push(line(t("Önceki", "Previous"), previous, back));
+        let hint = back.is_some().then(|| {
+            // In line with the version, whose link it explains.
+            let words = text(what_goes_back()).size(14.0).ink(Ink::Text3).width(FILL);
+            row([space().width(parts::NAMES), words]).gap(20.0).width(FILL)
+        });
+        let own = line(t("Önceki", "Previous"), previous, back);
+        rows.push(column([Some(own), hint].into_iter().flatten()).gap(8.0).width(FILL));
     }
     column(rows).gap(18.0).width(FILL).max_width(parts::READABLE)
 }

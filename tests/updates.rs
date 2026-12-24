@@ -192,6 +192,7 @@ fn what_the_computer_does_by_itself_is_shown_but_cannot_be_stopped() {
 #[test]
 fn the_previous_version_is_one_press_away() {
     let mut play = page();
+    play.shows("Sistem programları eski sürümüne döner. Dosyaların, uygulamaların, parolan ve ayarların kalır.");
     let (job, deed) = play.press("go back");
     assert_eq!(deed, Deed::GoBack);
     play.shows("Önceki sürüm hazırlanıyor.");
@@ -201,6 +202,7 @@ fn the_previous_version_is_one_press_away() {
     play.world.borrow_mut().events = Ok(list(&[back]));
     play.tell(Told::Did(job, Ok(answer(Status::Ok, "51", ("", "")))));
     play.shows("Önceki sürüme dönülecek.");
+    play.shows("Bilgisayar yeniden başlayınca sistem programları eski sürümüne döner.");
     play.shows("Sırada");
     play.keep("updates/goes-back");
     // And back again.

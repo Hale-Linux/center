@@ -6,7 +6,7 @@ use hale_ui::{Words, prelude::*, tokens::LINE_FOCUS};
 /// Text beside a list never gets wider than this: longer lines are hard to read.
 pub const READABLE: f32 = 640.0;
 /// The width of the names in a list of facts.
-const NAMES: f32 = 148.0;
+pub const NAMES: f32 = 148.0;
 
 /// The width of the list at the left. The longest word of both languages fits, so that the content of
 /// every page begins at the same place.
