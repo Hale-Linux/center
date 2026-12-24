@@ -1,0 +1,34 @@
+#!/bin/sh
+# Plays bootc and rpm-ostree for the real haled: there is a new version, and it is slow. /run/pretended
+# keeps what has happened so far.
+cd /run/pretended || exit 1
+
+version() { # NUMBER DAY
+    printf '{"image":{"image":"ghcr.io/hale-linux/hale:stable","transport":"registry"},"version":"0.%s",' "$1"
+    printf '"timestamp":"2026-12-%sT09:00:00Z","imageDigest":"sha256:%064d"}' "$2" "$1"
+}
+entry() { printf '{"image":%s,"cachedUpdate":%s}' "$1" "${2:-null}"; }
+
+case "$1 $2" in
+"status "*)
+    new=null next=null back=false
+    [ -e known ] && new=$(version 3 23)
+    [ -e staged ] && next=$(entry "$new")
+    [ -e back ] && back=true
+    printf '{"apiVersion":"org.containers.bootc/v1","kind":"BootcHost","status":{"staged":%s,"booted":%s,' \
+        "$next" "$(entry "$(version 2 12)" "$new")"
+    printf '"rollback":%s,"rollbackQueued":%s}}\n' "$(entry "$(version 1 02)")" "$back"
+    ;;
+"upgrade --check") sleep 4 && touch known ;;
+"upgrade --quiet")
+    for part in 40 180 300 412; do
+        printf '{"type":"ProgressBytes","task":"pulling","bytes":%s000000,"bytesTotal":412000000}\n' $part >&3
+        sleep 2.2
+    done
+    printf '{"type":"ProgressSteps","task":"staging","steps":1,"stepsTotal":3}\n' >&3
+    sleep 1 && touch staged
+    ;;
+"rollback "*) touch back ;;
+"cleanup --pending") rm staged ;;
+*) echo "$0 $*: not played" >&2 && exit 1 ;;
+esac

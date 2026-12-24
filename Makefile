@@ -3,13 +3,15 @@ PREFIX ?= /usr
 DESTDIR ?=
 CARGO ?= cargo
 PROGRAM := build/hale-center
+# For the tests with the real services: a checkout of Hale-Linux/core.
+CORE ?= ../core
 # For the test in KWin: a checkout of Hale-Linux/ui, and the scale of the screen.
 UI ?= ../ui
 SCALE ?= 1
 # Days and times in the tests are those of this zone.
 export TZ := Europe/Istanbul
 
-.PHONY: build check test desktop install clean
+.PHONY: build check test real desktop install clean
 
 build:
 	$(CARGO) build --release --locked
@@ -23,6 +25,11 @@ check:
 
 test:
 	$(CARGO) test --locked
+
+# Against the services of a built core: make real [CORE=…]; needs proot and root, see run.sh
+real:
+	HALE_CORE=$(abspath $(CORE)) $(CARGO) test --locked --test real \
+		--config 'target."cfg(all())".runner = "tests/real/run.sh"' -- --nocapture
 
 # Runs it in the KWin of an unpacked image: make desktop TREE=… [UI=…] [SCALE=…]; needs proot, see kwin.sh
 desktop: build

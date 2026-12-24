@@ -1,0 +1,8 @@
+#!/bin/sh
+# Plays systemd-run for the real haled: runs the program at once, with the pipe for its progress as file 3.
+while [ "$1" != -- ]; do
+    case $1 in --property=OpenFile=*) pipe=${1#*=*=} && exec 3<>"${pipe%:*}" ;; esac
+    shift
+done
+shift
+exec "$@"
