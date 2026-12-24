@@ -265,7 +265,7 @@ fn the_way_of_an_update(core: &Core) {
     // There is no firewall on this bus, and nobody who could start one.
     assert!(stage.click("page status"));
     until(&mut stage, "Güvenlik duvarı kapalı.");
-    until(&mut stage, "Henüz yok"); // the update was called off
+    until(&mut stage, "Bilinmiyor"); // the update was called off, and nobody knows about an earlier one
     assert!(stage.click("action"));
     until(&mut stage, "Güvenlik duvarı açılamadı.");
     keep(&mut stage, "no-firewall");

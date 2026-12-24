@@ -183,11 +183,15 @@ fn facts(app: &Center) -> Node<Msg> {
     // As long as there is hope for an answer the place stays empty.
     let open = || if app.late { parts::unknown() } else { Words::default() };
     let made = app.images.get().and_then(|i| i.running.made()).map(time::date).unwrap_or_default();
-    let last = match (app.updated, &app.events) {
-        (Some(at), _) => time::when(at, app.now()),
-        (None, Known::Yes(all)) if all.len() < FAR_BACK as usize => t("Henüz yok", "None yet"),
-        (None, Known::Yes(_) | Known::No(_)) => parts::unknown(),
-        (None, Known::Asked) => open(),
+    let last = match (app.updated, &app.events, &app.images) {
+        (Some(at), _, _) => time::when(at, app.now()),
+        (None, Known::Asked, _) | (None, Known::Yes(_), Known::Asked) => open(),
+        // Without a previous version this is the one that was installed. With one there was an update,
+        // but haled does not know about it, or no longer.
+        (None, Known::Yes(all), Known::Yes(i)) if i.previous.is_none() && all.len() < FAR_BACK as usize => {
+            t("Henüz yok", "None yet")
+        }
+        _ => parts::unknown(),
     };
     let known = |k: &Known<bool>| match k {
         Known::Yes(on) => parts::on_off(*on),

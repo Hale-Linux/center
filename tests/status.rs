@@ -41,13 +41,23 @@ fn everything_is_fine() {
 fn the_last_update_is_one_that_stayed() {
     let words = ["Sistem güncellemesi hazır", "The system update is ready", "", ""];
     let update = |state: &str| list(&[about_image(&event("50", 0, "user", words, state, "yes"), "bootc_upgrade")]);
-    let mut play = page(|w| w.events = Ok(update("done")));
+    let first = Images { previous: None, ..images("") };
+    let mut play = page(|w| {
+        w.events = Ok(update("done"));
+        w.images = Ok(first.clone());
+    });
     play.shows("Bugün 23:47");
     play.change(Heard::Events, |w| w.events = Ok(update("undone")));
     play.shows("Henüz yok");
     // So many things happened since that it cannot be found.
     let other = |i: i64| event(&format!("e{i}"), i, "memo", ["Bir iş", "A thing", "", ""], "done", "no");
-    page(|w| w.events = Ok(list(&(0..200).map(other).collect::<Vec<_>>()))).shows("Bilinmiyor");
+    let play = page(|w| {
+        w.events = Ok(list(&(0..200).map(other).collect::<Vec<_>>()));
+        w.images = Ok(first);
+    });
+    play.shows("Bilinmiyor");
+    // There is a previous version, so there was an update, but nobody wrote down when.
+    page(|w| w.events = Ok(Vec::new())).shows("Bilinmiyor");
 }
 
 #[test]
