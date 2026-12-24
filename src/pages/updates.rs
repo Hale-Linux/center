@@ -235,14 +235,19 @@ fn versions(app: &Center, i: &Images) -> Node<Msg> {
     let (next, previous) = if i.goes_back { (&i.previous, &None) } else { (&i.next, &i.previous) };
     if let Some(next) = next {
         let undo = staged_by(app).filter(|_| free).map(|id| {
-            link(t("Vazgeç", "Cancel"), Msg::Do(Deed::Undo(Source::System, id))).id("call off").size(15.0).node()
+            link(t("Vazgeç", "Cancel"), Msg::Do(Deed::Undo(Source::System, id)))
+                .framed()
+                .id("call off")
+                .size(15.0)
+                .node()
         });
         rows.push(line(t("Sırada", "Next"), next, undo));
     }
     rows.push(line(t("Çalışan", "Running"), &i.running, None));
     if let Some(previous) = previous {
-        let back = (free && i.next.is_none())
-            .then(|| link(t("Bu sürüme dön", "Go back to it"), Msg::Do(Deed::GoBack)).id("go back").size(15.0).node());
+        let back = (free && i.next.is_none()).then(|| {
+            link(t("Bu sürüme dön", "Go back to it"), Msg::Do(Deed::GoBack)).framed().id("go back").size(15.0).node()
+        });
         let hint = back.is_some().then(|| {
             // In line with the version, whose link it explains.
             let words = text(what_goes_back()).size(14.0).ink(Ink::Text3).width(FILL);
@@ -262,24 +267,26 @@ fn staged_by(app: &Center) -> Option<String> {
 
 /// The main action, and in front of it what else can be done.
 pub fn actions(app: &Center) -> Vec<Node<Msg>> {
-    let restart = || action(t("Yeniden başlat", "Restart"), Msg::Do(Deed::Restart)).node();
+    let restart = || action(t("Yeniden başlat", "Restart"), Msg::Do(Deed::Restart)).whole().node();
     match situation(app) {
         Situation::Asking | Situation::Unknown(Trouble::Away) => Vec::new(),
-        Situation::Unknown(_) => vec![action(t("Yeniden bak", "Look again"), Msg::Refresh).node()],
+        Situation::Unknown(_) => vec![action(t("Yeniden bak", "Look again"), Msg::Refresh).whole().node()],
         Situation::Looking => {
-            vec![action(t("Güncelleme ara", "Look for an update"), Msg::Do(Deed::Look)).enabled(false).node()]
+            vec![action(t("Güncelleme ara", "Look for an update"), Msg::Do(Deed::Look)).whole().enabled(false).node()]
         }
         Situation::Waiting(_) => {
             let mut all: Vec<Node<Msg>> = stop(app, t("Vazgeç", "Cancel")).into_iter().collect();
-            all.push(action(t("Onay ekranını aç", "Open the approval screen"), Msg::Do(Deed::ShowApproval)).node());
+            all.push(
+                action(t("Onay ekranını aç", "Open the approval screen"), Msg::Do(Deed::ShowApproval)).whole().node(),
+            );
             all
         }
         Situation::Busy(_) | Situation::Returning => stop(app, t("Durdur", "Stop")).into_iter().collect(),
         Situation::Ready(_) | Situation::GoesBack(_) => vec![restart()],
-        Situation::Failed(_) => vec![action(t("Yeniden dene", "Try again"), Msg::Do(Deed::Upgrade)).node()],
-        Situation::Available(_) => vec![action(t("İndir", "Download"), Msg::Do(Deed::Upgrade)).node()],
+        Situation::Failed(_) => vec![action(t("Yeniden dene", "Try again"), Msg::Do(Deed::Upgrade)).whole().node()],
+        Situation::Available(_) => vec![action(t("İndir", "Download"), Msg::Do(Deed::Upgrade)).whole().node()],
         Situation::Fine => {
-            vec![action(t("Güncelleme ara", "Look for an update"), Msg::Do(Deed::Look)).node()]
+            vec![action(t("Güncelleme ara", "Look for an update"), Msg::Do(Deed::Look)).whole().node()]
         }
     }
 }
@@ -289,6 +296,6 @@ fn stop(app: &Center, words: Words) -> Option<Node<Msg>> {
     let e = app.image_work().filter(|e| e.actor != Actor::System)?;
     let deed = Deed::Cancel(Source::System, e.id.clone());
     let free = !app.jobs.iter().any(|j| j.deed == deed);
-    let stop = link(words, Msg::Do(deed)).id("stop").enabled(free).node();
-    Some(stop.pad_each(0.0, 0.0, 0.0, 10.0))
+    let stop = link(words, Msg::Do(deed)).framed().id("stop").enabled(free).node();
+    Some(stop)
 }

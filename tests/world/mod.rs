@@ -397,6 +397,11 @@ impl Backend for Fake {
     }
 }
 
+/// The program with this world behind it.
+pub fn center(world: &Rc<RefCell<World>>, page: Page) -> Center {
+    Center::new(Box::new(Fake { world: world.clone(), tell: None }), page)
+}
+
 /// The window on a made-up screen in a made-up world.
 pub struct Play {
     pub stage: Stage<Center>,
@@ -406,7 +411,7 @@ pub struct Play {
 impl Play {
     pub fn new(world: World, page: Page, size: (u32, u32), scale: f32, lang: Lang, mood: Mood) -> Self {
         let world = Rc::new(RefCell::new(world));
-        let app = Center::new(Box::new(Fake { world: world.clone(), tell: None }), page);
+        let app = center(&world, page);
         let mut stage = Stage::new(app, size.0, size.1, scale, Options { lang, mood, still: false });
         stage.advance(500.0);
         Play { stage, world }

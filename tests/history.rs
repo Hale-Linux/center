@@ -166,7 +166,10 @@ fn the_ring_tells_what_goes_on_in_the_list() {
     play.change(Heard::Flow, |w| w.flow.as_mut().unwrap()[0].state = State::Waiting);
     play.shows("Onayını bekliyor");
     play.change(Heard::Flow, |w| w.flow.as_mut().unwrap()[0].state = State::Done);
-    play.shows("Hazır");
+    // When nothing goes on, nothing is said.
+    for word in ["Çalışıyor", "Onayını bekliyor", "Hazır"] {
+        play.hides(word);
+    }
 }
 
 #[test]

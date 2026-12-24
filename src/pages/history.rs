@@ -7,12 +7,10 @@ use crate::{
     time,
     work::{Deed, Source},
 };
-use hale_ui::{Color, Words, prelude::*, pressable};
+use hale_ui::{Color, REACH, ROUNDED, Words, prelude::*, pressable};
 
 /// The width of the times.
 const TIMES: f32 = 60.0;
-/// The distance of words to the edge of the background behind them.
-const INSET: f32 = 12.0;
 /// A restore point younger than this can be taken back without the password by whoever asked for it.
 const YOUNG: i64 = 10 * 60 * 1000;
 /// The tool of a request to the assistant itself, which hale-session writes down.
@@ -84,6 +82,7 @@ fn list(app: &Center, all: &[&Event]) -> Node<Msg> {
     if there >= app.history.most && app.history.most < 10 * PAGE_OF_EVENTS {
         rows.push(
             link(t("Daha eskileri göster", "Show older ones"), Msg::More)
+                .framed()
                 .id("more")
                 .node()
                 .pad_each(TIMES, 16.0, 0.0, 0.0),
@@ -117,14 +116,14 @@ fn line(app: &Center, e: &Event) -> Node<Msg> {
             (_, true) => Ink::Hairline,
             _ => Ink::Raw(Color::CLEAR),
         };
-        stack([line.pad_xy(INSET, 9.0)]).width(FILL).back(back)
+        stack([line.pad_xy(REACH, 9.0)]).width(FILL).back(back).radius(ROUNDED)
     });
     let who = text(by(e)).size(14.0).ink(Ink::Text3).lines(1).node();
     // What can be done stands on the line of the words under the title.
     let right = column([who.height(24.0), remedy(app, e, busy).unwrap_or_else(space)]).items(Align::End);
     // The background sticks out at the left, so that the text stays in line with the title.
-    let body = body.width(FILL).shift(-INSET, 0.0);
-    row([body, right.pad_each(0.0, 10.0, 0.0, 0.0)]).gap(20.0 - INSET).items(Align::Start).width(FILL)
+    let body = body.width(FILL).shift(-REACH, 0.0);
+    row([body, right.pad_each(0.0, 10.0, 0.0, 0.0)]).gap(20.0 - REACH).items(Align::Start).width(FILL)
 }
 
 /// The quiet line under the title: how it went, then what there is to say about it.
@@ -163,7 +162,7 @@ fn remedy(app: &Center, e: &Event, busy: bool) -> Option<Node<Msg>> {
     let source = source_of(app, e);
     let id = e.id.clone();
     let press = |words: Words, deed: Deed| {
-        let link = link(words, Msg::Do(deed)).id(&*format!("do {}", e.id)).size(15.0).enabled(!busy);
+        let link = link(words, Msg::Do(deed)).framed().id(&*format!("do {}", e.id)).size(15.0).enabled(!busy);
         Some(link.shift(0.0, -2.0))
     };
     let quiet = |words: Words| Some(text(words).size(15.0).ink(Ink::Text3).lines(1).pad_each(0.0, 2.0, 0.0, 0.0));

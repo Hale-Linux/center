@@ -206,18 +206,20 @@ fn piece(part: &Part, piece: usize) -> Node<Msg> {
         row([
             text(at).size(15.0).ink(Ink::Text2).node(),
             link(t("Önceki", "Previous"), Msg::Piece(piece.saturating_sub(1)))
+                .framed()
                 .id(&*format!("{id} back"))
                 .size(15.0)
                 .enabled(piece > 0)
                 .node(),
             link(t("Sonraki", "Next"), Msg::Piece(piece + 1))
+                .framed()
                 .id(&*format!("{id} on"))
                 .size(15.0)
                 .enabled(piece + 1 < pieces)
                 .node(),
         ])
-        .gap(24.0)
-        .items(Align::Baseline)
+        .gap(12.0)
+        .items(Align::Center)
     };
     column([turn("above"), body, turn("below")]).gap(16.0).width(FILL)
 }
@@ -235,19 +237,21 @@ pub fn activity(app: &Center) -> Option<(RingState, Words, Words)> {
 
 /// The main action.
 pub fn actions(app: &Center) -> Vec<Node<Msg>> {
-    let again =
-        || link(t("Yeniden hazırla", "Make it again"), Msg::Collect).id("again").node().pad_each(0.0, 0.0, 0.0, 10.0);
+    let again = || link(t("Yeniden hazırla", "Make it again"), Msg::Collect).framed().id("again").node();
     match &app.help.stage {
-        Stage::Nothing => vec![action(t("Raporu hazırla", "Make the report"), Msg::Collect).node()],
+        Stage::Nothing => vec![action(t("Raporu hazırla", "Make the report"), Msg::Collect).whole().node()],
         Stage::Collecting => {
-            vec![action(t("Raporu hazırla", "Make the report"), Msg::Collect).enabled(false).node()]
+            vec![action(t("Raporu hazırla", "Make the report"), Msg::Collect).whole().enabled(false).node()]
         }
         Stage::Ready | Stage::Saving | Stage::NotSaved(_) => {
             let free = app.help.stage != Stage::Saving;
-            vec![again(), action(t("Belgeler’e kaydet", "Save to Documents"), Msg::Save).enabled(free).node()]
+            vec![again(), action(t("Belgeler’e kaydet", "Save to Documents"), Msg::Save).whole().enabled(free).node()]
         }
         Stage::Saved(path) => {
-            vec![again(), action(t("Klasörde göster", "Show in folder"), Msg::Do(Deed::ShowFile(path.clone()))).node()]
+            vec![
+                again(),
+                action(t("Klasörde göster", "Show in folder"), Msg::Do(Deed::ShowFile(path.clone()))).whole().node(),
+            ]
         }
     }
 }

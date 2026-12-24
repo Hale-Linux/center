@@ -1,7 +1,11 @@
 //! What the pages are made of.
 
 use super::{Center, Msg, Page};
-use hale_ui::{Words, prelude::*, tokens::LINE_FOCUS};
+use hale_ui::{
+    REACH, ROUNDED, Words,
+    prelude::*,
+    tokens::{LINE_FOCUS, LINE_HAIRLINE},
+};
 
 /// Text beside a list never gets wider than this: longer lines are hard to read.
 pub const READABLE: f32 = 640.0;
@@ -77,11 +81,26 @@ pub fn news(app: &Center) -> Option<Node<Msg>> {
     let n = app.news.as_ref().filter(|n| n.page == app.page)?;
     let mut all = vec![note(n.tone, &n.title, &n.detail)];
     if n.locked {
-        let way = link(t("Memo’nun yetkisine bak", "See what Memo may do"), Msg::Go(Page::Memo)).id("unlock");
+        let way = link(t("Memo’nun yetkisine bak", "See what Memo may do"), Msg::Go(Page::Memo)).framed().id("unlock");
         // In line with the words of the note, behind its bar.
         all.push(way.node().pad_each(LINE_FOCUS + 14.0, 0.0, 0.0, 0.0));
     }
     Some(column(all).gap(8.0).width(FILL).max_width(READABLE))
+}
+
+/// A row to choose: its words, and its round ground around them. A line below it leads to the next one.
+pub fn choosable(words: Node<Msg>, ground: Ink, more: bool) -> Node<Msg> {
+    let mut layers = vec![space().fill().back(ground).radius(ROUNDED), words.width(FILL).pad_xy(REACH, 12.0)];
+    if more {
+        let line = space().width(FILL).height(LINE_HAIRLINE).back(Ink::Hairline);
+        layers.push(stack([line]).width(FILL).pad_xy(REACH, 0.0).at(Align::Start, Align::End));
+    }
+    stack(layers).width(FILL)
+}
+
+/// Such rows one below the other. Their words are in line with everything else, their grounds reach out.
+pub fn choosables(rows: impl IntoIterator<Item = Node<Msg>>) -> Node<Msg> {
+    column(rows).width(FILL).pad_each(-REACH, 0.0, -REACH, 0.0).max_width(READABLE)
 }
 
 /// The parts of a page, one below the other.

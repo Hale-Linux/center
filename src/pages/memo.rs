@@ -6,15 +6,7 @@ use crate::{
     pages::{helpers, status},
     work::Deed,
 };
-use hale_ui::{
-    Color, Words,
-    prelude::*,
-    pressable,
-    tokens::{LINE_FOCUS, LINE_HAIRLINE},
-};
-
-/// The distance of words to the edge of a row that can be pressed.
-const INSET: f32 = 20.0;
+use hale_ui::{Color, REACH, Words, prelude::*, pressable};
 
 impl Mode {
     /// What the person calls it.
@@ -173,13 +165,13 @@ fn brake(app: &Center, env: &Env) -> Node<Msg> {
         Msg::Do(deed),
     )
     .detail(words)
+    .flush()
     .enabled(!stopping && app.wanted_mode().is_none());
-    // The switch keeps a distance to its own edges; its words and its ring belong in line with everything
-    // else, so it sticks out at both sides.
-    switch.width(parts::READABLE.min(parts::room(env)) + 2.0 * INSET).shift(-INSET, 0.0)
+    // Its words and its ring belong in line with everything else, its ground reaches out at both sides.
+    switch.width(parts::READABLE.min(parts::room(env)) + 2.0 * REACH).shift(-REACH, 0.0)
 }
 
-/// The three levels. The one in force has the heavy line at its side.
+/// The three levels. The one in force has a ground.
 fn modes(app: &Center) -> Node<Msg> {
     let wanted = app.wanted_mode();
     let waits = app.jobs.iter().any(|j| matches!(j.deed, Deed::Mode(_)) && j.step == Step::Waiting);
@@ -201,21 +193,15 @@ fn modes(app: &Center) -> Node<Msg> {
             ]);
             let back = match (look.focused, look.hovered) {
                 (true, _) => Ink::Selection,
-                (_, true) if !chosen => Ink::Hairline,
+                _ if chosen => Ink::Selection,
+                (_, true) => Ink::Hairline,
                 _ => Ink::Raw(Color::CLEAR),
             };
-            let mut layers = vec![words.gap(3.0).width(FILL).pad_xy(INSET, 12.0)];
-            if mode != Mode::Autonomous {
-                layers.push(space().width(FILL).height(LINE_HAIRLINE).back(Ink::Hairline).at(Align::Start, Align::End));
-            }
-            if chosen {
-                layers.push(space().width(LINE_FOCUS).height(FILL).back(Ink::Accent));
-            }
-            stack(layers).width(FILL).back(back)
+            parts::choosable(words.gap(3.0), back, mode != Mode::Autonomous)
         })
         .width(FILL)
     });
-    column(rows).width(FILL).max_width(parts::READABLE)
+    parts::choosables(rows)
 }
 
 /// What happens for every kind of action, for each level side by side.
@@ -262,14 +248,14 @@ fn rows(rules: &Rules, now: Option<Mode>, env: &Env) -> Node<Msg> {
         let words = text(m.short()).size(14.0);
         if now == Some(m) { words.strong().node() } else { words.medium().ink(Ink::Text2).node() }
     });
-    let mut all = vec![line(space(), head).pad_each(0.0, 0.0, 0.0, 8.0), rule()];
+    let mut all = vec![line(space(), head).pad_each(0.0, 0.0, 0.0, 8.0)];
     for kind in &rules.kinds {
         let cells = Mode::ALL.map(|m| {
             let words = text(kind.verdict(m).words()).size(14.0);
             if now == Some(m) { words.medium().node() } else { words.ink(Ink::Text3).node() }
         });
-        all.push(line(text(&kind.title).size(15.0).node(), cells).pad_xy(0.0, 9.0));
         all.push(rule());
+        all.push(line(text(&kind.title).size(15.0).node(), cells).pad_xy(0.0, 9.0));
     }
     column(all).width(FILL)
 }
@@ -289,5 +275,5 @@ pub fn activity(app: &Center) -> Option<(RingState, Words, Words)> {
 pub fn actions(app: &Center) -> Vec<Node<Msg>> {
     let Some(a) = app.assistant.get() else { return Vec::new() };
     let words = if a.configured { t("Memo’yu aç", "Open Memo") } else { t("Memo’yu kur", "Set up Memo") };
-    vec![action(words, Msg::Do(Deed::OpenAssistant)).node()]
+    vec![action(words, Msg::Do(Deed::OpenAssistant)).whole().node()]
 }

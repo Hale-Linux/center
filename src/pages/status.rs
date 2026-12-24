@@ -263,5 +263,5 @@ pub fn assistant(a: &Known<Assistant>) -> Words {
 pub fn actions(app: &Center) -> Vec<Node<Msg>> {
     let Some((words, deed)) = attention(app).action() else { return Vec::new() };
     let free = !app.jobs.iter().any(|j| j.deed == deed);
-    vec![action(words, Msg::Do(deed)).enabled(free).node()]
+    vec![action(words, Msg::Do(deed)).whole().enabled(free).node()]
 }

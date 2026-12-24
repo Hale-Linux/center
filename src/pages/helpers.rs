@@ -5,21 +5,19 @@ use crate::{
     model::{Assistant, Helper, Standing},
     work::Deed,
 };
-use hale_ui::{Color, Words, prelude::*, pressable, tokens::LINE_FOCUS};
-
-/// The distance of words to the edge of a row that can be pressed.
-const INSET: f32 = 20.0;
+use hale_ui::{Color, Words, prelude::*, pressable};
 
 /// The list to choose from. Without another assistant there is nothing to choose.
 pub fn draw(app: &Center) -> Option<Node<Msg>> {
     let a = app.assistant.get().filter(|a| a.helpers.len() > 1)?;
     let wanted = app.jobs.iter().find_map(|j| if let Deed::Choose(id) = &j.deed { Some(id.as_str()) } else { None });
-    let rows = a.helpers.iter().map(|h| line(h, wanted)).collect::<Vec<_>>();
+    let last = a.helpers.len() - 1;
+    let rows = a.helpers.iter().enumerate().map(|(i, h)| line(h, wanted, i < last)).collect::<Vec<_>>();
     let quiet = |words: Words| text(words).size(14.0).ink(Ink::Text3).max_width(parts::READABLE);
     Some(
         column([
             parts::group(t("Kim yanıtlasın?", "Who answers")),
-            column(rows).width(FILL).max_width(parts::READABLE),
+            parts::choosables(rows),
             quiet(meaning(a)),
             quiet(t(
                 "Seçimin yeni sohbetler için geçerlidir. Süren sohbetler başladığı yardımcıyla devam eder.",
@@ -47,7 +45,7 @@ fn meaning(a: &Assistant) -> Words {
 }
 
 /// One assistant. A press chooses it, or opens the place where it is made ready.
-fn line(h: &Helper, wanted: Option<&str>) -> Node<Msg> {
+fn line(h: &Helper, wanted: Option<&str>, more: bool) -> Node<Msg> {
     let (chosen, ready) = (h.main, h.state == Standing::Ready);
     let deed = if ready { Deed::Choose(h.id.clone()) } else { Deed::Prepare(h.id.clone()) };
     let on = ((!chosen || !ready) && wanted.is_none()).then_some(Msg::Do(deed));
@@ -66,14 +64,11 @@ fn line(h: &Helper, wanted: Option<&str>) -> Node<Msg> {
         let words = row([name.width(FILL), text(state.clone()).size(15.0).ink(Ink::Text2).node()]);
         let back = match (look.focused, look.hovered) {
             (true, _) => Ink::Selection,
-            (_, true) if !chosen || !ready => Ink::Hairline,
+            _ if chosen => Ink::Selection,
+            (_, true) => Ink::Hairline,
             _ => Ink::Raw(Color::CLEAR),
         };
-        let mut layers = vec![words.gap(20.0).items(Align::Baseline).width(FILL).pad_xy(INSET, 12.0)];
-        if chosen {
-            layers.push(space().width(LINE_FOCUS).height(FILL).back(Ink::Accent));
-        }
-        stack(layers).width(FILL).back(back)
+        parts::choosable(words.gap(20.0).items(Align::Baseline), back, more)
     })
     .width(FILL)
 }

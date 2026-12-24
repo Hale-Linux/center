@@ -24,7 +24,7 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
     }
 }
 
-/// What stands at the right end of the horizon.
+/// What stands at the right end of the foot.
 pub fn actions(app: &Center, env: &Env) -> Vec<Node<Msg>> {
     let _ = env;
     match app.page {

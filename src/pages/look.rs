@@ -77,7 +77,7 @@ fn done(app: &Center) -> Option<Node<Msg>> {
     let (words, id) = app.look.done.as_ref()?;
     let mut all = vec![note(Tone::Good, words, Words::default())];
     if !id.is_empty() {
-        let back = link(t("Geri al", "Take it back"), restyle(Restyle::Undo(id.clone()))).id("take back");
+        let back = link(t("Geri al", "Take it back"), restyle(Restyle::Undo(id.clone()))).framed().id("take back");
         all.push(back.enabled(!is_busy(app)).node().pad_each(LINE_FOCUS + 14.0, 0.0, 0.0, 0.0));
     }
     Some(column(all).gap(8.0).width(FILL).max_width(parts::READABLE))
@@ -271,7 +271,7 @@ fn changes(app: &Center, d: &Design, busy: bool) -> Node<Msg> {
     let line = |(i, c): (usize, &Restyled)| {
         let words =
             if i == 0 { t("Geri al", "Take it back") } else { t("Bundan öncesine dön", "Go back to before this") };
-        let back = link(words, restyle(Restyle::Undo(c.id.clone()))).id(&*format!("undo {}", c.id)).size(15.0);
+        let back = link(words, restyle(Restyle::Undo(c.id.clone()))).framed().id(&*format!("undo {}", c.id)).size(15.0);
         let when = text(time::when(c.time, app.now())).size(14.0).ink(Ink::Text3).lines(1).node();
         let what = column([text(&c.text).lines(3).node(), when]).gap(3.0).width(FILL);
         row([what, back.enabled(!busy).node()]).gap(GAP).items(Align::Baseline).width(FILL)
@@ -283,7 +283,7 @@ fn changes(app: &Center, d: &Design, busy: bool) -> Node<Msg> {
 /// The way back to the default, in two steps.
 fn way_back(app: &Center, d: &Design, busy: bool) -> Node<Msg> {
     let quiet = |words: Words| text(words).size(15.0).ink(Ink::Text2).max_width(parts::READABLE);
-    let stop = || link(t("Vazgeç", "Leave it as it is"), Msg::Sure(Sure::No)).id("keep");
+    let stop = || link(t("Vazgeç", "Leave it as it is"), Msg::Sure(Sure::No)).framed().id("keep");
     let body = match app.look.sure {
         _ if d.is_default() => {
             quiet(t("Her şey zaten Hale’nin geldiği gibi.", "Everything is already the way Hale came."))
@@ -294,6 +294,7 @@ fn way_back(app: &Center, d: &Design, busy: bool) -> Node<Msg> {
                 "Makes the desktop look as it did on the first day. Your files and apps stay where they are.",
             )),
             link(t("Varsayılana dön…", "Back to the default…"), Msg::Sure(Sure::Told))
+                .framed()
                 .id("reset")
                 .enabled(!busy)
                 .node(),
@@ -303,7 +304,7 @@ fn way_back(app: &Center, d: &Design, busy: bool) -> Node<Msg> {
             let lost = d.own.iter().map(|w| row([text("·").ink(Ink::Text3).node(), text(w).node()]).gap(10.0));
             let steps = row([
                 stop().node(),
-                link(t("Okudum, devam et", "I have read it, go on"), Msg::Sure(Sure::Read)).id("go on").node(),
+                link(t("Okudum, devam et", "I have read it, go on"), Msg::Sure(Sure::Read)).framed().id("go on").node(),
             ]);
             column([
                 text(t("Şu seçimlerin gidecek:", "These choices of yours will be gone:")).strong().node(),
@@ -312,7 +313,7 @@ fn way_back(app: &Center, d: &Design, busy: bool) -> Node<Msg> {
                     "Dosyaların, uygulamaların ve Memo’nun hatırladıkları kalır. Kaydettiğin görünümler de silinmez.",
                     "Your files, your apps and what Memo remembers stay. Looks that you saved are not deleted either.",
                 )),
-                steps.gap(28.0),
+                steps.gap(12.0),
             ])
             .gap(12.0)
         }
@@ -336,5 +337,5 @@ pub fn actions(app: &Center) -> Vec<Node<Msg>> {
         return Vec::new();
     }
     let words = t("Basılı tut: varsayılana dön", "Hold: back to the default");
-    vec![action(words, restyle(Restyle::Reset)).id("reset for good").hold(HOLD).into()]
+    vec![action(words, restyle(Restyle::Reset)).whole().id("reset for good").hold(HOLD).into()]
 }

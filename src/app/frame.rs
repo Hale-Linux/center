@@ -1,28 +1,27 @@
-//! What every page has: the words at the left, the horizon at the bottom.
+//! What every page has: the words at the left, and at the bottom what is going on and the buttons.
 
 use super::{Center, Msg, Page, Step, parts};
 use crate::pages;
-use hale_ui::{Words, prelude::*, pressable, tokens::LINE_FOCUS, tokens::LINE_REST};
+use hale_ui::{Face, Words, prelude::*, pressable, tokens::LINE_FOCUS, tokens::LINE_REST};
 
 /// The whole window.
 pub(super) fn window(app: &Center, env: &Env) -> Node<Msg> {
     let (side, gap) = parts::margins(env);
-    // Above the content, the height of the line, and below it. A quarter of a small screen is lower than
+    // Above the content, between it and the foot, and below the foot. A quarter of a small screen is lower than
     // the smallest window, and the list has to fit there as well.
-    let (top, high, under) = match env.height {
-        h if h < 400.0 => (12.0, 56.0, 12.0),
-        h if h < 640.0 => (28.0, 58.0, 24.0),
-        _ => (44.0, 66.0, 32.0),
+    let (top, between, under) = match env.height {
+        h if h < 400.0 => (12.0, 10.0, 12.0),
+        h if h < 640.0 => (28.0, 16.0, 24.0),
+        _ => (44.0, 20.0, 32.0),
     };
     // The first word stands on the same line as the title of the page.
     let first = top + if parts::is_narrow(env) { 1.0 } else { 7.0 };
     let content = pages::draw(app, env).pad_each(gap, top, side, 28.0);
     let list = column(Page::ALL.map(|p| word(app, p))).gap(if env.height < 400.0 { 0.0 } else { 4.0 });
     let list = list.width(side + parts::LIST);
-    let line = foot(app, env).width(FILL).height(high);
     let upper = row([list.pad_each(side, first, 0.0, 0.0).align(Align::Start), scroll("page", content)]).fill();
-    let lower = stack([line]).width(FILL).pad_each(side, 0.0, side, under);
-    column([upper, lower]).fill().back(Ink::Panel)
+    let lower = foot(app, env).map(|f| f.width(FILL).pad_each(side, between, side, under));
+    column([upper].into_iter().chain(lower)).fill().back(Ink::Panel)
 }
 
 /// A page in the list. The open one stands on its line, the one with the focus on a heavier one.
@@ -44,17 +43,26 @@ fn word(app: &Center, page: Page) -> Node<Msg> {
     })
 }
 
-/// The line at the bottom: what is going on, and the main action of the page.
-fn foot(app: &Center, env: &Env) -> Node<Msg> {
+/// At the bottom: what is going on at the left, the buttons of the page at the right. Nothing when there is
+/// neither.
+fn foot(app: &Center, env: &Env) -> Option<Node<Msg>> {
     let (state, word, detail) = activity(app);
-    let mut line = horizon(state).detail(detail);
-    if !word.is_empty() {
-        line = line.word(word);
+    let right = pages::actions(app, env);
+    let mut left = Vec::new();
+    if state != RingState::Idle {
+        let word = if word.is_empty() { state_word(state) } else { word };
+        let mut words = text(word).medium();
+        if !detail.is_empty() {
+            words = words.span("  ", None, None).span(detail, Some(Face::Text), Some(Ink::Text2));
+        }
+        left.push(ring(state).size(26.0).stroke(2.5).into());
+        left.push(words.lines(1).into());
+    } else if right.is_empty() {
+        return None;
     }
-    for node in pages::actions(app, env) {
-        line = line.right(node);
-    }
-    line.node()
+    let left = row(left).gap(12.0).items(Align::Center).width(FILL);
+    let right = row(right).gap(12.0).items(Align::Center);
+    Some(stack([row([left, right]).gap(20.0).items(Align::Center).width(FILL)]))
 }
 
 /// What is going on, the most important first.
