@@ -37,6 +37,7 @@ pub fn actions(app: &Center, env: &Env) -> Vec<Node<Msg>> {
 pub fn activity(app: &Center) -> Option<(RingState, Words, Words)> {
     match app.page {
         Page::Memo => memo::activity(app),
+        Page::History => history::activity(app),
         Page::Help => help::activity(app),
         _ => None,
     }

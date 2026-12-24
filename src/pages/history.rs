@@ -46,6 +46,13 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
     column([title, parts::news(app).unwrap_or_else(space), body]).gap(20.0).width(FILL).max_width(860.0)
 }
 
+/// The ring tells about the newest thing in the list that is not finished.
+pub fn activity(app: &Center) -> Option<(RingState, Words, Words)> {
+    let e = app.history.events.get()?.iter().find(|e| e.is_open())?;
+    let state = if e.state == State::Waiting { RingState::Waiting } else { RingState::Working };
+    Some((state, Words::default(), e.title.clone()))
+}
+
 /// Every event below the name of its day.
 fn list(app: &Center, all: &[Event]) -> Node<Msg> {
     let now = app.now();

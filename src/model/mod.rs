@@ -38,13 +38,17 @@ pub enum Trouble {
 }
 
 impl Trouble {
-    /// What to tell the person.
+    /// What to tell the person: why it is so, and what helps.
     pub fn words(&self) -> Words {
         match self {
-            Trouble::Missing => {
-                t("Sistemin bu işi yapan parçası çalışmıyor.", "The part of the system that does this is not running.")
-            }
-            Trouble::Silent => t("Sistem yanıt vermedi.", "The system did not answer."),
+            Trouble::Missing => t(
+                "Sistemin bu işi yapan parçası çalışmıyor. Bilgisayarı yeniden başlatmak çoğu zaman yeter.",
+                "The part of the system that does this is not running. Restarting the computer usually helps.",
+            ),
+            Trouble::Silent => t(
+                "Sistem yanıt vermedi. Biraz sonra yeniden dene.",
+                "The system did not answer. Try again in a moment.",
+            ),
             Trouble::Away => t(
                 "Bunu yalnızca bilgisayarın başındaki kişi yapabilir.",
                 "Only somebody who sits at this computer can do this.",
@@ -52,7 +56,10 @@ impl Trouble {
             Trouble::Unknown => t("Sistemin bu sürümü bunu yapamıyor.", "This version of the system cannot do that."),
             Trouble::Gone => t("Bu iş artık geçmişte yok.", "This is no longer in the history."),
             Trouble::Said(words) => words.clone(),
-            Trouble::Failed(_) => t("Beklenmeyen bir hata oldu.", "Something unexpected went wrong."),
+            Trouble::Failed(_) => t(
+                "Beklenmeyen bir hata oldu. Biraz sonra yeniden dene.",
+                "Something unexpected went wrong. Try again in a moment.",
+            ),
         }
     }
 }

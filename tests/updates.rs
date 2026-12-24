@@ -73,7 +73,12 @@ fn a_new_version_is_looked_for_downloaded_and_started() {
     });
     play.shows("Hale 0.3 hazır.");
     play.keep("updates/way-5-ready");
-    assert_eq!(play.press("action").1, Deed::Restart);
+    let (job, deed) = play.press("action");
+    assert_eq!(deed, Deed::Restart);
+    // Somebody took the desktop's own question away: the page knows another way.
+    play.tell(Told::Did(job, Err(Trouble::Missing)));
+    play.shows("Bilgisayar yeniden başlatılamadı.");
+    play.shows("Uygulama menüsünden yeniden başlatabilirsin.");
 }
 
 #[test]

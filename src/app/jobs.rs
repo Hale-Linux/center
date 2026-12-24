@@ -155,7 +155,14 @@ impl Center {
         let Some(i) = self.jobs.iter().position(|j| j.number == number) else { return };
         let answer = match answer {
             Ok(a) => a,
-            Err(trouble) => return self.failed(i, trouble.words(), cx),
+            Err(trouble) => {
+                let why = if self.jobs[i].deed == Deed::Restart {
+                    t("Uygulama menüsünden yeniden başlatabilirsin.", "You can restart it from the application menu.")
+                } else {
+                    trouble.words()
+                };
+                return self.failed(i, why, cx);
+            }
         };
         match answer.status {
             Status::Ok => self.succeeded(i, cx),

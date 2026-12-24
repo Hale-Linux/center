@@ -5,7 +5,7 @@ mod world;
 use hale_center::{
     app::Page,
     bus::Heard,
-    model::{Status, Trouble},
+    model::{State, Status, Trouble},
     work::{Ask, Deed, Source, Told},
 };
 use hale_ui::Code;
@@ -57,6 +57,16 @@ fn details_come_with_a_press_and_go_with_the_next() {
 }
 
 #[test]
+fn the_ring_tells_what_goes_on_in_the_list() {
+    let mut play = page();
+    play.shows("Çalışıyor");
+    play.change(Heard::Flow, |w| w.flow.as_mut().unwrap()[0].state = State::Waiting);
+    play.shows("Onayını bekliyor");
+    play.change(Heard::Flow, |w| w.flow.as_mut().unwrap()[0].state = State::Done);
+    play.shows("Hazır");
+}
+
+#[test]
 fn something_can_be_taken_back() {
     let mut play = page();
     // haled did it, so haled is asked: it says more than the session about what comes of it.
@@ -65,11 +75,7 @@ fn something_can_be_taken_back() {
     assert!(play.stage.click("do 6") && play.deeds().is_empty(), "once is enough");
     play.change(Heard::Flow, |w| {
         for all in [&mut w.flow, &mut w.events] {
-            all.as_mut()
-                .unwrap()
-                .iter_mut()
-                .filter(|e| e.id == "6")
-                .for_each(|e| e.state = hale_center::model::State::Undone);
+            all.as_mut().unwrap().iter_mut().filter(|e| e.id == "6").for_each(|e| e.state = State::Undone);
         }
     });
     play.tell(Told::Did(job, Ok(answer(Status::Ok, "80", ("Geri alındı.", "Undone.")))));
