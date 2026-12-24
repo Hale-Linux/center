@@ -12,9 +12,11 @@ pub const READABLE: f32 = 640.0;
 /// The width of the names in a list of facts.
 pub const NAMES: f32 = 148.0;
 
-/// The width of the list at the left. The longest word of both languages fits, so that the content of
-/// every page begins at the same place.
+/// The width of the list at the left. The longest word of both languages fits in the font of Hale. A wider
+/// one takes from the distance to the content, so that the content of every page begins at the same place.
 pub const LIST: f32 = 116.0;
+/// What always stays of that distance. The grounds of rows reach into it.
+pub const AIR: f32 = 16.0;
 
 /// A window near its smallest size.
 pub fn is_narrow(env: &Env) -> bool {

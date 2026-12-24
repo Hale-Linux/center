@@ -16,9 +16,9 @@ pub(super) fn window(app: &Center, env: &Env) -> Node<Msg> {
     };
     // The first word stands on the same line as the title of the page.
     let first = top + if parts::is_narrow(env) { 1.0 } else { 7.0 };
-    let content = pages::draw(app, env).pad_each(gap, top, side, 28.0);
+    let content = pages::draw(app, env).pad_each(parts::AIR, top, side, 28.0);
     let list = column(Page::ALL.map(|p| word(app, p))).gap(if env.height < 400.0 { 0.0 } else { 4.0 });
-    let list = list.width(side + parts::LIST);
+    let list = list.width(side + parts::LIST + gap - parts::AIR);
     let upper = row([list.pad_each(side, first, 0.0, 0.0).align(Align::Start), scroll("page", content)]).fill();
     let lower = foot(app, env).map(|f| f.width(FILL).pad_each(side, between, side, under));
     column([upper].into_iter().chain(lower)).fill().back(Ink::Panel)
@@ -29,7 +29,7 @@ fn word(app: &Center, page: Page) -> Node<Msg> {
     let open = app.page == page;
     pressable(&*page.id(), Some(Msg::Go(page)), move |look| {
         let ink = if open || look.hovered || look.focused { Ink::Text } else { Ink::Text2 };
-        let words = text(page.title()).ink(ink);
+        let words = text(page.title()).lines(1).ink(ink);
         let words = if open { words.strong() } else { words.medium() };
         let (weight, line) = match (look.focused, open) {
             (true, _) => (LINE_FOCUS, Ink::Accent),
