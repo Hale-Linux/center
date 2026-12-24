@@ -52,3 +52,7 @@ on a computer without Hale:
 | `src/design.rs`, `src/follow.rs` | runs `hale-design`, and hears when the look was changed elsewhere |
 | `src/model`, `src/facts.rs` | what the services and the computer say |
 | `src/report` | the report, and what is taken out of it |
+
+## Licence
+
+GPL-3.0-or-later, see `LICENSE`.
