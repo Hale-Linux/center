@@ -69,7 +69,7 @@ fn what_waits_for_the_person_comes_first() {
         w.images = Ok(images(NEXT));
     });
     play.shows("Bir iş onayını bekliyor.");
-    play.shows("Bluetooth yeniden başlatılacak");
+    play.shows("Bluetooth yeniden başlatılacak.");
     play.keep("status/approval");
     assert_eq!(play.press("action").1, Deed::ShowApproval);
 

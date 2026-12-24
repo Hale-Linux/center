@@ -99,11 +99,11 @@ impl Attention {
                 ),
             ),
             Attention::Approval(1, title) => {
-                (t("Bir iş onayını bekliyor.", "Something is waiting for your approval."), title.clone())
+                (t("Bir iş onayını bekliyor.", "Something is waiting for your approval."), parts::sentence(title))
             }
             Attention::Approval(n, title) => (
                 t(format!("{n} iş onayını bekliyor."), format!("{n} things are waiting for your approval.")),
-                title.clone(),
+                parts::sentence(title),
             ),
             Attention::DiskFull(space) => (
                 t("Disk dolmak üzere.", "The disk is almost full."),
