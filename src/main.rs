@@ -25,7 +25,7 @@ fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             ("--version", _) => {
-                println!("hale-center {}", env!("CARGO_PKG_VERSION"));
+                println!("hale-center {}", option_env!("HALE_VERSION").unwrap_or(env!("CARGO_PKG_VERSION")));
                 return ExitCode::SUCCESS;
             }
             (_, Some(p)) => page = p,

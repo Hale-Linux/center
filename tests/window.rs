@@ -165,3 +165,11 @@ fn a_flood_of_news_does_not_become_a_flood_of_questions() {
     play.stage.advance(2_000.0);
     assert!(play.asked().len() < 20);
 }
+
+/// Whoever reports a fault has to be able to say which version it is.
+#[test]
+fn the_program_knows_which_version_was_built() {
+    let said = std::process::Command::new(env!("CARGO_BIN_EXE_hale-center")).arg("--version").output().unwrap();
+    let built = option_env!("HALE_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
+    assert_eq!(String::from_utf8_lossy(&said.stdout), format!("hale-center {built}\n"));
+}

@@ -3,6 +3,8 @@ PREFIX ?= /usr
 DESTDIR ?=
 CARGO ?= cargo
 PROGRAM := build/hale-center
+# What the program says with --version: the number in Cargo.toml never changes.
+export HALE_VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo 0.1)
 # For the tests with the real services: a checkout of Hale-Linux/core.
 CORE ?= ../core
 # For the test in KWin: a checkout of Hale-Linux/ui, and the scale of the screen.
