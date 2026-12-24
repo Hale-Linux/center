@@ -254,6 +254,12 @@ impl System {
             if action != "bootc_status" {
                 s.calls.push(format!("{tool}.{action} {}", asked["args"]).replace(" null", ""));
             }
+            if s.mode == "locked" && !matches!(action, "bootc_status" | "bootc_check") {
+                let text = json!({"tr": "Memo kilitli, sisteme dokunamaz.", "en": "Memo is locked and cannot touch the system."});
+                return Ok(json!({"status": "denied", "ring": 0, "snapshot_id": "", "undo_available": false,
+                                 "text": text})
+                .to_string());
+            }
             (s.old, s.newer.is_some())
         };
         let look = || {

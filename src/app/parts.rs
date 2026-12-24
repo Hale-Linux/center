@@ -1,7 +1,7 @@
 //! What the pages are made of.
 
-use super::{Center, Msg};
-use hale_ui::{Words, prelude::*};
+use super::{Center, Msg, Page};
+use hale_ui::{Words, prelude::*, tokens::LINE_FOCUS};
 
 /// Text beside a list never gets wider than this: longer lines are hard to read.
 pub const READABLE: f32 = 640.0;
@@ -59,7 +59,13 @@ pub fn group(words: impl Into<Words>) -> Node<Msg> {
 /// What did not go as asked, if this is the page where it was asked for.
 pub fn news(app: &Center) -> Option<Node<Msg>> {
     let n = app.news.as_ref().filter(|n| n.page == app.page)?;
-    Some(note(n.tone, &n.title, &n.detail).max_width(READABLE))
+    let mut all = vec![note(n.tone, &n.title, &n.detail)];
+    if n.locked {
+        let way = link(t("Memo’nun yetkisine bak", "See what Memo may do"), Msg::Go(Page::Memo)).id("unlock");
+        // In line with the words of the note, behind its bar.
+        all.push(way.node().pad_each(LINE_FOCUS + 14.0, 0.0, 0.0, 0.0));
+    }
+    Some(column(all).gap(8.0).width(FILL).max_width(READABLE))
 }
 
 /// The parts of a page, one below the other.

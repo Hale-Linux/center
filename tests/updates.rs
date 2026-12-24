@@ -5,7 +5,7 @@ mod world;
 use hale_center::{
     app::Page,
     bus::Heard,
-    model::{Images, Status, Trouble},
+    model::{Images, Mode, Status, Trouble},
     work::{Deed, Source, Told},
 };
 use hale_ui::t;
@@ -223,6 +223,34 @@ fn a_refusal_is_said_and_leaves_everything_as_it_was() {
     assert!(play.stage.click("page status") && play.stage.click("page updates"));
     play.stage.advance(300.0);
     play.hides(text.0);
+}
+
+/// The lock is meant for Memo, but it holds up everybody. Whoever asked here has to know where to go.
+#[test]
+fn while_memo_is_locked_the_refusal_leads_to_the_lock() {
+    let mut world = World::ordinary();
+    world.mode = Ok(Mode::Locked);
+    world.images = Ok(images(AVAILABLE));
+    let mut play = Play::usual(world, Page::Updates);
+    play.asked();
+    let text = ("Memo kilitli, sisteme dokunamaz.", "Memo is locked and cannot touch the system.");
+    let (job, _) = play.press("action");
+    play.tell(Told::Did(job, Ok(answer(Status::Denied, "", text))));
+    play.shows("Kilitliyken sistem buradan da değiştirilemez.");
+    play.keep("updates/locked");
+    assert!(play.stage.click("unlock"));
+    play.stage.advance(500.0);
+    play.shows("Memo sisteme dokunamaz.");
+
+    // Where the person was asked and said no, the lock has nothing to do with it.
+    assert!(play.stage.click("page updates"));
+    play.stage.advance(500.0);
+    play.asked();
+    let (job, _) = play.press("action");
+    play.tell(Told::Did(job, Ok(answer(Status::PendingApproval, "50", ("", "")))));
+    play.change(Heard::Events, |w| w.events = Ok(download("refused", "İzin vermedin, hiçbir şey değişmedi.")));
+    play.shows("İzin vermedin, hiçbir şey değişmedi.");
+    play.hides("Kilitliyken sistem buradan da değiştirilemez.");
 }
 
 #[test]

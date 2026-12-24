@@ -2,7 +2,7 @@
 
 use super::{Center, Msg, Page, Topic};
 use crate::{
-    model::{Answer, Event, Mode, State, Status, Trouble},
+    model::{Answer, Event, Known, Mode, State, Status, Trouble},
     work::{Ask, Deed},
 };
 use hale_ui::{Words, prelude::*};
@@ -52,6 +52,8 @@ pub struct News {
     pub title: Words,
     /// Why.
     pub detail: Words,
+    /// It can only be done after Memo is unlocked.
+    pub locked: bool,
 }
 
 impl Deed {
@@ -59,6 +61,11 @@ impl Deed {
     fn lasts(&self) -> bool {
         use Deed::{GoBack, Look, Mode, Protect, Retry, Undo, Upgrade};
         matches!(self, Look | Upgrade | GoBack | Protect | Undo(..) | Retry(..) | Mode(_))
+    }
+
+    /// Whether it changes the system itself, which nobody may while the assistant is locked.
+    fn is_held_by_lock(&self) -> bool {
+        matches!(self, Deed::Upgrade | Deed::GoBack | Deed::Protect | Deed::Undo(..) | Deed::Retry(..))
     }
 
     /// Whether it is about the version of the system.
@@ -257,14 +264,27 @@ impl Center {
 
     fn failed(&mut self, i: usize, why: Words, cx: &mut Cx<Msg>) {
         let job = self.jobs.remove(i);
-        self.news = Some(News { page: job.page, tone: Tone::Bad, title: job.deed.failed(), detail: why });
+        let title = job.deed.failed();
+        self.news = Some(News { page: job.page, tone: Tone::Bad, title, detail: why, locked: false });
         self.look_after(&job.deed, cx);
     }
 
     fn refused(&mut self, i: usize, why: Words, cx: &mut Cx<Msg>) {
         let job = self.jobs.remove(i);
         let title = if why.is_empty() { t("İzin vermedin.", "You did not allow it.") } else { why };
-        self.news = Some(News { page: job.page, tone: Tone::Plain, title, detail: Words::default() });
+        // Without a question the rules said no. haled then speaks of Memo, but it was the person who
+        // asked, and they have to know what that has to do with them.
+        let asked = job.shown || job.step == Step::Waiting;
+        let locked = !asked && job.deed.is_held_by_lock() && self.mode == Known::Yes(Mode::Locked);
+        let detail = if locked {
+            t(
+                "Kilitliyken sistem buradan da değiştirilemez.",
+                "While it is locked, the system cannot be changed from here either.",
+            )
+        } else {
+            Words::default()
+        };
+        self.news = Some(News { page: job.page, tone: Tone::Plain, title, detail, locked });
         self.look_after(&job.deed, cx);
     }
 
