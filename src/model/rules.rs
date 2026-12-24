@@ -106,10 +106,11 @@ pub struct Rules {
 }
 
 impl Rules {
-    /// Whether they are those of somebody who does not administer the computer: for others nothing is
-    /// out of reach as soon as they are asked.
+    /// Whether they are those of somebody who does not administer the computer: something is out of reach
+    /// at every level, and nothing can be had for the password.
     pub fn is_for_guest(&self) -> bool {
-        self.kinds.iter().any(|k| k.hybrid == Verdict::Refuse)
+        self.kinds.iter().any(|k| Mode::ALL.iter().all(|m| k.verdict(*m) == Verdict::Refuse))
+            && !self.kinds.iter().any(|k| Mode::ALL.iter().any(|m| k.verdict(*m) == Verdict::Password))
     }
 }
 
@@ -127,11 +128,13 @@ mod tests {
 
     #[test]
     fn rules_tell_who_administers_the_computer() {
-        let rules = |hybrid| Rules {
-            kinds: vec![Kind { locked: Verdict::Refuse, hybrid, ..Kind::default() }],
-            ..Rules::default()
-        };
-        assert!(rules(Verdict::Refuse).is_for_guest());
-        assert!(!rules(Verdict::Password).is_for_guest() && !Rules::default().is_for_guest());
+        let kind = |hybrid, autonomous| Kind { locked: Verdict::Refuse, hybrid, autonomous, ..Kind::default() };
+        let rules = |kinds: &[Kind]| Rules { kinds: kinds.to_vec(), ..Rules::default() };
+        let never = kind(Verdict::Refuse, Verdict::Refuse);
+        assert!(rules(std::slice::from_ref(&never)).is_for_guest());
+        assert!(!rules(&[kind(Verdict::Hold, Verdict::Run)]).is_for_guest());
+        // This computer allows something to nobody, but its administrator still has a password to give.
+        assert!(!rules(&[never, kind(Verdict::Password, Verdict::Password)]).is_for_guest());
+        assert!(!Rules::default().is_for_guest());
     }
 }

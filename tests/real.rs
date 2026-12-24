@@ -277,6 +277,7 @@ fn not_for_everybody(core: &Core, side: &mut Side) {
     assert_eq!(answer.status, Status::Denied);
     let mut stage = window(&core.bus, Page::Memo);
     until(&mut stage, "Memo sisteme dokunamaz.");
+    until(&mut stage, "Yalnızca bilgisayarın yöneticisi yeniden açabilir.");
     assert!(stage.click("mode hybrid"));
     until(&mut stage, &answer.text.tr);
     keep(&mut stage, "refused");

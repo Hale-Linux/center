@@ -89,10 +89,17 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
     };
     let known = app.mode.get().is_some();
     let modes = known.then(|| {
-        let hint = t(
-            "Daha sıkı bir düzey hemen geçerli olur. Daha serbest bir düzey için onay ekranı parolanı ister.",
-            "A stricter level applies at once. For a freer one the approval screen asks for your password.",
-        );
+        let hint = if is_guest(app) {
+            t(
+                "Daha sıkı bir düzey hemen geçerli olur. Daha serbestini yalnızca bilgisayarın yöneticisi seçebilir.",
+                "A stricter level applies at once. Only an administrator of the computer can choose a freer one.",
+            )
+        } else {
+            t(
+                "Daha sıkı bir düzey hemen geçerli olur. Daha serbest bir düzey için onay ekranı parolanı ister.",
+                "A stricter level applies at once. For a freer one the approval screen asks for your password.",
+            )
+        };
         let hint = text(hint).size(14.0).ink(Ink::Text3).max_width(parts::READABLE);
         let name = parts::group(t("Ne kadar serbest?", "How much it may do"));
         column([name, modes(app), hint]).gap(12.0).width(FILL)
@@ -105,6 +112,11 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
         Some(column(facts.into_iter().flatten()).gap(18.0).width(FILL)),
         known.then(|| table(app, env)),
     ])
+}
+
+/// Whether the person does not administer this computer.
+fn is_guest(app: &Center) -> bool {
+    app.rules.get().is_some_and(Rules::is_for_guest)
 }
 
 /// Whether the assistant is there, and with which model.
@@ -130,7 +142,12 @@ fn brake(app: &Center, env: &Env) -> Node<Msg> {
     let locked = app.mode == Known::Yes(Mode::Locked);
     let stopping = app.jobs.iter().any(|j| j.deed == Deed::Stop);
     let deed = if locked { Deed::Mode(Mode::Hybrid) } else { Deed::Stop };
-    let words = if locked {
+    let words = if locked && is_guest(app) {
+        t(
+            "Yalnızca bilgisayarın yöneticisi yeniden açabilir.",
+            "Only an administrator of the computer can turn it on again.",
+        )
+    } else if locked {
         t(
             "Yeniden açmak için onay ekranı parolanı ister.",
             "To turn it on again, the approval screen asks for your password.",
@@ -209,7 +226,7 @@ fn table(app: &Center, env: &Env) -> Node<Msg> {
         }
     };
     let mut all = vec![title, rows(rules, app.mode.get().copied(), env)];
-    if rules.is_for_guest() {
+    if is_guest(app) {
         all.push(quiet(t(
             "Bu hesap bilgisayarın yöneticisi değil. Yapamaz yazan işleri yalnızca bir yönetici isteyebilir.",
             "This account does not administer the computer. Only an administrator can ask for what it may not do.",

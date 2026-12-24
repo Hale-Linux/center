@@ -17,6 +17,16 @@ fn page() -> Play {
     play
 }
 
+/// What haled says to somebody who does not administer the computer.
+fn guests_world() -> World {
+    let mut world = World::ordinary();
+    let kinds = &mut world.rules.as_mut().unwrap().kinds;
+    for kind in kinds.iter_mut().filter(|k| k.locked == Verdict::Refuse || k.title.en.contains("apps")) {
+        (kind.locked, kind.hybrid, kind.autonomous) = (Verdict::Refuse, Verdict::Refuse, Verdict::Refuse);
+    }
+    world
+}
+
 #[test]
 fn every_kind_of_action_is_shown_for_every_level() {
     let play = page();
@@ -42,14 +52,7 @@ fn the_words_of_the_table_are_explained() {
     let guests = ["Bu hesap bilgisayarın yöneticisi değil.", "Only an administrator can ask for what it may not do."];
     for guest in [false, true] {
         for (i, (lang, mood)) in [(Lang::Tr, Mood::Night), (Lang::En, Mood::Day)].into_iter().enumerate() {
-            let mut world = World::ordinary();
-            if guest {
-                // What haled says to somebody who does not administer the computer.
-                let kinds = &mut world.rules.as_mut().unwrap().kinds;
-                for kind in kinds.iter_mut().filter(|k| k.locked == Verdict::Refuse) {
-                    (kind.hybrid, kind.autonomous) = (Verdict::Refuse, Verdict::Refuse);
-                }
-            }
+            let world = if guest { guests_world() } else { World::ordinary() };
             let mut play = Play::new(world, Page::Memo, (1000, 720), 1.0, lang, mood);
             approval[i].iter().for_each(|sentence| play.shows(sentence));
             assert_eq!(play.has(guests[i]), guest);
@@ -111,6 +114,29 @@ fn the_brake_stops_everything_and_lets_go_only_with_the_password() {
     play.shows("Kapalı");
     play.keep("memo/locked");
     assert_eq!(play.press("brake").1, Deed::Mode(Mode::Hybrid));
+}
+
+#[test]
+fn somebody_who_may_not_let_go_is_told_who_may() {
+    let mut play = Play::usual(guests_world(), Page::Memo);
+    play.asked();
+    play.shows("Daha serbestini yalnızca bilgisayarın yöneticisi seçebilir.");
+    // Everybody can pull the brake.
+    let (job, deed) = play.press("brake");
+    assert_eq!(deed, Deed::Stop);
+    play.world.borrow_mut().mode = Ok(Mode::Locked);
+    play.tell(Told::Did(job, Ok(answer(Status::Ok, "", ("", "")))));
+    play.shows("Yalnızca bilgisayarın yöneticisi yeniden açabilir.");
+    play.hides("onay ekranı parolanı ister");
+    // haled decides, not this program.
+    let (job, deed) = play.press("brake");
+    assert_eq!(deed, Deed::Mode(Mode::Hybrid));
+    let text =
+        ("Bunu yalnızca bilgisayarın yöneticisi yapabilir.", "Only an administrator of this computer can do this.");
+    play.tell(Told::Did(job, Ok(answer(Status::Denied, "", text))));
+    play.shows(text.0);
+    play.shows("Kapalı");
+    play.keep("memo/locked-guest");
 }
 
 #[test]
