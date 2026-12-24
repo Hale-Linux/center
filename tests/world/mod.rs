@@ -414,13 +414,19 @@ impl Play {
         }
     }
 
+    /// Whether a text is on the page, with ordinary spaces instead of those that hold a number and
+    /// its unit together.
+    pub fn has(&self, text: &str) -> bool {
+        self.stage.words().iter().any(|w| w.replace('\u{a0}', " ").contains(text))
+    }
+
     #[track_caller]
     pub fn shows(&self, text: &str) {
-        assert!(self.stage.shows(text), "{text:?} is not among {:#?}", self.stage.words());
+        assert!(self.has(text), "{text:?} is not among {:#?}", self.stage.words());
     }
 
     #[track_caller]
     pub fn hides(&self, text: &str) {
-        assert!(!self.stage.shows(text), "{text:?} is among {:#?}", self.stage.words());
+        assert!(!self.has(text), "{text:?} is among {:#?}", self.stage.words());
     }
 }

@@ -1,0 +1,156 @@
+//! Durum: the one thing that needs attention, the most urgent first.
+
+mod world;
+
+use hale_center::{
+    app::Page,
+    bus::{Heard, Service},
+    facts::Space,
+    model::{Images, Status, Trouble},
+    work::{Ask, Deed, Told},
+};
+use world::{AVAILABLE, NEXT, Play, World, about_image, answer, event, images, list, waiting};
+
+const GB: u64 = 1_000_000_000;
+
+fn page(change: impl FnOnce(&mut World)) -> Play {
+    let mut world = World::ordinary();
+    change(&mut world);
+    Play::usual(world, Page::Status)
+}
+
+#[test]
+fn everything_is_fine() {
+    let mut play = page(|_| {});
+    play.shows("Her şey yolunda.");
+    for fact in [
+        "Hale 0.2, 23 Aralık 2026",
+        "Dün 09:20",
+        "512 GB’ın 412 GB’ı boş",
+        "8,2 GB’ın 3,1 GB’ı kullanılıyor",
+        "Açık",
+        "Hazır",
+    ] {
+        play.shows(fact);
+    }
+    assert!(!play.stage.click("action"), "there is nothing to do");
+    assert_eq!(play.deeds(), []);
+}
+
+#[test]
+fn what_waits_for_the_person_comes_first() {
+    let mut play = page(|w| {
+        w.pending = Ok(waiting(&[("9", "Bluetooth yeniden başlatılacak", "Bluetooth will be restarted")]));
+        w.facts.disk = Some(Space { free: GB, total: 512 * GB });
+        w.firewall = Ok(false);
+        w.images = Ok(images(NEXT));
+    });
+    play.shows("Bir iş onayını bekliyor.");
+    play.shows("Bluetooth yeniden başlatılacak");
+    play.keep("status/approval");
+    assert_eq!(play.press("action").1, Deed::ShowApproval);
+
+    play.change(Heard::Pending, |w| w.pending = Ok(Vec::new()));
+    play.shows("Disk dolmak üzere.");
+    play.shows("Geriye 1 GB kaldı. Çöp kutusunu boşaltmak ve kullanmadığın uygulamaları kaldırmak yer açar.");
+    play.keep("status/disk");
+
+    play.world.borrow_mut().facts.disk = Some(Space { free: 400 * GB, total: 512 * GB });
+    play.stage.press(hale_ui::Code::F(5));
+    play.stage.advance(1200.0);
+    play.shows("Güvenlik duvarı kapalı.");
+    play.keep("status/firewall");
+    let (job, deed) = play.press("action");
+    assert_eq!(deed, Deed::Protect);
+    // Two signals say that it runs: the answer of haled, and the firewall that shows up on the bus.
+    play.world.borrow_mut().firewall = Ok(true);
+    play.tell(Told::Heard(Heard::Owner(Service::Firewall, true)));
+    play.shows("Hale 0.3 hazır.");
+    play.tell(Told::Did(job, Ok(answer(Status::Ok, "12", ("Güvenlik duvarı açıldı.", "The firewall is on.")))));
+    play.shows("Hale 0.3 hazır.");
+    play.keep("status/restart");
+    assert_eq!(play.press("action").1, Deed::Restart);
+}
+
+#[test]
+fn a_restart_that_leads_back_is_announced() {
+    let play = page(|w| w.images = Ok(Images { goes_back: true, ..images("") }));
+    play.shows("Önceki sürüme dönülecek.");
+    play.shows("Bilgisayar yeniden başlayınca şununla açılır: Hale 0.1. Dosyaların yerinde kalır.");
+}
+
+#[test]
+fn a_new_version_and_a_failed_one_are_told() {
+    let mut play = page(|w| w.images = Ok(images(AVAILABLE)));
+    play.shows("Yeni bir sürüm var.");
+    play.keep("status/available");
+    assert_eq!(play.press("action").1, Deed::Upgrade);
+
+    let words = ["Güncelleme", "Update", "Disk dolu.", "The disk is full."];
+    let failed = about_image(&event("70", 0, "system", words, "failed", "no"), "bootc_upgrade");
+    let mut play = page(|w| w.events = Ok(list(&[failed])));
+    play.shows("Son güncelleme olmadı.");
+    play.shows("Disk dolu.");
+    assert_eq!(play.press("action").1, Deed::Upgrade);
+}
+
+#[test]
+fn without_the_system_the_page_says_so_and_still_shows_what_it_can() {
+    let mut play = Play::usual(World::broken(), Page::Status);
+    play.shows("Sistemin bir parçası çalışmıyor.");
+    play.shows("512 GB’ın 412 GB’ı boş");
+    play.shows("Yanıt vermiyor");
+    play.shows("Bilinmiyor");
+    assert_eq!(play.press("action").1, Deed::Restart);
+    // When it is back, nobody has to press anything.
+    play.change(Heard::Owner(Service::System, true), |w| *w = World::ordinary());
+    play.shows("Her şey yolunda.");
+}
+
+#[test]
+fn a_person_without_a_session_at_the_computer_is_told() {
+    let play = page(|w| {
+        w.mode = Err(Trouble::Away);
+        w.images = Err(Trouble::Away);
+    });
+    play.shows(&Trouble::Away.words().tr);
+}
+
+#[test]
+fn a_silent_system_does_not_hold_up_the_window() {
+    let mut world = World::ordinary();
+    world.silent = true;
+    let mut play = Play::usual(world, Page::Status);
+    play.shows("Bilgisayarına bakılıyor.");
+    play.stage.advance(6_000.0);
+    play.shows("Sistem yanıt vermiyor.");
+    play.shows("512 GB’ın 412 GB’ı boş");
+    play.keep("status/silent");
+    // The window can be used all the time, and answers that come late still count.
+    assert!(play.stage.click("page history") && play.stage.click("page status"));
+    play.world.borrow_mut().silent = false;
+    for told in
+        [Told::Mode(Ok(hale_center::model::Mode::Hybrid)), Told::Firewall(Ok(true)), Told::Pending(Ok(Vec::new()))]
+    {
+        play.tell(told);
+    }
+    play.shows("Her şey yolunda.");
+}
+
+#[test]
+fn whoever_comes_back_sees_how_things_are_now() {
+    let mut play = page(|_| {});
+    play.stage.advance(60_000.0);
+    play.asked();
+    // haled leaves when nobody needs it. That is no reason to call it back.
+    play.tell(Told::Heard(Heard::Owner(Service::System, false)));
+    play.stage.advance(3_600_000.0);
+    assert_eq!(play.asked(), []);
+    assert!(play.stage.engine().wake_at().is_infinite(), "nothing may wake an idle window");
+    // The mouse over the window is.
+    play.world.borrow_mut().facts.disk = Some(Space { free: GB, total: 512 * GB });
+    play.stage.event(hale_ui::Event::Move { screen: 0, x: 400.0, y: 300.0 });
+    play.stage.advance(1_000.0);
+    assert!(play.asked().contains(&Ask::Facts));
+    play.shows("Disk dolmak üzere.");
+}
