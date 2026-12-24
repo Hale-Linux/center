@@ -7,15 +7,16 @@ version() { # NUMBER DAY
     printf '{"image":{"image":"ghcr.io/hale-linux/hale:stable","transport":"registry"},"version":"0.%s",' "$1"
     printf '"timestamp":"2026-12-%sT09:00:00Z","imageDigest":"sha256:%064d"}' "$2" "$1"
 }
-entry() { # NUMBER DAY [A NEWER ONE]
-    printf '{"image":%s,"cachedUpdate":%s,"ostree":{"checksum":"%064d","deploySerial":0}}' \
-        "$(version "$1" "$2")" "${3:-null}" "$1"
+entry() { # NUMBER DAY [A NEWER ONE] [true: NOTHING STARTS IT YET]
+    printf '{"image":%s,"cachedUpdate":%s,"downloadOnly":%s,"ostree":{"checksum":"%064d","deploySerial":0}}' \
+        "$(version "$1" "$2")" "${3:-null}" "${4:-false}" "$1"
 }
 
 case "$1 $2" in
 "status "*)
     new=null next=null back=false
     [ -e known ] && new=$(version 3 23)
+    [ -e loaded ] && next=$(entry 3 23 "" true)
     [ -e staged ] && next=$(entry 3 23)
     [ -e back ] && back=true
     printf '{"apiVersion":"org.containers.bootc/v1","kind":"BootcHost","status":{"staged":%s,"booted":%s,' \
@@ -29,8 +30,9 @@ case "$1 $2" in
         sleep 2.2
     done
     printf '{"type":"ProgressSteps","task":"staging","steps":1,"stepsTotal":3}\n' >&3
-    sleep 1 && touch staged
+    sleep 1 && touch loaded
     ;;
+"upgrade --from-downloaded") mv loaded staged ;;
 # Never before people and settings have been taken along.
 "rollback "*) [ -e carried ] && touch back ;;
 "cleanup --pending") rm staged ;;

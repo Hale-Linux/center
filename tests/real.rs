@@ -151,9 +151,20 @@ fn window(bus: &Daemon, page: Page) -> Stage<Center> {
 
 #[track_caller]
 fn until(stage: &mut Stage<Center>, text: &str) {
+    wait(stage, text, true);
+}
+
+#[track_caller]
+fn until_gone(stage: &mut Stage<Center>, text: &str) {
+    wait(stage, text, false);
+}
+
+#[track_caller]
+fn wait(stage: &mut Stage<Center>, text: &str, comes: bool) {
     let end = Instant::now() + Duration::from_secs(10);
-    while !stage.words().iter().any(|w| w.contains(text)) {
-        assert!(Instant::now() < end, "{text:?} never comes: {:#?}", stage.words());
+    while stage.words().iter().any(|w| w.contains(text)) != comes {
+        let never = if comes { "comes" } else { "goes" };
+        assert!(Instant::now() < end, "{text:?} never {never}: {:#?}", stage.words());
         thread::sleep(Duration::from_millis(10));
         stage.advance(10.0);
     }
@@ -211,7 +222,7 @@ fn asked_and_withdrawn(core: &Core, side: &mut Side) {
     assert_eq!(refused.state, State::Refused);
     let Told::Flow(Source::Session, Ok(flow)) = side.ask(Ask::Flow(50)) else { panic!("no flow") };
     assert!(flow.iter().any(|e| e.id == answer.snapshot_id), "the session knows what haled did");
-    until(&mut stage, "Hazır");
+    until_gone(&mut stage, &pending[0].title.tr);
     assert!(stage.click("page history"));
     until(&mut stage, &refused.title.tr);
     keep(&mut stage, "history");
