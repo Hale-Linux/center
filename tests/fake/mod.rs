@@ -29,6 +29,8 @@ pub struct State {
     pub newer: Option<Value>,
     /// The answer of `GetRules`; an older haled has none.
     pub rules: Option<Value>,
+    /// The answer of `GetWidgetGrants`; an older haled has none.
+    pub grants: Option<Value>,
     /// An older haled: it does not know `bootc_check`, and writes nothing down before it knows what
     /// there is to do.
     pub old: bool,
@@ -234,6 +236,11 @@ impl System {
         rules.map(|r| r.to_string()).ok_or_else(|| zbus::fdo::Error::UnknownMethod("no such method".into()))
     }
 
+    fn get_widget_grants(&self) -> Result<String, zbus::fdo::Error> {
+        let grants = self.0.now().grants.clone();
+        grants.map(|g| g.to_string()).ok_or_else(|| zbus::fdo::Error::UnknownMethod("no such method".into()))
+    }
+
     fn list_events(&self, limit: u32, _before: i64) -> Result<String, Trouble> {
         let s = self.0.now();
         check(&s)?;
@@ -285,6 +292,12 @@ impl System {
                 System::ask(&self.0, ("Önceki sürüme dönülecek", "The previous version will be used"), tool, action)
             }
             "start" => answer("ok", "", &Value::Null),
+            "design_widget_revoke" => {
+                if let Some(all) = self.0.now().grants.as_mut().and_then(Value::as_object_mut) {
+                    all.remove(asked["args"]["name"].as_str().unwrap_or_default());
+                }
+                answer("ok", "", &Value::Null)
+            }
             _ => return Err(Trouble::Invalid(format!("there is no action {tool}.{action}"))),
         };
         if action != "bootc_status" {

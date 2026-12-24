@@ -60,8 +60,8 @@ pub struct News {
 impl Deed {
     /// Whether it goes on for a while, so that the page tells about it.
     fn lasts(&self) -> bool {
-        use Deed::{GoBack, Look, Mode, Protect, Restyle, Retry, Undo, Upgrade};
-        matches!(self, Restyle(_) | Look | Upgrade | GoBack | Protect | Undo(..) | Retry(..) | Mode(_))
+        use Deed::{GoBack, Look, Mode, Protect, Restyle, Retry, Revoke, Undo, Upgrade};
+        matches!(self, Restyle(_) | Look | Upgrade | GoBack | Protect | Undo(..) | Retry(..) | Mode(_) | Revoke(_))
     }
 
     /// Whether it changes the system itself, which nobody may while the assistant is locked.
@@ -83,6 +83,7 @@ impl Deed {
             Deed::Undo(..) => t("Geri alınıyor", "Undoing it"),
             Deed::Retry(..) => t("Yeniden deneniyor", "Trying again"),
             Deed::Mode(_) => t("Memo’nun yetkisi değişiyor", "Changing what Memo may do"),
+            Deed::Revoke(_) => t("İzin geri alınıyor", "Taking the permission back"),
             Deed::Restyle(_) => t("Görünüm değişiyor", "Changing the look"),
             _ => Words::default(),
         }
@@ -99,6 +100,7 @@ impl Deed {
             Deed::Retry(..) => t("Yeniden denenemedi.", "It was not tried again."),
             Deed::Cancel(..) => t("Durdurulamadı.", "It was not stopped."),
             Deed::Mode(_) => t("Memo’nun yetkisi değişmedi.", "What Memo may do has not changed."),
+            Deed::Revoke(_) => t("İzin geri alınamadı.", "The permission was not taken back."),
             Deed::Stop => t("Memo durdurulamadı.", "Memo was not stopped."),
             Deed::ShowApproval => t("Onay ekranı açılamadı.", "The approval screen did not open."),
             Deed::OpenAssistant | Deed::Prepare(_) => t("Memo açılamadı.", "Memo did not open."),
@@ -118,6 +120,7 @@ impl Deed {
                 &[Topic::Images, Topic::Firewall, Topic::Mode, Topic::Flow]
             }
             Deed::Mode(_) | Deed::Stop => &[Topic::Mode],
+            Deed::Revoke(_) => &[Topic::Grants],
             Deed::Restyle(_) => &[Topic::Design],
             Deed::Choose(_) => &[Topic::Assistant],
             _ => &[],

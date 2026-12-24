@@ -6,7 +6,7 @@ use crate::{
     design::{self, Restyle},
     facts::Facts,
     follow,
-    model::{Answer, Assistant, Design, Event, IMAGE_TOOL, Images, Mode, Pending, Rules, Status, Trouble, read},
+    model::{Answer, Assistant, Design, Event, Grant, IMAGE_TOOL, Images, Mode, Pending, Rules, Status, Trouble, read},
     report::{self, Place, Report, Said, Tools},
 };
 use hale_ui::{Lang, Words, t};
@@ -38,6 +38,8 @@ pub enum Ask {
     Mode,
     /// The rules in force.
     Rules,
+    /// What widgets were allowed.
+    Grants,
     /// The versions on this computer.
     Images,
     /// The last things haled did: at most this many.
@@ -77,6 +79,8 @@ pub enum Deed {
     Cancel(Source, String),
     /// Lets the assistant do more or less alone.
     Mode(Mode),
+    /// Takes from the widget with this name what it was allowed.
+    Revoke(String),
     /// Stops the assistant at once.
     Stop,
     /// Opens the approval screen.
@@ -110,6 +114,8 @@ pub enum Told {
     Mode(Result<Mode, Trouble>),
     /// See [`Ask::Rules`].
     Rules(Result<Rules, Trouble>),
+    /// See [`Ask::Grants`].
+    Grants(Result<Vec<Grant>, Trouble>),
     /// See [`Ask::Images`].
     Images(Result<Images, Trouble>),
     /// See [`Ask::Events`].
@@ -235,6 +241,7 @@ impl Line {
             Ask::Firewall => Told::Firewall(self.system.firewall()),
             Ask::Mode => Told::Mode(self.system.mode()),
             Ask::Rules => Told::Rules(self.system.rules()),
+            Ask::Grants => Told::Grants(self.system.grants()),
             Ask::Images => Told::Images(self.images()),
             Ask::Events(most) => Told::Events(self.system.events(most)),
             Ask::Flow(most) => self.flow(most),
@@ -289,6 +296,9 @@ impl Line {
             Deed::Cancel(Source::System, id) => done(self.system.cancel(id)),
             Deed::Cancel(Source::Session, id) => done(self.session.cancel(id)),
             Deed::Mode(mode) => self.system.set_mode(*mode),
+            Deed::Revoke(name) => {
+                self.system.execute_with("sys_kde_control", "design_widget_revoke", &[("name", name)])
+            }
             Deed::Stop => done(self.system.lockdown()),
             Deed::ShowApproval => done(self.system.show_approval()),
             Deed::OpenAssistant => done(self.session.open_assistant()),

@@ -1,7 +1,9 @@
 //! haled: the only one that changes the computer. Section 3.3 of CONTRACTS.md.
 
 use super::{Bus, Peer, Service};
-use crate::model::{Answer, Event, Mode, Pending, Rules, Status, Trouble, answer, events, pending, rules};
+use crate::model::{
+    Answer, Event, Grant, Mode, Pending, Rules, Status, Trouble, answer, events, grants, pending, rules,
+};
 use std::{
     thread,
     time::{Duration, Instant},
@@ -53,6 +55,11 @@ impl System {
     /// What the rules in force say about every kind of action.
     pub fn rules(&self) -> Result<Rules, Trouble> {
         rules(&self.json("GetRules")?)
+    }
+
+    /// What the person allowed to their widgets.
+    pub fn grants(&self) -> Result<Vec<Grant>, Trouble> {
+        grants(&self.json("GetWidgetGrants")?)
     }
 
     /// Asks for an action without arguments. The answer comes as soon as there is something to say:

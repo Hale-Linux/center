@@ -42,6 +42,7 @@ fn main() {
         images: serde_json::from_str(&world::versions("")).unwrap(),
         newer: Some(json!({"version": "0.3", "time": "2026-12-24T17:30:00Z", "digest": "sha256:aa"})),
         rules: serde_json::from_str(world::RULES).ok(),
+        grants: serde_json::from_str(world::GRANTS).ok(),
         thinking: 1,
         slow: true,
         assistant: assistant.into_iter().collect(),

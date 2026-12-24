@@ -10,7 +10,7 @@ pub use update::Msg;
 
 use crate::{
     facts::Facts,
-    model::{Assistant, Design, Event, Images, Known, Mode, Pending, Rules, State, Trouble},
+    model::{Assistant, Design, Event, Grant, Images, Known, Mode, Pending, Rules, State, Trouble},
     pages::{help::Help, look::Sure},
     work::{Ask, Backend, Source, Told},
 };
@@ -85,6 +85,8 @@ pub enum Topic {
     Mode,
     /// See [`Ask::Rules`].
     Rules,
+    /// See [`Ask::Grants`].
+    Grants,
     /// See [`Ask::Images`].
     Images,
     /// See [`Ask::Events`].
@@ -160,6 +162,8 @@ pub struct Center {
     pub mode: Known<Mode>,
     /// The rules in force.
     pub rules: Known<Rules>,
+    /// What widgets were allowed.
+    pub grants: Known<Vec<Grant>>,
     /// The versions on this computer.
     pub images: Known<Images>,
     /// The last things haled did.
@@ -201,6 +205,7 @@ impl Center {
             firewall: Known::Asked,
             mode: Known::Asked,
             rules: Known::Asked,
+            grants: Known::Asked,
             images: Known::Asked,
             events: Known::Asked,
             pending: Known::Asked,
@@ -339,6 +344,7 @@ impl Topic {
             Topic::Firewall => Ask::Firewall,
             Topic::Mode => Ask::Mode,
             Topic::Rules => Ask::Rules,
+            Topic::Grants => Ask::Grants,
             Topic::Images => Ask::Images,
             Topic::Events => Ask::Events(if again { 30 } else { FAR_BACK }),
             Topic::Flow => Ask::Flow(history.most),

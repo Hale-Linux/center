@@ -6,7 +6,10 @@
 use hale_center::{
     app::{Center, Msg, Page},
     facts::{Facts, SecureBoot, Space},
-    model::{Answer, Assistant, Design, Event, Images, Mode, Pending, Rules, Status, Trouble, events, pending, read},
+    model::{
+        Answer, Assistant, Design, Event, Grant, Images, Mode, Pending, Rules, Status, Trouble, events, grants,
+        pending, read,
+    },
     report::{Kind, Part, Report},
     work::{Ask, Backend, Deed, Source, Tell, Told},
 };
@@ -25,6 +28,7 @@ pub struct World {
     pub firewall: Result<bool, Trouble>,
     pub mode: Result<Mode, Trouble>,
     pub rules: Result<Rules, Trouble>,
+    pub grants: Result<Vec<Grant>, Trouble>,
     pub images: Result<Images, Trouble>,
     pub events: Result<Vec<Event>, Trouble>,
     pub flow: Result<Vec<Event>, Trouble>,
@@ -181,6 +185,18 @@ pub fn rules() -> Rules {
     read(RULES).unwrap()
 }
 
+/// What `GetWidgetGrants` says after the person allowed something to two widgets.
+pub const GRANTS: &str = r#"{
+    "ajanda": {"allows": ["calendar", "tasks"], "title": {"tr": "Bugün", "en": "Today"}, "time": 1798140000000, "text": [
+        {"tr": "Takvimini okuyabilir. Değiştiremez, internete gönderemez.", "en": "It can read your calendar. It cannot change it or send it over the internet."},
+        {"tr": "Görevlerini okuyabilir. Değiştiremez, internete gönderemez.", "en": "It can read your tasks. It cannot change them or send them over the internet."}]},
+    "kur": {"allows": ["host:api.example.org"], "title": {"tr": "Döviz", "en": "Currency"}, "time": 1798140000000, "text": [
+        {"tr": "İnternette yalnızca api.example.org adresine bağlanabilir. Adresin sahibi bağlandığını görür.", "en": "It can connect to api.example.org on the internet only. Its owner sees that you connect."}]}}"#;
+
+pub fn allowed() -> Vec<Grant> {
+    grants(GRANTS).unwrap()
+}
+
 /// The versions on this computer, with more of them behind the previous one.
 pub fn versions(more: &str) -> String {
     format!(
@@ -251,6 +267,7 @@ impl World {
             firewall: Ok(true),
             mode: Ok(Mode::Hybrid),
             rules: Ok(rules()),
+            grants: Ok(Vec::new()),
             images: Ok(images("")),
             events: Ok(flow.iter().filter(|e| !["7", "4", "3"].contains(&e.id.as_str())).cloned().collect()),
             flow: Ok(flow),
@@ -277,6 +294,7 @@ impl World {
         World {
             facts: Facts { secure_boot: SecureBoot::Absent, ..World::ordinary().facts },
             rules: Err(Trouble::Unknown),
+            grants: Err(Trouble::Unknown),
             images: Ok(read(images).unwrap()),
             design: Ok(Design::read("{}", LOOKS, "{}").unwrap()),
             events: Ok(Vec::new()),
@@ -317,6 +335,11 @@ impl World {
                 "The light of the fire, the misty window, the snow outside and a very, very long description",
             );
         });
+        w.grants = Ok(allowed());
+        w.grants.as_mut().unwrap()[0].title = t(
+            "Bugünkü takvim, görevler ve yaklaşan doğum günleri bir arada",
+            "Today with calendar, tasks and all the birthdays that come",
+        );
         w.pending = Ok(waiting(&[
             (
                 "9",
@@ -341,6 +364,7 @@ impl World {
             firewall: Err(Trouble::Missing),
             mode: Err(Trouble::Missing),
             rules: Err(Trouble::Missing),
+            grants: Err(Trouble::Missing),
             images: Err(Trouble::Missing),
             events: Err(Trouble::Missing),
             flow: Err(Trouble::Missing),
@@ -360,6 +384,7 @@ impl World {
             Ask::Firewall => Told::Firewall(self.firewall.clone()),
             Ask::Mode => Told::Mode(self.mode.clone()),
             Ask::Rules => Told::Rules(self.rules.clone()),
+            Ask::Grants => Told::Grants(self.grants.clone()),
             Ask::Images => Told::Images(self.images.clone()),
             Ask::Events(_) => Told::Events(self.events.clone()),
             Ask::Flow(_) => Told::Flow(Source::Session, self.flow.clone()),

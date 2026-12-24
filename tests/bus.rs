@@ -66,6 +66,10 @@ fn everything_is_read_from_the_services() {
     assert!(matches!(side.ask(Ask::Mode), Told::Mode(Ok(Mode::Hybrid))));
     let Told::Rules(Ok(rules)) = side.ask(Ask::Rules) else { panic!("no rules") };
     assert_eq!(rules.kinds[0].verdict(Mode::Hybrid), Verdict::Hold);
+    assert!(matches!(side.ask(Ask::Grants), Told::Grants(Err(Trouble::Unknown))), "an older haled knows none");
+    shared.now().grants = serde_json::from_str(world::GRANTS).ok();
+    let Told::Grants(Ok(grants)) = side.ask(Ask::Grants) else { panic!("no permissions") };
+    assert_eq!(grants.iter().map(|g| g.text.len()).collect::<Vec<_>>(), [2, 1]);
     let Told::Images(Ok(images)) = side.ask(Ask::Images) else { panic!("no versions") };
     assert_eq!(images.running.version, "0.2");
     let Told::Events(Ok(events)) = side.ask(Ask::Events(1)) else { panic!("no events") };
@@ -93,9 +97,12 @@ fn what_the_services_say_by_themselves_is_heard() {
     assert!(matches!(side.ask(Ask::Assistant), Told::Assistant(Err(Trouble::Missing))));
     let system = shared.system(&bus.address);
     side.hears(Heard::Owner(Service::System, true));
-    for (name, heard) in
-        [("EventsChanged", Heard::Events), ("ModeChanged", Heard::Mode), ("PendingChanged", Heard::Pending)]
-    {
+    for (name, heard) in [
+        ("EventsChanged", Heard::Events),
+        ("ModeChanged", Heard::Mode),
+        ("PendingChanged", Heard::Pending),
+        ("WidgetGrantsChanged", Heard::Grants),
+    ] {
         signal(&system, SYSTEM, name);
         side.hears(heard);
     }
@@ -173,6 +180,7 @@ fn every_deed_reaches_the_right_service() {
         (Deed::Retry(Source::Session, id()), "session Retry 2"),
         (Deed::Cancel(Source::Session, id()), "session Cancel 2"),
         (Deed::Mode(Mode::Locked), "SetMode locked"),
+        (Deed::Revoke("saat".into()), "sys_kde_control.design_widget_revoke {\"name\":\"saat\"}"),
         (Deed::Stop, "Lockdown"),
         (Deed::ShowApproval, "ShowApproval"),
         (Deed::OpenAssistant, "OpenAssistant"),

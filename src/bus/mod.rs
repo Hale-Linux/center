@@ -59,6 +59,8 @@ pub enum Heard {
     Pending,
     /// The assistant has another mode.
     Mode,
+    /// The person allowed something to a widget, or no longer does.
+    Grants,
     /// The flow of the session has changed.
     Flow,
     /// The assistant has changed.

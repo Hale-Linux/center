@@ -180,3 +180,47 @@ fn without_the_services_nothing_can_be_pressed_by_mistake() {
     }
     assert!(matches!(play.stage.app().mode, Known::No(_)));
 }
+
+#[test]
+fn a_permission_of_a_widget_can_be_taken_back() {
+    let mut play = Play::new(World::ordinary(), Page::Memo, (1000, 1500), 1.0, Lang::Tr, Mood::Night);
+    play.hides("İzin verdiğin parçalar");
+    play.stage.advance(1_000.0);
+    play.change(Heard::Grants, |w| w.grants = Ok(world::allowed()));
+    play.shows("İzin verdiğin parçalar");
+    play.shows("Döviz");
+    play.shows("Takvimini okuyabilir. Değiştiremez, internete gönderemez.");
+    let (job, deed) = play.press("revoke ajanda");
+    assert_eq!(deed, Deed::Revoke("ajanda".into()));
+    play.stage.click("revoke ajanda");
+    assert!(play.deeds().is_empty(), "once is enough");
+    // The system says no: it stays, and the page says so.
+    play.tell(Told::Did(job, Ok(answer(Status::Failed, "", ("Olmadı.", "It did not work.")))));
+    play.shows("İzin geri alınamadı.");
+    play.shows("Bugün");
+    // It works.
+    play.stage.advance(1_000.0);
+    let (job, _) = play.press("revoke ajanda");
+    play.world.borrow_mut().grants.as_mut().unwrap().remove(0);
+    play.tell(Told::Did(job, Ok(answer(Status::Ok, "", ("", "")))));
+    play.stage.advance(1_000.0);
+    play.hides("Bugün");
+    play.shows("Döviz");
+    // A haled that knows no permissions is no reason for a word about it.
+    play.change(Heard::Grants, |w| w.grants = Err(Trouble::Unknown));
+    play.stage.advance(1_000.0);
+    play.hides("İzin verdiğin parçalar");
+}
+
+#[test]
+fn permissions_read_well_in_both_languages() {
+    for (lang, mood) in [(Lang::Tr, Mood::Night), (Lang::En, Mood::Day)] {
+        let usual = World { grants: Ok(world::allowed()), ..World::ordinary() };
+        for (name, world) in [("usual", usual), ("long", World::long())] {
+            let mut play = Play::new(world, Page::Memo, (1000, 1500), 1.0, lang, mood);
+            play.stage.advance(700.0);
+            play.keep(&format!("memo/grants-{name}-{}", lang.code()));
+            assert!(play.stage.is_consistent());
+        }
+    }
+}

@@ -1,6 +1,7 @@
 //! The six pages. Each has a function that looks at what is known and says how things are, and one
 //! that draws it.
 
+pub mod grants;
 pub mod help;
 pub mod helpers;
 pub mod history;

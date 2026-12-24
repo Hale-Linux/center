@@ -27,6 +27,7 @@ fn rules(which: Which) -> Vec<String> {
                 own("EventsChanged"),
                 own("PendingChanged"),
                 own("ModeChanged"),
+                own("WidgetGrantsChanged"),
             ]
         }
         Which::Session => vec![
@@ -108,6 +109,7 @@ fn understand(m: &Message) -> Option<Heard> {
         (_, "EventsChanged") => Some(Heard::Events),
         (_, "PendingChanged") => Some(Heard::Pending),
         (_, "ModeChanged") => Some(Heard::Mode),
+        (_, "WidgetGrantsChanged") => Some(Heard::Grants),
         (_, "FlowChanged") => Some(Heard::Flow),
         _ => None,
     }

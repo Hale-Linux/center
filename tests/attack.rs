@@ -4,7 +4,7 @@ mod world;
 
 use hale_center::{
     app::Page,
-    model::{Trouble, answer, events, pending, read, rules},
+    model::{Trouble, answer, events, grants, pending, read, rules},
 };
 use hale_ui::{Code, Lang, Mood};
 use serde_json::{Value, json};
@@ -28,6 +28,10 @@ fn all_say(text: &str) -> World {
     (world.events, world.flow) = (events(&all), events(&all));
     world.pending = pending(&json!([{"id": "a", "title": words, "asked": {"who": text, "path": text}}]).to_string());
     world.rules = rules(&json!({"kinds": [{"title": words, "locked": "run"}, {"title": words}]}).to_string());
+    world.grants = grants(
+        &json!({"a": {"title": words, "text": [words, words]}, text: {"title": {"tr": "", "en": ""}, "text": [words]}})
+            .to_string(),
+    );
     let version = |v: &str| json!({"version": format!("{v}{text}"), "time": text, "digest": text});
     world.images = read(&json!({"running": version("1"), "next": version("2"), "previous": version("0")}).to_string());
     let assistant = world.assistant.as_mut().unwrap();

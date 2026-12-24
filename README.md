@@ -13,7 +13,7 @@ them is missing, the page says so and the rest keeps working.
 
 The page Memo also shows who answers. When Memo knows other assistants, the person chooses between them there; one that is not
 ready is first taken to the place where it is signed in or installed. Memo stays connected behind all of them, and the
-levels of the page are the same for each.
+levels of the page are the same for each. Widgets that were allowed something are listed there, with a way to take it back.
 
 The page Görünüm / Look shows the design in use and the ready ones, chooses night or day, takes changes back, and leads
 back to the default. All of that is done by `hale-design` of [design](https://github.com/Hale-Linux/design), run as the

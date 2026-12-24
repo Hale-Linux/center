@@ -3,7 +3,7 @@
 use crate::{
     app::{Center, Msg, Step, parts},
     model::{Assistant, Known, Mode, Rules, Verdict},
-    pages::{helpers, status},
+    pages::{grants, helpers, status},
     work::Deed,
 };
 use hale_ui::{
@@ -111,6 +111,7 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
         parts::news(app),
         Some(column(facts.into_iter().flatten()).gap(18.0).width(FILL)),
         helpers::draw(app),
+        grants::draw(app),
         known.then(|| table(app, env)),
     ])
 }

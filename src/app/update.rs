@@ -120,7 +120,11 @@ impl Center {
     fn look_at_page(&mut self, cx: &mut Cx<Msg>) {
         match self.page {
             Page::Status => self.want(Topic::Facts, cx),
-            Page::Updates | Page::Memo => self.want(Topic::Rules, cx),
+            Page::Updates => self.want(Topic::Rules, cx),
+            Page::Memo => {
+                self.want(Topic::Rules, cx);
+                self.want(Topic::Grants, cx);
+            }
             Page::Look => self.want(Topic::Design, cx),
             Page::History => self.want(Topic::Flow, cx),
             Page::Help => {}
@@ -192,6 +196,10 @@ impl Center {
                 self.rules = rules.into();
                 self.arrived(Topic::Rules, cx);
             }
+            Told::Grants(grants) => {
+                self.grants = grants.into();
+                self.arrived(Topic::Grants, cx);
+            }
             Told::Images(images) => {
                 self.images = images.into();
                 self.settled();
@@ -254,6 +262,8 @@ impl Center {
             }
             Heard::Pending => self.want(Topic::Pending, cx),
             Heard::Mode => self.want(Topic::Mode, cx),
+            Heard::Grants if self.page == Page::Memo => self.want(Topic::Grants, cx),
+            Heard::Grants => {}
             Heard::Flow if self.page == Page::History => self.want(Topic::Flow, cx),
             Heard::Flow => {}
             Heard::Assistant(changes) => {

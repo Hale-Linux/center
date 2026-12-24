@@ -6,6 +6,7 @@ mod asked;
 mod assistant;
 mod design;
 mod event;
+mod grants;
 mod image;
 mod rules;
 
@@ -16,6 +17,7 @@ pub use event::{
     Actor, Answer, Event, MOST_EVENTS, POINTS_TOOL, Pending, Progress, State, Status, Undo, answer, events, merged,
     pending,
 };
+pub use grants::{Grant, grants};
 pub use image::{IMAGE_TOOL, Image, Images};
 pub use rules::{Kind, Mode, Rules, Updates, Verdict, rules};
 
