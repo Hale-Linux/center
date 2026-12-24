@@ -146,8 +146,8 @@ fn words(app: &Center, now: &Situation) -> (Words, Words) {
         Situation::GoesBack(_) => (
             t("Önceki sürüme dönülecek.", "The computer will go back to the previous version."),
             t(
-                "Yeniden başlayınca önceki sürümle açılır. Dosyaların ve uygulamaların yerinde kalır.",
-                "It starts with the previous version after a restart. Your files and apps stay where they are.",
+                "Bilgisayar yeniden başlayınca önceki sürümle açılır. Dosyaların ve uygulamaların yerinde kalır.",
+                "The computer will start with the previous version. Your files and apps stay where they are.",
             ),
         ),
         Situation::Failed(why) => (t("Son güncelleme olmadı.", "The last update did not work."), why.clone()),
@@ -224,7 +224,7 @@ fn versions(app: &Center, i: &Images) -> Node<Msg> {
     let (next, previous) = if i.goes_back { (&i.previous, &None) } else { (&i.next, &i.previous) };
     if let Some(next) = next {
         let undo = staged_by(app).filter(|_| free).map(|id| {
-            link(t("Vazgeç", "Call it off"), Msg::Do(Deed::Undo(Source::System, id))).id("call off").size(15.0).node()
+            link(t("Vazgeç", "Cancel"), Msg::Do(Deed::Undo(Source::System, id))).id("call off").size(15.0).node()
         });
         rows.push(line(t("Sırada", "Next"), next, undo));
     }
@@ -253,7 +253,7 @@ pub fn actions(app: &Center) -> Vec<Node<Msg>> {
             vec![action(t("Güncelleme ara", "Look for an update"), Msg::Do(Deed::Look)).enabled(false).node()]
         }
         Situation::Waiting(_) => {
-            let mut all: Vec<Node<Msg>> = stop(app, t("Vazgeç", "Call it off")).into_iter().collect();
+            let mut all: Vec<Node<Msg>> = stop(app, t("Vazgeç", "Cancel")).into_iter().collect();
             all.push(action(t("Onay ekranını aç", "Open the approval screen"), Msg::Do(Deed::ShowApproval)).node());
             all
         }

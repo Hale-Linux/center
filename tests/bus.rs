@@ -325,7 +325,7 @@ fn the_window_follows_an_update_over_the_bus() {
     let system = shared.system(&bus.address);
     let _session = shared.session(&bus.address);
     let app = Center::new(Box::new(Computer::at(&bus.address, &bus.address)), Page::Updates);
-    let mut stage = Stage::new(app, 1000, 680, 1.0, Options::default());
+    let mut stage = Stage::new(app, 1000, 720, 1.0, Options::default());
     let until = |stage: &mut Stage<Center>, text: &str| {
         let end = Instant::now() + Duration::from_secs(10);
         while !stage.words().iter().any(|w| w.contains(text)) {

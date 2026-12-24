@@ -16,7 +16,7 @@ const WORLDS: [(&str, Make); 4] =
 /// where KWin puts a window that is dragged to the edge without asking for its smallest size.
 const SCREENS: [(u32, u32, f32); 8] = [
     (760, 520, 1.0),
-    (1000, 680, 1.0),
+    (1000, 720, 1.0),
     (1366, 768, 1.0),
     (1920, 1080, 1.25),
     (1140, 780, 1.5),
@@ -34,7 +34,7 @@ fn every_page_can_be_drawn() {
                     [(Lang::Tr, Mood::Night), (Lang::En, Mood::Day), (Lang::Tr, Mood::Day), (Lang::En, Mood::Night)]
                 {
                     // Everything in the usual window; one language and mood are enough for the rest.
-                    if (w, h) != (1000, 680)
+                    if (w, h) != (1000, 720)
                         && (lang, mood) != (Lang::Tr, Mood::Night)
                         && (lang, mood) != (Lang::En, Mood::Day)
                     {
@@ -53,7 +53,7 @@ fn every_page_can_be_drawn() {
 #[test]
 fn a_report_can_be_read() {
     for (lang, mood, size, scale) in [
-        (Lang::Tr, Mood::Night, (1000, 680), 1.0),
+        (Lang::Tr, Mood::Night, (1000, 720), 1.0),
         (Lang::En, Mood::Day, (760, 520), 1.0),
         (Lang::Tr, Mood::Day, (1366, 768), 1.0),
         (Lang::Tr, Mood::Night, (1520, 1040), 2.0),

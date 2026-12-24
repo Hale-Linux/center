@@ -28,7 +28,7 @@ const MOST_LOG: u64 = 64 << 20;
 /// All parts, already without anything personal.
 pub(super) fn parts(place: &Place, said: &Said) -> (Vec<Part>, Redactor) {
     let mut redactor = Redactor::new(place.lang, &names::known(place.root, &place.tools));
-    let nothing = place.word(t("Bilgi alınamadı.", "Nothing could be learned."));
+    let nothing = place.word(t("Bilgi alınamadı.", "No information could be read."));
     let mut all = Vec::new();
     let mut add = |title: Words, text: String| {
         let text = redactor.clean(text.trim_end());

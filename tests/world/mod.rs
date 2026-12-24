@@ -378,7 +378,7 @@ impl Play {
     }
 
     pub fn usual(world: World, page: Page) -> Self {
-        Self::new(world, page, (1000, 680), 1.0, Lang::Tr, Mood::Night)
+        Self::new(world, page, (1000, 720), 1.0, Lang::Tr, Mood::Night)
     }
 
     /// Something is said to the window.

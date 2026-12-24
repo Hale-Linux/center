@@ -67,7 +67,12 @@ fn list(app: &Center, all: &[Event]) -> Node<Msg> {
         rows.push(line(app, e));
     }
     if all.len() as u32 >= app.history.most && app.history.most < 10 * PAGE_OF_EVENTS {
-        rows.push(link(t("Daha eskiler", "Older ones"), Msg::More).id("more").node().pad_each(TIMES, 16.0, 0.0, 0.0));
+        rows.push(
+            link(t("Daha eskileri göster", "Show older ones"), Msg::More)
+                .id("more")
+                .node()
+                .pad_each(TIMES, 16.0, 0.0, 0.0),
+        );
     }
     column(rows).width(FILL)
 }
@@ -114,7 +119,7 @@ fn under(e: &Event, open: bool) -> Option<Node<Msg>> {
         }
         State::Running | State::Waiting => {
             let (ring, word) = if e.state == State::Running {
-                (RingState::Working, t("Sürüyor", "Going on"))
+                (RingState::Working, t("Sürüyor", "In progress"))
             } else {
                 (RingState::Waiting, state_word(RingState::Waiting))
             };
@@ -163,7 +168,7 @@ fn details(e: &Event, now: i64) -> Node<Msg> {
     let (day, clock) = (time::day(e.time, now), time::clock(e.time));
     let when = parts::both(day, clock);
     let result = match e.state {
-        State::Running => t("Sürüyor", "Going on"),
+        State::Running => t("Sürüyor", "In progress"),
         State::Waiting => state_word(RingState::Waiting),
         State::Done => t("Yapıldı", "Done"),
         State::Failed => t("Olmadı", "It did not work"),

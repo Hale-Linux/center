@@ -40,7 +40,7 @@ fn main() -> ExitCode {
     let window = wayland::Surface::Window {
         title: if options.lang == Lang::Tr { "Hale Merkezi" } else { "Hale Center" }.to_owned(),
         app_id: "org.halelinux.center".to_owned(),
-        size: (1000, 680),
+        size: (1000, 720),
         smallest: (760, 520),
     };
     match wayland::run(Center::new(Box::<Computer>::default(), page), options, window) {

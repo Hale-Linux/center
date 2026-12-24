@@ -97,14 +97,13 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
         let name = parts::group(t("Ne kadar serbest?", "How much it may do"));
         column([name, modes(app), hint]).gap(12.0).width(FILL)
     });
-    let rules = known.then(|| table(app, env));
+    // The switch brings a distance of its own above and below.
+    let facts = [Some(about(&app.assistant)), known.then(|| brake(app)), modes];
     parts::page([
         Some(parts::opening(env, title, more)),
         parts::news(app),
-        Some(about(&app.assistant)),
-        known.then(|| brake(app)),
-        modes,
-        rules,
+        Some(column(facts.into_iter().flatten()).gap(18.0).width(FILL)),
+        known.then(|| table(app, env)),
     ])
 }
 
@@ -139,7 +138,7 @@ fn brake(app: &Center) -> Node<Msg> {
     } else {
         t(
             "Kapatınca süren işleri hemen durur, bekleyen istekleri iptal olur.",
-            "Turning it off stops what it is doing at once and calls off what it is asking for.",
+            "Turning it off stops what it is doing at once and cancels what it is asking for.",
         )
     };
     let switch = toggle(
