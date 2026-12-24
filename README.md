@@ -49,6 +49,6 @@ on a computer without Hale:
 | `src/app` | the window: what is known, what is going on, what every key means |
 | `src/pages` | the six pages |
 | `src/bus`, `src/work.rs` | questions and requests to the services, never in the window's thread |
-| `src/design.rs` | runs `hale-design` |
+| `src/design.rs`, `src/follow.rs` | runs `hale-design`, and hears when the look was changed elsewhere |
 | `src/model`, `src/facts.rs` | what the services and the computer say |
 | `src/report` | the report, and what is taken out of it |

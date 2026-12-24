@@ -166,6 +166,8 @@ impl Center {
     fn told(&mut self, told: Told, cx: &mut Cx<Msg>) {
         match told {
             Told::Heard(heard) => self.heard(heard, cx),
+            Told::NewLook if self.page == Page::Look => self.want(Topic::Design, cx),
+            Told::NewLook => {}
             Told::Did(number, answer) => self.answered(number, answer, cx),
             Told::Report(report) => self.help.show(report),
             Told::Saved(result) => self.help.saved(result),
@@ -231,6 +233,12 @@ impl Center {
             }
             Told::Design(design) => {
                 self.look.design = design.into();
+                // Somebody else has changed something since: it is no longer the last thing that was done.
+                if let (Some((_, id)), Some(now)) = (&self.look.done, self.look.design.get())
+                    && now.changes.iter().skip(1).any(|c| c.id == *id)
+                {
+                    self.look.done = None;
+                }
                 self.arrived(Topic::Design, cx);
             }
         }

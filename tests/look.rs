@@ -227,3 +227,61 @@ fn the_real_answers_are_understood() {
     assert!(d.changes.iter().all(|c| c.time > 0 && !c.text.is_empty()));
     assert!(d.own.len() >= 4);
 }
+
+#[test]
+fn a_look_changed_elsewhere_is_shown_at_once() {
+    let mut play = page();
+    let (number, _) = play.press("design kagit");
+    let id = play.world.borrow().design.as_ref().unwrap().changes[0].id.clone();
+    play.tell(Told::Did(number, Ok(answer(Status::Ok, &id, ("“Kağıt” görünümü seçildi.", "x")))));
+    play.stage.advance(1000.0);
+    play.asked();
+    play.shows("“Kağıt” görünümü seçildi.");
+    // The assistant goes back to the default.
+    {
+        let mut world = play.world.borrow_mut();
+        let design = world.design.as_mut().unwrap();
+        design.ready.iter_mut().for_each(|r| r.present = false);
+        design.own.clear();
+        let text = hale_ui::t("Hale'nin varsayılan görünümüne dönüldü.", "Back to the default.");
+        design.changes.insert(0, hale_center::model::Restyled { id: "20261224-9".into(), time: 0, text });
+    }
+    play.tell(Told::NewLook);
+    play.stage.advance(1000.0);
+    assert!(play.asked().contains(&Ask::Design));
+    play.shows("Hale’nin kendi görünümü");
+    play.shows("Hale'nin varsayılan görünümüne dönüldü.");
+    assert_eq!(play.stage.app().look.done, None, "it is no longer the last thing that was done");
+    let (_, deed) = play.press("undo 20261224-9");
+    assert_eq!(deed, Deed::Restyle(Restyle::Undo("20261224-9".into())));
+}
+
+#[test]
+fn nobody_asks_for_a_look_that_is_not_shown() {
+    let mut play = Play::new(World::ordinary(), Page::Status, (1000, 800), 1.0, Lang::Tr, Mood::Night);
+    play.asked();
+    play.stage.advance(1000.0);
+    play.tell(Told::NewLook);
+    play.stage.advance(1000.0);
+    assert!(!play.asked().contains(&Ask::Design));
+}
+
+/// Hale Center wears the design as every window does. The files are what `hale-design` writes for the ready ones.
+#[test]
+fn the_page_works_in_every_design() {
+    for (name, look, mood) in [
+        ("lavanta", include_str!("looks/lavanta.json"), Mood::Night),
+        ("kagit", include_str!("looks/kagit.json"), Mood::Day),
+        ("fosfor", include_str!("looks/fosfor.json"), Mood::Night),
+    ] {
+        let mut play = Play::new(World::ordinary(), Page::Look, (1000, 1400), 1.0, Lang::Tr, mood);
+        play.asked();
+        play.keep(&format!("look/in-hale-{name}"));
+        play.stage.follow(look, (760, 520));
+        play.stage.advance(1000.0);
+        play.keep(&format!("look/in-{name}"));
+        play.shows("Hazır görünümler");
+        let (_, deed) = play.press("design cam");
+        assert_eq!(deed, Deed::Restyle(Restyle::Load("cam".into())), "{name}");
+    }
+}

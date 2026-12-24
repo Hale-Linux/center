@@ -5,6 +5,7 @@ use crate::{
     bus::{Bus, Heard, Which, desktop, session::Session, system::System},
     design::{self, Restyle},
     facts::Facts,
+    follow,
     model::{Answer, Assistant, Design, Event, IMAGE_TOOL, Images, Mode, Pending, Rules, Status, Trouble, read},
     report::{self, Place, Report, Said, Tools},
 };
@@ -99,6 +100,8 @@ pub enum Deed {
 pub enum Told {
     /// Said by a service itself.
     Heard(Heard),
+    /// The look of the desktop may have changed.
+    NewLook,
     /// See [`Ask::Facts`].
     Facts(Facts),
     /// See [`Ask::Firewall`].
@@ -145,6 +148,7 @@ pub trait Backend {
 pub struct Computer {
     addresses: Option<[String; 2]>,
     designer: Option<PathBuf>,
+    settings: Option<PathBuf>,
     line: Option<Line>,
 }
 
@@ -157,6 +161,11 @@ impl Computer {
     /// Changes the look with this program instead of the usual one.
     pub fn with_designer(self, program: impl Into<PathBuf>) -> Self {
         Self { designer: Some(program.into()), ..self }
+    }
+
+    /// Looks for the settings of the person in this folder instead of the usual one.
+    pub fn with_settings(self, folder: impl Into<PathBuf>) -> Self {
+        Self { settings: Some(folder.into()), ..self }
     }
 }
 
@@ -176,6 +185,10 @@ impl Backend for Computer {
             let tell = tell.clone();
             move |heard| tell(Told::Heard(heard))
         };
+        if let Some(settings) = self.settings.clone().or_else(follow::settings) {
+            let tell = tell.clone();
+            follow::follow(&settings, move || tell(Told::NewLook));
+        }
         let [system, session] = self.addresses.clone().map_or([None, None], |a| a.map(Some));
         let system_bus = Bus::new(Which::System, system, ear(&tell));
         let session_bus = Bus::new(Which::Session, session, ear(&tell));

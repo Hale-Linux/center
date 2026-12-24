@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "id": "20261224-144712-0000",
+  "name": "Lavanta",
+  "look": "night",
+  "moods": {
+    "day": {
+      "accent": "#7A4FB0",
+      "accentText": "#7A4FB0",
+      "action": "#3A3350",
+      "base": "#F6F2FA",
+      "border": "#3A335042",
+      "bronze": "#7A4FB0",
+      "green": "#3E6E4B",
+      "hairline": "#3A335029",
+      "hover": "#E9E5EE",
+      "onAccent": "#FFFFFF",
+      "onAction": "#F6F2FA",
+      "orange": "#8A5A17",
+      "panel": "#FAF8FC",
+      "raised": "#FDFCFE",
+      "red": "#98453C",
+      "ring": "#7A4FB0",
+      "selection": "#7A4FB042",
+      "shadow": "#2A272338",
+      "sheet": "#FDFCFE",
+      "sky": "#F6F2FA",
+      "text": "#3A3350",
+      "text2": "#544E68",
+      "text3": "#726C83"
+    },
+    "night": {
+      "accent": "#CBA6F7",
+      "accentText": "#CBA6F7",
+      "action": "#E6E1F7",
+      "base": "#242138",
+      "border": "#E6E1F757",
+      "bronze": "#CBA6F7",
+      "green": "#A6E3B8",
+      "hairline": "#E6E1F71A",
+      "hover": "#3D3A51",
+      "onAccent": "#1B1712",
+      "onAction": "#2B2545",
+      "orange": "#F9D2A0",
+      "panel": "#2B283F",
+      "raised": "#332F46",
+      "red": "#F2A0B5",
+      "ring": "#F5C2E7",
+      "selection": "#CBA6F742",
+      "shadow": "#00000070",
+      "sheet": "#27243B",
+      "sky": "#2B2545",
+      "text": "#E6E1F7",
+      "text2": "#CBC6DC",
+      "text3": "#AAA5BC"
+    }
+  },
+  "sky": {
+    "day": {
+      "bottom": "#F7F1FC",
+      "light": "#F3EDFA",
+      "middle": "#CDB6EC",
+      "top": "#F6F2FA",
+      "warm": "#AC8DD4"
+    },
+    "night": {
+      "bottom": "#3A2F5C",
+      "coolGlow": "#BF9CEA",
+      "crest": "#F0BFE9",
+      "haze": "#A58ACE",
+      "middle": "#9A7FC4",
+      "top": "#2B2545",
+      "warmEdge": "#D6ADF3"
+    }
+  },
+  "fonts": {
+    "heading": "Schibsted Grotesk",
+    "mono": "JetBrains Mono",
+    "text": "Inter"
+  },
+  "scale": 1,
+  "radius": 14,
+  "motion": {
+    "normal": 220,
+    "quick": 120,
+    "slow": 420
+  },
+  "strip": {
+    "clock": "",
+    "date": false,
+    "floating": true,
+    "ground": true,
+    "height": 46,
+    "marks": "line",
+    "opacity": 0.9,
+    "position": "top",
+    "width": "compact"
+  },
+  "wallpaper": {
+    "halo": true,
+    "kind": "sky"
+  },
+  "keys": {
+    "calendar": "Meta+C",
+    "close": "Alt+F4",
+    "field": "Meta",
+    "panel": "Meta+M",
+    "stream": "Meta+A",
+    "terminal": "Meta+Return"
+  }
+}
