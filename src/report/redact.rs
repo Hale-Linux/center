@@ -32,11 +32,13 @@ pub enum Kind {
     Id,
     /// A file or folder of the person.
     File,
+    /// What was typed behind the name of a program.
+    Command,
 }
 
 impl Kind {
     /// All of them, the most personal first.
-    pub const ALL: [Kind; 10] = [
+    pub const ALL: [Kind; 11] = [
         Kind::User,
         Kind::Host,
         Kind::Network,
@@ -47,6 +49,7 @@ impl Kind {
         Kind::Mail,
         Kind::Id,
         Kind::File,
+        Kind::Command,
     ];
 
     /// What stands in its place.
@@ -62,6 +65,7 @@ impl Kind {
             Kind::Mail => t("e-posta", "e-mail address"),
             Kind::Id => t("kimlik", "id"),
             Kind::File => t("dosya", "file"),
+            Kind::Command => t("komut", "command"),
         }
     }
 }
@@ -137,7 +141,8 @@ impl Redactor {
     pub fn new(lang: Lang, names: &[Name]) -> Self {
         let mut spellings = Vec::new();
         for n in names {
-            let trimmed = n.text.trim();
+            let plain = plain(&n.text);
+            let trimmed = plain.trim();
             if trimmed.is_empty() {
                 continue;
             }
@@ -153,6 +158,7 @@ impl Redactor {
 
     /// The text without anything personal.
     pub fn clean(&mut self, text: &str) -> String {
+        let text = &plain(text);
         let mut finds = shapes::find(text);
         self.find_names(text, &mut finds);
         // What begins first counts; of two that begin together, the longer one.
@@ -190,8 +196,8 @@ impl Redactor {
         });
         let word = f.kind.word();
         match f.kind {
-            // There is one of these on most computers, and files are not told apart.
-            Kind::Host | Kind::File => format!("[{}]", word.get(self.lang)),
+            // There is one of these on most computers, and the others are not told apart.
+            Kind::Host | Kind::File | Kind::Command => format!("[{}]", word.get(self.lang)),
             _ => format!("[{} {number}]", word.get(self.lang)),
         }
     }
@@ -216,9 +222,20 @@ impl Redactor {
     }
 }
 
+/// A text without signs that nobody sees. They could turn a line around, or stand in the middle of a name
+/// so that it is not found.
+fn plain(text: &str) -> String {
+    let unseen = |c: char| {
+        c.is_control() && c != '\n' && c != '\t'
+            || matches!(c, '\u{ad}' | '\u{61c}' | '\u{180e}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}')
+            || matches!(c, '\u{2060}'..='\u{206f}' | '\u{feff}' | '\u{fff9}'..='\u{fffb}' | '\u{e0000}'..='\u{e007f}')
+    };
+    text.chars().filter(|c| !unseen(*c)).collect()
+}
+
 /// Whether a word stands where the name of a person has to be.
 fn is_named(low: &str, from: usize, to: usize) -> bool {
-    const BEFORE: [&str; 11] = [
+    const BEFORE: [&str; 13] = [
         "/home/",
         "/run/media/",
         "user ",
@@ -230,6 +247,8 @@ fn is_named(low: &str, from: usize, to: usize) -> bool {
         "account ",
         "owner=",
         "owner ",
+        "acct=",
+        "unix-user:",
     ];
     let before = low[..from].trim_end_matches(['"', '\'', '‘', '“']);
     let after = &low[to..];

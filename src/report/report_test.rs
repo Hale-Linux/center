@@ -28,6 +28,9 @@ impl Made {
 {"__REALTIME_TIMESTAMP":"1766534400000000","MESSAGE":"wlp3s0: associate with 3c:06:30:12:ab:cd at Kaya Evi","SYSLOG_IDENTIFIER":"kernel"}
 {"__REALTIME_TIMESTAMP":"1766534400000000","MESSAGE":"ata1: SATA disk WX91A1234567 on seyma-dizustu","SYSLOG_IDENTIFIER":"kernel"}
 {"__REALTIME_TIMESTAMP":"1766534400000000","MESSAGE":"cannot open /home/sdenizk/Belgeler/dilekçe.odt","SYSLOG_IDENTIFIER":"baloo"}
+{"__REALTIME_TIMESTAMP":"1766534400000000","MESSAGE":"cannot open /home/sdenizk/Belgeler/dava.odt","SYSLOG_IDENTIFIER":"baloo"}
+{"__REALTIME_TIMESTAMP":"1766534400000000","MESSAGE":"USER_CMD pid=9 uid=1000 msg='cwd=\"/\" cmd=6D6F756E742064696C656BC3A765'","SYSLOG_IDENTIFIER":"audit"}
+{"__REALTIME_TIMESTAMP":"1766534400000000","MESSAGE":"\u202egerçek sden\u200bizk","SYSLOG_IDENTIFIER":"x"}
 END"#,
         );
         made
@@ -89,6 +92,9 @@ fn a_report_tells_about_the_computer_and_not_about_the_person() {
             "8c1a0b52",
             "dilekçe",
             "kulaklığım",
+            "64696C656BC3A765",
+            "\u{202e}",
+            "\u{200b}",
         ] {
             assert!(!text.contains(secret), "{secret} is still in\n{text}");
         }
@@ -97,6 +103,7 @@ fn a_report_tells_about_the_computer_and_not_about_the_person() {
     }
     let hidden = made.report(Lang::Tr).hidden();
     assert!(hidden.tr.contains("1 ağ adı") && hidden.en.contains("1 network name"), "{hidden:?}");
+    assert!(hidden.tr.contains("2 dosya, 1 komut"), "every file counts: {hidden:?}");
 }
 
 /// The page promises that nothing of what Memo wrote is in a report. haled describes a command by its

@@ -1,6 +1,9 @@
 //! Finds what can be recognised by its shape or by the words around it.
 
-use super::redact::{Find, HOME, Kind};
+use super::{
+    redact::{Find, HOME, Kind},
+    typed,
+};
 
 /// Whether nothing that belongs to a word stands directly before or after this place.
 pub(super) fn is_word(text: &str, from: usize, to: usize) -> bool {
@@ -30,12 +33,13 @@ pub(super) fn find(text: &str) -> Vec<Find> {
         serials(line, &mut add);
         disks(line, &mut add);
         shapes(line, &mut add);
+        typed::find(line, &mut add);
         start += line.len();
     }
     finds
 }
 
-type Add<'a> = &'a mut dyn FnMut(usize, usize, Kind, &str);
+pub(super) type Add<'a> = &'a mut dyn FnMut(usize, usize, Kind, &str);
 
 fn hex(b: u8) -> bool {
     b.is_ascii_hexdigit()
@@ -233,7 +237,7 @@ fn homes(line: &str, add: Add) {
             let first = person + end + 1 + from;
             let to = first + path_end(&line[first..], line[..at].chars().next_back());
             if to > first {
-                add(first, to, Kind::File, "file");
+                add(first, to, Kind::File, &line[first..to]);
             }
         }
     }

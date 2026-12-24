@@ -7,6 +7,7 @@ mod names;
 mod redact;
 mod run;
 mod shapes;
+mod typed;
 
 pub use collect::Place;
 pub use redact::Kind;
