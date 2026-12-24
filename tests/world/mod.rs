@@ -65,9 +65,9 @@ pub fn list(all: &[String]) -> Vec<Event> {
     events(&format!("[{}]", all.join(","))).unwrap()
 }
 
-/// A usual evening.
-pub fn flow() -> Vec<Event> {
-    let mut all = list(&[
+/// A usual evening, as the services tell about it.
+pub fn evening() -> Vec<String> {
+    vec![
         event("7", 0, "memo", ["Belgeler yedekleniyor", "Backing up documents", "", ""], "running", "no"),
         event(
             "6",
@@ -148,31 +148,39 @@ pub fn flow() -> Vec<Event> {
             "no",
         ),
         event("0", 40 * DAY, "user", ["GIMP kuruldu", "GIMP installed", "", ""], "done", "yes"),
-    ]);
+    ]
+}
+
+/// The same as the program knows it.
+pub fn flow() -> Vec<Event> {
+    let mut all = list(&evening());
     all[1].reason = "wifi sürekli kopuyor, bak bakalım".into();
     all
 }
 
-pub fn rules() -> Rules {
-    read(
-        r#"{"updates":"auto","kinds":[
+pub const RULES: &str = r#"{"updates":"auto","kinds":[
         {"title":{"tr":"Bakmak ve okumak","en":"Looking and reading"},"locked":"run","hybrid":"run","autonomous":"run"},
         {"title":{"tr":"Uygulama kurmak ve kaldırmak","en":"Installing and removing apps"},"locked":"hold","hybrid":"run","autonomous":"run"},
         {"title":{"tr":"Ses, ekran, görünüm, güç","en":"Sound, display, looks, power"},"locked":"hold","hybrid":"run","autonomous":"run"},
         {"title":{"tr":"Servisler","en":"Services"},"locked":"refuse","hybrid":"hold","autonomous":"run"},
         {"title":{"tr":"Güvenlik duvarı","en":"Firewall"},"locked":"refuse","hybrid":"hold","autonomous":"run"},
         {"title":{"tr":"Sistemin sürümü","en":"The version of the system"},"locked":"refuse","hybrid":"hold","autonomous":"run"},
-        {"title":{"tr":"Geri alınamayan işler","en":"What cannot be undone"},"locked":"refuse","hybrid":"password","autonomous":"password"}]}"#,
+        {"title":{"tr":"Geri alınamayan işler","en":"What cannot be undone"},"locked":"refuse","hybrid":"password","autonomous":"password"}]}"#;
+
+pub fn rules() -> Rules {
+    read(RULES).unwrap()
+}
+
+/// The versions on this computer, with more of them behind the previous one.
+pub fn versions(more: &str) -> String {
+    format!(
+        r#"{{"running":{{"version":"0.2","time":"2026-12-23T18:04:11Z","digest":"sha256:1f2e3d4c5b6a"}},
+            "previous":{{"version":"0.1","time":"2026-12-12T10:00:00Z","digest":"sha256:0a1b2c3d4e5f"}}{more}}}"#
     )
-    .unwrap()
 }
 
 pub fn images(more: &str) -> Images {
-    read(&format!(
-        r#"{{"running":{{"version":"0.2","time":"2026-12-23T18:04:11Z","digest":"sha256:1f2e3d4c5b6a"}},
-            "previous":{{"version":"0.1","time":"2026-12-12T10:00:00Z","digest":"sha256:0a1b2c3d4e5f"}}{more}}}"#
-    ))
-    .unwrap()
+    read(&versions(more)).unwrap()
 }
 
 pub const NEXT: &str = r#","next":{"version":"0.3","time":"2026-12-24T17:30:00Z","digest":"sha256:aa"}"#;
@@ -198,7 +206,7 @@ pub fn report() -> Report {
             part("Sistem", "System", "Sürüm: Hale 0.2\nÇalışan: 0.2  2026-12-23T18:04:11Z  sha256:1f2e3d4c5b6a\nÇekirdek: 7.1.0-200.fc45.x86_64\nBaşlatma satırı: root=UUID=[kimlik 1] rw rhgb quiet lockdown=integrity\nMasaüstü: KDE wayland\nDil: tr_TR.UTF-8\nAçık kaldığı süre: 3:12\nBoş yer: 412 GB / 512 GB\nBoş bellek: 5,1 GB / 8,2 GB\nGüvenli önyükleme: açık\nSELinux: enforcing".into()),
             part("Donanım", "Hardware", "Bilgisayar: LENOVO ThinkPad".into()),
             part("Diskler", "Disks", "NAME SIZE TYPE".into()),
-            part("Olmayan servisler", "Failed services", "Olmayan servis yok.".into()),
+            part("Hata veren servisler", "Failed services", "Hata veren servis yok.".into()),
             part("Ağ", "Network", "connected:full\nwlp3s0:wifi:connected".into()),
             part("Yapılanlar", "What was done", "2026-12-24 23.43  sys_systemd_manage.restart  done  Bluetooth yeniden başlatıldı".into()),
             part("Kayıtlar", "Log", log.collect::<Vec<_>>().join("\n")),

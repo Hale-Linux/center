@@ -3,6 +3,9 @@ PREFIX ?= /usr
 DESTDIR ?=
 CARGO ?= cargo
 PROGRAM := build/hale-center
+# For the test in KWin: a checkout of Hale-Linux/ui, and the scale of the screen.
+UI ?= ../ui
+SCALE ?= 1
 # Days and times in the tests are those of this zone.
 export TZ := Europe/Istanbul
 
@@ -20,6 +23,17 @@ check:
 
 test:
 	$(CARGO) test --locked
+
+# Runs it in the KWin of an unpacked image: make desktop TREE=… [UI=…] [SCALE=…]; needs proot, see kwin.sh
+desktop: build
+	$(CARGO) build --release --locked --example fake-hale
+	$(CARGO) build --release --locked --manifest-path $(UI)/Cargo.toml --target-dir target/ui -p hale-ui \
+		--features wayland --example fake-input
+	for test in alone update window; do \
+		$(UI)/tests/wayland/kwin.sh -r $(TREE) -x $(SCALE) -o tests/out/desktop-$(SCALE) -t tests/desktop/$$test.sh \
+			$(PROGRAM) data/org.halelinux.center.desktop tests/desktop/lib.sh target/release/examples/fake-hale \
+			target/ui/release/examples/fake-input || exit 1; \
+	done
 
 install:
 	install -Dm755 $(PROGRAM) $(DESTDIR)$(PREFIX)/bin/hale-center
