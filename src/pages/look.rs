@@ -201,7 +201,7 @@ fn picture_of(s: &Sketch, width: f32) -> Node<Msg> {
     let halo = ring(RingState::Idle).size((height * 0.78).round()).stroke(1.0).ink(ink(s.ring.fade(0.55))).node();
     let (w, h) = ((width * 0.46).round(), (height * 0.46).round());
     let window = stack([
-        put(bar(w, height * 0.09, s.panel).round_top(round), 0.0, 0.0),
+        put(bar(w, height * 0.09, s.panel).radius(round), 0.0, 0.0),
         put(bar(w * 0.26, 2.0, s.text), 8.0, height * 0.045 - 1.0),
         put(bar(w * 0.62, 2.0, s.text), 8.0, h * 0.40),
         put(bar(w * 0.74, 2.0, s.quiet), 8.0, h * 0.54),
