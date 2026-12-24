@@ -23,8 +23,9 @@ Tests need `dbus-daemon`. With `HALE_CENTER_OUT=folder make test` they keep a pi
 there: both languages, night and day, ordinary, long and empty content, small and large windows.
 
 `make real CORE=../core` asks the real `haled` and `hale-session` of a built core, on a bus of their own,
-and goes the whole way of an update with them. Only `bootc`, `systemd-run` and the approval screen are
-played, by the programs in `tests/real`. It needs `proot`, and root.
+and goes the whole way of an update with them. Only `bootc`, `systemd-run`, the step that takes the
+accounts along to an older version and the approval screen are played, by the programs in `tests/real`.
+It needs `proot`, and root.
 
 `make desktop TREE=…` runs the program in the KWin of an unpacked image, types into it, and measures
 what it costs. The services are played by `examples/fake-hale.rs`, which also helps to look at the window
