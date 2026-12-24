@@ -41,7 +41,7 @@ impl Tools {
         // It may still be writing what nobody reads, or hang.
         let _ = child.kill();
         let _ = child.wait();
-        let text = String::from_utf8_lossy(&all.ok()?).into_owned();
+        let text = String::from_utf8(all.ok()?).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned());
         (!text.trim().is_empty()).then_some(text)
     }
 }
