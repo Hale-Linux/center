@@ -8,8 +8,10 @@ use crate::{
 };
 use hale_ui::prelude::*;
 
-/// Between two questions about the same thing, in milliseconds.
+/// From one question to the next about the same thing, in milliseconds.
 const BREATH: f64 = 500.0;
+/// A question without an answer for so long is lost.
+const LOST: f64 = 60_000.0;
 /// After this long without an answer the page says so.
 const PATIENCE: f64 = 6_000.0;
 /// haled lists no more than this at once.
@@ -92,7 +94,7 @@ impl Center {
             }
             Msg::Told(told) => self.told(*told, cx),
             Msg::Again(topic) => {
-                self.turns[topic as usize] = Turn::default();
+                self.turns[topic as usize].again = false;
                 self.want(topic, cx);
             }
             Msg::Late(round) => self.late = round == self.round && matches!(self.mode, Known::Asked),
@@ -131,23 +133,28 @@ impl Center {
         cx.after(PATIENCE, Msg::Late(self.round));
     }
 
-    /// Asks a question, unless the same one is under way: then once more after its answer.
-    pub(super) fn want(&mut self, topic: Topic, _cx: &mut Cx<Msg>) {
+    /// Asks a question. While the same one is under way, or right after it, it is asked later: a
+    /// flood of news leads to two questions a second.
+    pub(super) fn want(&mut self, topic: Topic, cx: &mut Cx<Msg>) {
         let turn = &mut self.turns[topic as usize];
-        if turn.under_way {
+        let since = cx.now() - turn.last;
+        if turn.under_way && since < LOST {
             turn.again = true;
-            return;
+        } else if since < BREATH {
+            if !std::mem::replace(&mut turn.again, true) {
+                cx.after(BREATH - since, Msg::Again(topic));
+            }
+        } else {
+            *turn = Turn { under_way: true, again: false, last: cx.now() };
+            self.backend.ask(topic.question(&self.history, self.events.get().is_some()));
         }
-        turn.under_way = true;
-        self.backend.ask(topic.question(&self.history, self.events.get().is_some()));
     }
 
     fn arrived(&mut self, topic: Topic, cx: &mut Cx<Msg>) {
         let turn = &mut self.turns[topic as usize];
-        if turn.again {
-            cx.after(BREATH, Msg::Again(topic));
-        } else {
-            *turn = Turn::default();
+        turn.under_way = false;
+        if std::mem::take(&mut turn.again) {
+            self.want(topic, cx);
         }
     }
 

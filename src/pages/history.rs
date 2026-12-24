@@ -10,6 +10,8 @@ use hale_ui::{Color, Words, prelude::*, pressable};
 
 /// The width of the times.
 const TIMES: f32 = 60.0;
+/// The distance of words to the edge of the background behind them.
+const INSET: f32 = 12.0;
 
 impl Actor {
     /// Who that is for the person who reads it.
@@ -77,18 +79,19 @@ fn line(app: &Center, e: &Event) -> Node<Msg> {
         }
         words.extend(details);
         let line = row([time, column(words).gap(3.0).width(FILL)]).items(Align::Baseline).width(FILL);
-        // The background sticks out a little, so that the text stays in line with the title.
         let back = match (look.focused, look.hovered) {
             (true, _) => Ink::Selection,
             (_, true) => Ink::Hairline,
             _ => Ink::Raw(Color::CLEAR),
         };
-        stack([line.pad_xy(0.0, 9.0)]).width(FILL).back(back)
+        stack([line.pad_xy(INSET, 9.0)]).width(FILL).back(back)
     });
     let who = text(e.actor.name()).size(14.0).ink(Ink::Text3).lines(1).node();
     // What can be done stands on the line of the words under the title.
     let right = column([who.height(24.0), remedy(app, e, busy).unwrap_or_else(space)]).items(Align::End);
-    row([body.width(FILL), right.pad_each(0.0, 10.0, 0.0, 0.0)]).gap(20.0).items(Align::Start).width(FILL)
+    // The background sticks out at the left, so that the text stays in line with the title.
+    let body = body.width(FILL).shift(-INSET, 0.0);
+    row([body, right.pad_each(0.0, 10.0, 0.0, 0.0)]).gap(20.0 - INSET).items(Align::Start).width(FILL)
 }
 
 /// The quiet line under the title: how it went, then what there is to say about it.

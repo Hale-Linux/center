@@ -74,7 +74,7 @@ impl Deed {
             Deed::Protect => t("Güvenlik duvarı açılıyor", "Turning the firewall on"),
             Deed::Undo(..) => t("Geri alınıyor", "Undoing it"),
             Deed::Retry(..) => t("Yeniden deneniyor", "Trying again"),
-            Deed::Mode(_) => t("Memo’nun izinleri değişiyor", "Changing what Memo may do"),
+            Deed::Mode(_) => t("Memo’nun yetkisi değişiyor", "Changing what Memo may do"),
             _ => Words::default(),
         }
     }
@@ -89,7 +89,7 @@ impl Deed {
             Deed::Undo(..) => t("Geri alınamadı.", "It was not undone."),
             Deed::Retry(..) => t("Yeniden denenemedi.", "It was not tried again."),
             Deed::Cancel(..) => t("Durdurulamadı.", "It was not stopped."),
-            Deed::Mode(_) => t("Memo’nun izinleri değişmedi.", "What Memo may do has not changed."),
+            Deed::Mode(_) => t("Memo’nun yetkisi değişmedi.", "What Memo may do has not changed."),
             Deed::Stop => t("Memo durdurulamadı.", "Memo was not stopped."),
             Deed::ShowApproval => t("Onay ekranı açılamadı.", "The approval screen did not open."),
             Deed::OpenAssistant => t("Memo açılamadı.", "Memo did not open."),

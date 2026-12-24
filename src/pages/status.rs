@@ -94,7 +94,7 @@ impl Attention {
             Attention::Missing(_) => (
                 t("Sistemin bir parçası çalışmıyor.", "A part of the system is not running."),
                 t(
-                    "Güncellemeler, geçmiş ve Memo’nun izinleri şu an görünmüyor. Bilgisayarı yeniden başlatmak çoğu zaman yeter.",
+                    "Güncellemeler, geçmiş ve Memo’nun yetkisi şu an görünmüyor. Bilgisayarı yeniden başlatmak çoğu zaman yeter.",
                     "Updates, the history and what Memo may do cannot be shown right now. Restarting the computer usually helps.",
                 ),
             ),
@@ -180,17 +180,19 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
 fn facts(app: &Center) -> Node<Msg> {
     let facts = app.facts.as_ref();
     let version = facts.map_or_else(Words::default, |f| same(f.system.clone()));
+    // As long as there is hope for an answer the place stays empty.
+    let open = || if app.late { parts::unknown() } else { Words::default() };
     let made = app.images.get().and_then(|i| i.running.made()).map(time::date).unwrap_or_default();
     let last = match (app.updated, &app.events) {
         (Some(at), _) => time::when(at, app.now()),
         (None, Known::Yes(_)) => t("Henüz yok", "None yet"),
         (None, Known::No(_)) => parts::unknown(),
-        (None, Known::Asked) => Words::default(),
+        (None, Known::Asked) => open(),
     };
     let known = |k: &Known<bool>| match k {
         Known::Yes(on) => parts::on_off(*on),
         Known::No(_) => parts::unknown(),
-        Known::Asked => Words::default(),
+        Known::Asked => open(),
     };
     let space = facts.and_then(|f| f.disk);
     let memory = facts.and_then(|f| f.memory);
@@ -206,7 +208,7 @@ fn facts(app: &Center) -> Node<Msg> {
         parts::fact(t("Bellek", "Memory"), memory.map(used).unwrap_or_default()),
         parts::fact(t("Güvenli önyükleme", "Secure Boot"), boot),
         parts::fact(t("Güvenlik duvarı", "Firewall"), known(&app.firewall)),
-        parts::fact("Memo", assistant(&app.assistant)),
+        parts::fact("Memo", if app.assistant == Known::Asked { open() } else { assistant(&app.assistant) }),
     ])
 }
 

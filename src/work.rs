@@ -132,7 +132,15 @@ pub trait Backend {
 /// The computer this program runs on.
 #[derive(Default)]
 pub struct Computer {
+    addresses: Option<[String; 2]>,
     line: Option<Line>,
+}
+
+impl Computer {
+    /// Looks for the services on the buses at these addresses.
+    pub fn at(system: &str, session: &str) -> Self {
+        Self { addresses: Some([system.to_owned(), session.to_owned()]), line: None }
+    }
 }
 
 #[derive(Clone)]
@@ -150,8 +158,9 @@ impl Backend for Computer {
             let tell = tell.clone();
             move |heard| tell(Told::Heard(heard))
         };
-        let system_bus = Bus::new(Which::System, ear(&tell));
-        let session_bus = Bus::new(Which::Session, ear(&tell));
+        let [system, session] = self.addresses.clone().map_or([None, None], |a| a.map(Some));
+        let system_bus = Bus::new(Which::System, system, ear(&tell));
+        let session_bus = Bus::new(Which::Session, session, ear(&tell));
         self.line = Some(Line {
             system: System::new(system_bus.clone()),
             session: Session::new(session_bus.clone()),

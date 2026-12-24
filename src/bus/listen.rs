@@ -38,8 +38,13 @@ fn rules(which: Which) -> Vec<String> {
 }
 
 /// Connects, hands the connection over, and listens until it breaks.
-pub(super) async fn listen(which: Which, tell: SyncSender<Result<Connection, Trouble>>, hear: impl Fn(Heard)) {
-    let (connection, mut stream) = match open(which).await {
+pub(super) async fn listen(
+    which: Which,
+    address: Option<&str>,
+    tell: SyncSender<Result<Connection, Trouble>>,
+    hear: impl Fn(Heard),
+) {
+    let (connection, mut stream) = match open(which, address).await {
         Ok(both) => both,
         Err(e) => {
             eprintln!("hale-center: no connection to the {which:?} bus: {e}");
@@ -65,8 +70,12 @@ pub(super) async fn listen(which: Which, tell: SyncSender<Result<Connection, Tro
     }
 }
 
-async fn open(which: Which) -> zbus::Result<(Connection, MessageStream)> {
-    let builder = if which == Which::System { Builder::system() } else { Builder::session() };
+async fn open(which: Which, address: Option<&str>) -> zbus::Result<(Connection, MessageStream)> {
+    let builder = match (address, which) {
+        (Some(address), _) => Builder::address(address),
+        (None, Which::System) => Builder::system(),
+        (None, Which::Session) => Builder::session(),
+    };
     let connection = builder.method_timeout(PATIENCE).build().await?;
     let stream = MessageStream::from(&connection);
     for rule in rules(which) {

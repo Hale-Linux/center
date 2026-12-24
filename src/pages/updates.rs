@@ -20,7 +20,7 @@ pub enum Situation {
     /// The person has to allow it.
     Waiting(Way),
     /// It is being done; the event that tells about it, if there is one.
-    Busy(Way, Option<Event>),
+    Busy(Way, Option<Box<Event>>),
     /// This version starts with the next restart.
     Ready(Words),
     /// The previous version starts with the next restart.
@@ -55,7 +55,7 @@ pub fn situation(app: &Center) -> Situation {
         let event = app.events.get().and_then(|all| all.iter().find(|e| !job.event.is_empty() && e.id == job.event));
         return match job.step {
             Step::Waiting => Situation::Waiting(way(job)),
-            Step::Running => Situation::Busy(way(job), event.cloned()),
+            Step::Running => Situation::Busy(way(job), event.cloned().map(Box::new)),
             Step::Asked | Step::Settling if job.deed == Deed::GoBack => Situation::Busy(Way::Back, None),
             Step::Asked | Step::Settling => Situation::Looking,
         };
@@ -64,7 +64,7 @@ pub fn situation(app: &Center) -> Situation {
         let way = if e.is_upgrade() { Way::Up } else { Way::Back };
         return match e.state {
             State::Waiting => Situation::Waiting(way),
-            _ => Situation::Busy(way, Some(e.clone())),
+            _ => Situation::Busy(way, Some(Box::new(e.clone()))),
         };
     }
     let i = match &app.images {

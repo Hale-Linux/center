@@ -78,6 +78,7 @@ type Ear = Box<dyn Fn(Heard) + Send + Sync>;
 
 struct Inner {
     which: Which,
+    address: Option<String>,
     held: Mutex<Option<Connection>>,
     ear: Ear,
 }
@@ -88,9 +89,9 @@ pub struct Bus(Arc<Inner>);
 
 impl Bus {
     /// Nothing happens before the first call. `ear` hears what the services say by themselves; it is
-    /// called on another thread.
-    pub fn new(which: Which, ear: impl Fn(Heard) + Send + Sync + 'static) -> Self {
-        Self(Arc::new(Inner { which, held: Mutex::new(None), ear: Box::new(ear) }))
+    /// called on another thread. Without an address it is the bus everybody uses.
+    pub fn new(which: Which, address: Option<String>, ear: impl Fn(Heard) + Send + Sync + 'static) -> Self {
+        Self(Arc::new(Inner { which, address, held: Mutex::new(None), ear: Box::new(ear) }))
     }
 
     /// The connection; the first one to ask makes it.
@@ -102,7 +103,7 @@ impl Bus {
         let (tell, told) = mpsc::sync_channel(1);
         let bus = self.clone();
         let started = thread::Builder::new().name("bus".into()).spawn(move || {
-            zbus::block_on(listen::listen(bus.0.which, tell, |heard| (bus.0.ear)(heard)));
+            zbus::block_on(listen::listen(bus.0.which, bus.0.address.as_deref(), tell, |heard| (bus.0.ear)(heard)));
             *bus.0.held.lock().unwrap_or_else(PoisonError::into_inner) = None;
         });
         started.map_err(|e| Trouble::Failed(e.to_string()))?;
@@ -141,7 +142,10 @@ fn why(e: &zbus::Error) -> Trouble {
         zbus::Error::MethodError(name, text, _) => (name.to_string(), text.clone().unwrap_or_default()),
         zbus::Error::FDO(e) => (e.name().to_string(), e.description().unwrap_or_default().to_owned()),
         zbus::Error::InputOutput(e) if e.kind() == ErrorKind::TimedOut => return Trouble::Silent,
-        zbus::Error::InputOutput(_) | zbus::Error::Address(_) | zbus::Error::Handshake(_) => return Trouble::Missing,
+        zbus::Error::InputOutput(_)
+        | zbus::Error::Connection(..)
+        | zbus::Error::Address(_)
+        | zbus::Error::Handshake(_) => return Trouble::Missing,
         other => return Trouble::Failed(other.to_string()),
     };
     let last = name.rsplit('.').next().unwrap_or_default();

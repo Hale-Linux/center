@@ -83,7 +83,7 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
     let (title, more) = match &app.mode {
         Known::Yes(mode) => (mode.sentence(), Words::default()),
         Known::No(why) => {
-            (t("Memo’nun izinleri şu an görünmüyor.", "What Memo may do cannot be shown right now."), why.words())
+            (t("Memo’nun yetkisi şu an görünmüyor.", "What Memo may do cannot be shown right now."), why.words())
         }
         Known::Asked => (same("Memo"), Words::default()),
     };

@@ -95,12 +95,20 @@ pub enum Topic {
 
 const TOPICS: usize = Topic::Assistant as usize + 1;
 
-/// One question of a kind is under way at a time; whatever happens meanwhile is asked for once more
-/// afterwards.
-#[derive(Clone, Copy, Debug, Default)]
+/// One question of a kind is under way at a time, and there is a pause before the next one. Whatever
+/// happens meanwhile is asked for once more afterwards.
+#[derive(Clone, Copy, Debug)]
 struct Turn {
     under_way: bool,
     again: bool,
+    /// When the last one was asked.
+    last: f64,
+}
+
+impl Default for Turn {
+    fn default() -> Self {
+        Turn { under_way: false, again: false, last: f64::NEG_INFINITY }
+    }
 }
 
 /// The list of what was done.
