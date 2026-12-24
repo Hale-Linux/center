@@ -175,6 +175,10 @@ impl Center {
             Told::Mode(mode) => {
                 self.mode = mode.into();
                 self.late = false;
+                // What was asked for is in force, whatever is still to be heard about it.
+                if let Known::Yes(now) = self.mode {
+                    self.jobs.retain(|j| j.deed != Deed::Mode(now));
+                }
                 self.arrived(Topic::Mode, cx);
             }
             Told::Rules(rules) => {
@@ -187,8 +191,10 @@ impl Center {
                 self.arrived(Topic::Images, cx);
             }
             Told::Events(events) => {
-                self.updated = self.updated.max(events.as_deref().ok().and_then(last_update));
                 let events = events.map(|new| merged(new, self.events.get().map_or(&[], Vec::as_slice)));
+                if let Ok(all) = &events {
+                    self.updated = last_update(all);
+                }
                 let before = std::mem::replace(&mut self.events, events.into());
                 // Somebody else, the computer itself perhaps, is bringing in another version.
                 if let (Some(before), Some(now)) = (before.get(), self.events.get())

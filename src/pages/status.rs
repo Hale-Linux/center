@@ -1,7 +1,7 @@
 //! Durum: is everything fine, and if not, what is the one thing to do?
 
 use crate::{
-    app::{Center, Msg, parts},
+    app::{Center, FAR_BACK, Msg, parts},
     facts::{SecureBoot, Space},
     model::{Assistant, Images, Known, Trouble},
     pages::updates::name_of,
@@ -185,8 +185,8 @@ fn facts(app: &Center) -> Node<Msg> {
     let made = app.images.get().and_then(|i| i.running.made()).map(time::date).unwrap_or_default();
     let last = match (app.updated, &app.events) {
         (Some(at), _) => time::when(at, app.now()),
-        (None, Known::Yes(_)) => t("Henüz yok", "None yet"),
-        (None, Known::No(_)) => parts::unknown(),
+        (None, Known::Yes(all)) if all.len() < FAR_BACK as usize => t("Henüz yok", "None yet"),
+        (None, Known::Yes(_) | Known::No(_)) => parts::unknown(),
         (None, Known::Asked) => open(),
     };
     let known = |k: &Known<bool>| match k {

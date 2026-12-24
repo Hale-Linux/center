@@ -50,8 +50,11 @@ fn a_freer_level_needs_the_password_and_a_stricter_one_applies_at_once() {
 
     // Allowed.
     let (job, _) = play.press("mode autonomous");
+    play.tell(Told::Did(job, Ok(answer(Status::PendingApproval, "31", ("", "")))));
+    play.shows("Onayını bekliyor");
     play.world.borrow_mut().mode = Ok(Mode::Autonomous);
     play.tell(Told::Heard(Heard::Mode));
+    play.hides("Onayını bekliyor");
     play.tell(Told::Did(job, Ok(answer(Status::Ok, "31", ("", "")))));
     play.shows("Memo sistemi sana sormadan değiştirebilir.");
     play.hides(text.0);

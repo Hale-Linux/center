@@ -38,6 +38,19 @@ fn everything_is_fine() {
 }
 
 #[test]
+fn the_last_update_is_one_that_stayed() {
+    let words = ["Sistem güncellemesi hazır", "The system update is ready", "", ""];
+    let update = |state: &str| list(&[about_image(&event("50", 0, "user", words, state, "yes"), "bootc_upgrade")]);
+    let mut play = page(|w| w.events = Ok(update("done")));
+    play.shows("Bugün 23:47");
+    play.change(Heard::Events, |w| w.events = Ok(update("undone")));
+    play.shows("Henüz yok");
+    // So many things happened since that it cannot be found.
+    let other = |i: i64| event(&format!("e{i}"), i, "memo", ["Bir iş", "A thing", "", ""], "done", "no");
+    page(|w| w.events = Ok(list(&(0..200).map(other).collect::<Vec<_>>()))).shows("Bilinmiyor");
+}
+
+#[test]
 fn what_waits_for_the_person_comes_first() {
     let mut play = page(|w| {
         w.pending = Ok(waiting(&[("9", "Bluetooth yeniden başlatılacak", "Bluetooth will be restarted")]));

@@ -127,6 +127,9 @@ pub struct History {
 /// How many events the history shows at first, and how many more each time.
 pub const PAGE_OF_EVENTS: u32 = 50;
 
+/// How many events of haled are looked at, to find the last update among them.
+pub const FAR_BACK: u32 = 200;
+
 /// The program.
 pub struct Center {
     backend: Box<dyn Backend>,
@@ -158,7 +161,7 @@ pub struct Center {
     pub help: Help,
     /// When a new version was looked for in this window.
     pub looked: Option<i64>,
-    /// When the last new version was brought in.
+    /// When the last new version was brought in, as far as the events go back.
     pub updated: Option<i64>,
     /// The system has not answered for a while.
     pub late: bool,
@@ -317,7 +320,7 @@ impl Topic {
             Topic::Mode => Ask::Mode,
             Topic::Rules => Ask::Rules,
             Topic::Images => Ask::Images,
-            Topic::Events => Ask::Events(if again { 30 } else { 200 }),
+            Topic::Events => Ask::Events(if again { 30 } else { FAR_BACK }),
             Topic::Flow => Ask::Flow(history.most),
             Topic::Pending => Ask::Pending,
             Topic::Assistant => Ask::Assistant,
