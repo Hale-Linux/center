@@ -99,6 +99,30 @@ fn a_report_tells_about_the_computer_and_not_about_the_person() {
     assert!(hidden.tr.contains("1 ağ adı") && hidden.en.contains("1 network name"), "{hidden:?}");
 }
 
+/// The page promises that nothing of what Memo wrote is in a report. haled describes a command by its
+/// first eighty letters, and a restore point by the name it was given.
+#[test]
+fn commands_and_labels_are_not_in_a_report() {
+    let made = Made::new("commands");
+    let one = |tool: &str, action: &str, detail: &str| {
+        format!(
+            r#"{{"id":"{action}","tool":"{tool}","action":"{action}","state":"done","title":{{"tr":"Bir iş","en":"A thing"}},
+            "detail":{{"tr":"{detail}","en":"{detail}"}}}}"#
+        )
+    };
+    let all = [
+        one("sys_network_security", "sandbox_run", "curl -u ali:gizli1 example.org"),
+        one("sys_package_env", "distrobox_exec", "mysql -pgizli2"),
+        one("sys_btrfs_snapshot", "create", "gizli3 öncesi"),
+        one("sys_systemd_manage", "restart", "Yeniden açıldı, çalışıyor."),
+    ];
+    let said = Said { images: None, events: events(&format!("[{}]", all.join(","))).unwrap() };
+    let tools = Tools { folder: Some(made.0.join("bin")) };
+    let text = collect(&Place { root: &made.0, tools, lang: Lang::Tr }, &said, 0).text();
+    assert!(text.contains("sandbox_run  done  Bir iş") && text.contains("Yeniden açıldı, çalışıyor."), "{text}");
+    assert!(!text.contains("gizli"), "{text}");
+}
+
 #[test]
 fn a_computer_that_tells_nothing_still_gets_a_report() {
     let made = Made::new("silent");

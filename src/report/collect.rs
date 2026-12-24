@@ -148,7 +148,8 @@ impl Place<'_> {
         [state, devices].concat()
     }
 
-    /// What haled did. What the person asked the assistant for is not in here.
+    /// What haled did. What the person asked the assistant for is not in here, nor what others wrote: haled
+    /// describes a command by the command, and a restore point by the name somebody gave it.
     fn events(&self, said: &Said) -> String {
         let line = |e: &Event| {
             let state = match e.state {
@@ -161,7 +162,8 @@ impl Place<'_> {
                 State::Other => "?",
             };
             let when = time::Moment::of(e.time).file_name();
-            let (title, detail) = (e.title.get(self.lang), e.detail.get(self.lang));
+            let foreign = ["sandbox_run", "distrobox_exec"].contains(&e.action.as_str()) || e.is_about_point();
+            let (title, detail) = (e.title.get(self.lang), if foreign { "" } else { e.detail.get(self.lang) });
             format!("{when}  {}.{}  {state}  {title} {detail}", e.tool, e.action).trim_end().to_owned()
         };
         if said.events.is_empty() {
