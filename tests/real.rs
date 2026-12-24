@@ -281,6 +281,7 @@ fn not_for_everybody(core: &Core, side: &mut Side) {
     until(&mut stage, &answer.text.tr);
     keep(&mut stage, "refused");
     look_at_rules(&mut stage, "rules-refused");
+    until(&mut stage, "Bu hesap bilgisayarın yöneticisi değil.");
 }
 
 /// The table is at the end of the page of Memo.

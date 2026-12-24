@@ -204,7 +204,15 @@ fn table(app: &Center, env: &Env) -> Node<Msg> {
             "This version of the system cannot show the details of every kind of action.",
         )),
     };
-    column([title, body]).gap(12.0).width(FILL).max_width(760.0)
+    let guest = app.rules.get().is_some_and(Rules::is_for_guest);
+    let mut all = vec![title, body];
+    if guest {
+        all.push(quiet(t(
+            "Bu hesap bilgisayarın yöneticisi değil. Yapamaz yazan işleri yalnızca bir yönetici isteyebilir.",
+            "This account does not administer the computer. Only an administrator can ask for what it may not do.",
+        )));
+    }
+    column(all).gap(12.0).width(FILL).max_width(760.0)
 }
 
 fn rows(rules: &Rules, now: Option<Mode>, env: &Env) -> Node<Msg> {

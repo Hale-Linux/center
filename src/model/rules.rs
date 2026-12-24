@@ -105,6 +105,14 @@ pub struct Rules {
     pub kinds: Vec<Kind>,
 }
 
+impl Rules {
+    /// Whether they are those of somebody who does not administer the computer: for others nothing is
+    /// out of reach as soon as they are asked.
+    pub fn is_for_guest(&self) -> bool {
+        self.kinds.iter().any(|k| k.hybrid == Verdict::Refuse)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -115,5 +123,15 @@ mod tests {
         assert_eq!(Mode::from_code("root"), None);
         assert!(Mode::Locked.raises(Mode::Hybrid) && !Mode::Autonomous.raises(Mode::Hybrid));
         assert!(!Mode::Hybrid.raises(Mode::Hybrid));
+    }
+
+    #[test]
+    fn rules_tell_who_administers_the_computer() {
+        let rules = |hybrid| Rules {
+            kinds: vec![Kind { locked: Verdict::Refuse, hybrid, ..Kind::default() }],
+            ..Rules::default()
+        };
+        assert!(rules(Verdict::Refuse).is_for_guest());
+        assert!(!rules(Verdict::Password).is_for_guest() && !Rules::default().is_for_guest());
     }
 }
