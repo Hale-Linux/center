@@ -216,7 +216,7 @@ pub fn report() -> Report {
             part("Sistem", "System", "Sürüm: Hale 0.2\nÇalışan: 0.2  2026-12-23T18:04:11Z  sha256:1f2e3d4c5b6a\nÇekirdek: 7.1.0-200.fc45.x86_64\nBaşlatma satırı: root=UUID=[kimlik 1] rw rhgb quiet lockdown=integrity\nMasaüstü: KDE wayland\nDil: tr_TR.UTF-8\nAçık kaldığı süre: 3:12\nBoş yer: 412 GB / 512 GB\nBoş bellek: 5,1 GB / 8,2 GB\nGüvenli önyükleme: açık\nSELinux: enforcing".into()),
             part("Donanım", "Hardware", "Bilgisayar: LENOVO ThinkPad".into()),
             part("Diskler", "Disks", "NAME SIZE TYPE".into()),
-            part("Hata veren servisler", "Failed services", "Hata veren servis yok.".into()),
+            part("Hata veren hizmetler", "Failed services", "Hata veren hizmet yok.".into()),
             part("Ağ", "Network", "connected:full\nwlp3s0:wifi:connected".into()),
             part("Yapılanlar", "What was done", "2026-12-24 23.43  sys_systemd_manage.restart  done  Bluetooth yeniden başlatıldı".into()),
             part("Kayıtlar", "Log", log.collect::<Vec<_>>().join("\n")),
