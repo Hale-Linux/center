@@ -9,7 +9,7 @@ use hale_center::{
     work::{Ask, Deed, Source, Told},
 };
 use hale_ui::Code;
-use world::{Play, World, answer, event, list};
+use world::{Play, World, about_image, answer, event, list};
 
 fn page() -> Play {
     let mut play = Play::usual(World::ordinary(), Page::History);
@@ -127,6 +127,16 @@ fn nothing_yet_and_nobody_there_are_two_things() {
     let play = Play::usual(World::broken(), Page::History);
     play.shows("Geçmiş şu an görünmüyor.");
     play.shows(&Trouble::Missing.words().tr);
+}
+
+#[test]
+fn a_look_of_the_computer_that_found_nothing_is_left_out() {
+    let words = ["Yeni sürüm arandı", "Looked for a new version", "Sistem güncel, sürüm 0.2.", "Up to date."];
+    for (actor, text) in [("system", "Henüz bir şey yapılmadı."), ("user", "Yeni sürüm arandı")] {
+        let mut world = World::ordinary();
+        world.flow = Ok(list(&[about_image(&event("50", 0, actor, words, "done", "no"), "bootc_upgrade")]));
+        Play::usual(world, Page::History).shows(text);
+    }
 }
 
 #[test]

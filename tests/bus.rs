@@ -11,7 +11,7 @@ use fake::{
 use hale_center::{
     app::{Center, Page},
     bus::{Heard, Service},
-    model::{Change, Mode, Status, Trouble, Verdict},
+    model::{Change, Mode, State as How, Status, Trouble, Verdict},
     work::{Ask, Computer, Deed, Source, Told},
 };
 use hale_ui::{Mood, Options, headless::Stage};
@@ -46,7 +46,6 @@ fn usual() -> Shared {
         newer: Some(json!({"version": "0.3", "time": "2026-12-24T18:04:11Z", "digest": "sha256:bb"})),
         rules: Some(json!({"updates": "auto", "kinds": [{"title": {"tr": "Servisler", "en": "Services"},
                            "locked": "refuse", "hybrid": "hold", "autonomous": "run"}]})),
-        can_check: true,
         assistant: assistant.into_iter().collect(),
         ..State::default()
     })
@@ -104,19 +103,33 @@ fn what_the_services_say_by_themselves_is_heard() {
 }
 
 #[test]
-fn a_request_is_followed_until_there_is_something_to_say() {
+fn a_request_that_takes_long_can_be_followed_at_once() {
     let bus = Daemon::start("follow");
     let shared = usual();
-    shared.now().planning = 2;
+    shared.now().slow = true;
     let _system = shared.system(&bus.address);
     let mut side = Side::at(&bus.address);
     let answer = side.act(Deed::Upgrade).unwrap();
-    assert_eq!(answer.status, Status::PendingApproval, "`running` with nothing written down is no answer");
-    assert_eq!(shared.calls().len(), 3);
+    assert_eq!((answer.status, shared.calls().len()), (Status::Running, 1));
+    let Told::Events(Ok(events)) = side.ask(Ask::Events(1)) else { panic!("no events") };
+    assert_eq!((&events[0].id, events[0].state), (&answer.snapshot_id, How::Running));
+    shared.planned();
     let Told::Pending(Ok(pending)) = side.ask(Ask::Pending) else { panic!("nothing waits") };
     assert_eq!(pending[0].id, answer.snapshot_id);
     side.act(Deed::Cancel(Source::System, answer.snapshot_id.clone())).unwrap();
     assert_eq!(shared.calls(), [format!("Cancel {}", answer.snapshot_id)]);
+}
+
+#[test]
+fn an_older_haled_is_asked_again_until_there_is_something_to_say() {
+    let bus = Daemon::start("older");
+    let shared = usual();
+    shared.now().old = true;
+    shared.now().thinking = 2;
+    let _system = shared.system(&bus.address);
+    let answer = Side::at(&bus.address).act(Deed::Upgrade).unwrap();
+    assert_eq!(answer.status, Status::PendingApproval, "`running` with nothing written down is no answer");
+    assert_eq!(shared.calls().len(), 3);
 }
 
 #[test]
@@ -125,10 +138,12 @@ fn looking_for_a_version_downloads_nothing_where_that_is_possible() {
     let shared = usual();
     let _system = shared.system(&bus.address);
     let mut side = Side::at(&bus.address);
+    // The server is slow. Nothing is written down about a look, so there is nothing to follow either.
+    shared.now().thinking = 1;
     assert_eq!(side.act(Deed::Look).unwrap().status, Status::Ok);
-    assert_eq!(shared.calls(), ["sys_package_env.bootc_check"]);
+    assert_eq!(shared.calls(), ["sys_package_env.bootc_check"; 2]);
     // An older haled knows only the whole way.
-    shared.now().can_check = false;
+    shared.now().old = true;
     assert_eq!(side.act(Deed::Look).unwrap().status, Status::PendingApproval);
     assert_eq!(shared.calls(), ["sys_package_env.bootc_check", "sys_package_env.bootc_upgrade"]);
 }
@@ -237,6 +252,7 @@ fn the_desktop_asks_before_a_restart_and_shows_files() {
 fn the_window_follows_an_update_over_the_bus() {
     let bus = Daemon::start("window");
     let shared = usual();
+    shared.now().slow = true;
     let system = shared.system(&bus.address);
     let _session = shared.session(&bus.address);
     let app = Center::new(Box::new(Computer::at(&bus.address, &bus.address)), Page::Updates);
@@ -254,6 +270,11 @@ fn the_window_follows_an_update_over_the_bus() {
     until(&mut stage, "Hale 0.3");
     until(&mut stage, "Yeni bir sürüm var.");
     assert!(stage.click("action"));
+    until(&mut stage, "Yeni sürüm aranıyor.");
+    until(&mut stage, "Bu pencereyi kapatsan da sürer.");
+    shared.planned();
+    signal(&system, SYSTEM, "PendingChanged");
+    signal(&system, SYSTEM, "EventsChanged");
     until(&mut stage, "Yeni sürüm için onayın bekleniyor.");
     let set = |state: &str, more: &[(&str, Value)]| {
         let mut s = shared.now();
@@ -263,7 +284,9 @@ fn the_window_follows_an_update_over_the_bus() {
             s.events[0][*k] = v.clone();
         }
     };
-    set("running", &[("progress", json!({"part": 0.42, "bytes": 180_000_000, "total": 412_000_000}))]);
+    let title = json!({"tr": "Yeni sürüm indiriliyor", "en": "Downloading the new version"});
+    let progress = json!({"part": 0.42, "bytes": 180_000_000, "total": 412_000_000});
+    set("running", &[("title", title), ("progress", progress)]);
     signal(&system, SYSTEM, "PendingChanged");
     signal(&system, SYSTEM, "EventsChanged");
     until(&mut stage, "Yeni sürüm indiriliyor.");

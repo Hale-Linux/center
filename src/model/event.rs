@@ -134,6 +134,18 @@ impl Event {
     pub fn is_upgrade(&self) -> bool {
         self.tool == IMAGE_TOOL && self.action == "bootc_upgrade"
     }
+
+    /// Whether it did bring one. When there was none, that is also done, but there is nothing to take
+    /// back.
+    pub fn brought_version(&self) -> bool {
+        self.is_upgrade() && self.state == State::Done && self.undo != Undo::No
+    }
+
+    /// Whether the computer looked for a new version by itself and found none, which it does several
+    /// times a day.
+    pub fn found_nothing(&self) -> bool {
+        self.actor == Actor::System && self.is_upgrade() && self.state == State::Done && !self.brought_version()
+    }
 }
 
 /// Reads a list of events; a service without any may say `null`.

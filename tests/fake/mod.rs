@@ -1,6 +1,7 @@
 //! haled and hale-session as others see them on the bus, without anything behind them. What they do
 //! follows CONTRACTS.md of core and the way haled answers: within three seconds, and with `running`
-//! while it still finds out what there is to do.
+//! while it still finds out what there is to do. From then on there is an event, but none for what only
+//! looks.
 
 #![allow(dead_code)] // the example and the tests use different parts of it
 
@@ -28,10 +29,13 @@ pub struct State {
     pub newer: Option<Value>,
     /// The answer of `GetRules`; an older haled has none.
     pub rules: Option<Value>,
-    /// Whether it knows `bootc_check`.
-    pub can_check: bool,
-    /// So many answers to a request are `running` before anything is written down.
-    pub planning: u32,
+    /// An older haled: it does not know `bootc_check`, and writes nothing down before it knows what
+    /// there is to do.
+    pub old: bool,
+    /// So many answers are `running` before a look is over, or an older haled knows what there is to do.
+    pub thinking: u32,
+    /// It takes long to find out what there is to do; [`Shared::planned`] ends it.
+    pub slow: bool,
     /// An error for every call: the last part of its name.
     pub trouble: Option<&'static str>,
     /// The properties of the session.
@@ -58,6 +62,16 @@ impl Shared {
     /// The calls since the last time.
     pub fn calls(&self) -> Vec<String> {
         std::mem::take(&mut self.now().calls)
+    }
+
+    /// haled has found out what there is to do, and asks the person.
+    pub fn planned(&self) {
+        let mut s = self.now();
+        let Some(i) = s.events.iter().position(|e| e["state"] == "running" && !e["will"].is_null()) else { return };
+        s.events[i]["title"] = s.events[i]["will"].take();
+        s.events[i]["state"] = "waiting".into();
+        let (id, title) = (s.events[i]["id"].clone(), s.events[i]["title"].clone());
+        s.pending.insert(0, json!({"id": id, "title": title, "asked": {"who": "Hale Merkezi", "quote": ""}}));
     }
 
     /// haled on this bus. It is gone when the connection is dropped.
@@ -140,23 +154,37 @@ struct System(Shared);
 
 impl System {
     /// What needs approval: first haled finds out what there is to do, then the person is asked.
-    fn ask(s: &mut State, title: (&str, &str), tool: &str, action: &str) -> String {
-        if let Some(open) = s.events.iter().find(|e| e["state"] == "waiting") {
-            return answer("pending_approval", open["id"].as_str().unwrap(), &Value::Null);
+    fn ask(shared: &Shared, will: (&str, &str), tool: &str, action: &str) -> String {
+        let mut s = shared.now();
+        if let Some(open) = s.events.iter().find(|e| e["state"] == "waiting" || !e["will"].is_null()) {
+            let status = if open["state"] == "waiting" { "pending_approval" } else { "running" };
+            return answer(status, open["id"].as_str().unwrap(), &Value::Null);
         }
         let id = format!("new{}", s.events.len());
-        if s.planning > 0 {
-            s.planning -= 1;
+        if s.old && s.is_thinking() {
             return answer("running", &id, &Value::Null);
         }
-        let title = json!({"tr": title.0, "en": title.1});
+        let looking = json!({"tr": "Yeni sürüm aranıyor", "en": "Looking for a new version"});
         s.events.insert(
             0,
             json!({"id": id, "time": now(), "actor": "user", "uid": 1000, "tool": tool, "action": action,
-                   "title": title, "detail": {"tr": "", "en": ""}, "state": "waiting", "undo": "no", "reason": ""}),
+                   "title": looking, "detail": {"tr": "", "en": ""}, "state": "running", "undo": "no", "reason": "",
+                   "will": {"tr": will.0, "en": will.1}}),
         );
-        s.pending.insert(0, json!({"id": id, "title": title, "asked": {"who": "Hale Merkezi", "quote": ""}}));
+        if s.slow {
+            return answer("running", &id, &Value::Null);
+        }
+        drop(s);
+        shared.planned();
         answer("pending_approval", &id, &Value::Null)
+    }
+}
+
+impl State {
+    fn is_thinking(&mut self) -> bool {
+        let still = self.thinking > 0;
+        self.thinking = self.thinking.saturating_sub(1);
+        still
     }
 }
 
@@ -169,18 +197,21 @@ impl System {
 
     async fn set_mode(&self, mode: &str, #[zbus(connection)] c: &Connection) -> Result<String, Trouble> {
         const STRICT: [&str; 3] = ["locked", "hybrid", "autonomous"];
-        let answer = {
+        let at = |m: &str| STRICT.iter().position(|x| *x == m).unwrap_or_default();
+        let raises = {
             let mut s = self.0.now();
             check(&s)?;
             s.calls.push(format!("SetMode {mode}"));
-            let at = |m: &str| STRICT.iter().position(|x| *x == m).unwrap_or_default();
-            if at(mode) <= at(&s.mode) {
+            let raises = at(mode) > at(&s.mode);
+            if !raises {
                 s.mode = mode.to_owned();
-                answer("ok", "", &Value::Null)
-            } else {
-                let title = ("Memo’nun yetkisi artacak", "Memo will be allowed to do more");
-                System::ask(&mut s, title, "hale", "mode")
             }
+            raises
+        };
+        let answer = if raises {
+            System::ask(&self.0, ("Memo’nun yetkisi artacak", "Memo will be allowed to do more"), "hale", "mode")
+        } else {
+            answer("ok", "", &Value::Null)
         };
         tell(c, &["ModeChanged", "PendingChanged", "EventsChanged"]).await?;
         Ok(answer)
@@ -217,30 +248,37 @@ impl System {
     async fn execute(&self, request: &str, #[zbus(connection)] c: &Connection) -> Result<String, Trouble> {
         let asked: Value = serde_json::from_str(request).map_err(|e| Trouble::Invalid(e.to_string()))?;
         let (tool, action) = (asked["tool"].as_str().unwrap_or_default(), asked["action"].as_str().unwrap_or_default());
-        let answer = {
+        let (old, newer) = {
             let mut s = self.0.now();
             check(&s)?;
             if action != "bootc_status" {
                 s.calls.push(format!("{tool}.{action} {}", asked["args"]).replace(" null", ""));
             }
-            match action {
-                "bootc_status" => answer("ok", "", &s.images),
-                "bootc_check" if s.can_check => {
-                    if let Some(newer) = s.newer.clone() {
-                        s.images["available"] = newer;
-                    }
-                    answer("ok", "", &s.images)
-                }
-                "bootc_upgrade" if s.newer.is_none() => answer("ok", "", &s.images),
-                "bootc_upgrade" => {
-                    System::ask(&mut s, ("Yeni sürüm indirilecek", "The new version will be downloaded"), tool, action)
-                }
-                "bootc_rollback" => {
-                    System::ask(&mut s, ("Önceki sürüme dönülecek", "The previous version will be used"), tool, action)
-                }
-                "start" => answer("ok", "", &Value::Null),
-                _ => return Err(Trouble::Invalid(format!("there is no action {tool}.{action}"))),
+            (s.old, s.newer.is_some())
+        };
+        let look = || {
+            let mut s = self.0.now();
+            // It has a name, but nobody will ever find an event with it.
+            if s.is_thinking() {
+                return answer("running", "a look", &Value::Null);
             }
+            if let Some(newer) = s.newer.clone() {
+                s.images["available"] = newer;
+            }
+            answer("ok", "", &s.images)
+        };
+        let answer = match action {
+            "bootc_status" => answer("ok", "", &self.0.now().images),
+            "bootc_check" if !old => look(),
+            "bootc_upgrade" if !newer => answer("ok", "", &self.0.now().images),
+            "bootc_upgrade" => {
+                System::ask(&self.0, ("Yeni sürüm indirilecek", "The new version will be downloaded"), tool, action)
+            }
+            "bootc_rollback" => {
+                System::ask(&self.0, ("Önceki sürüme dönülecek", "The previous version will be used"), tool, action)
+            }
+            "start" => answer("ok", "", &Value::Null),
+            _ => return Err(Trouble::Invalid(format!("there is no action {tool}.{action}"))),
         };
         if action != "bootc_status" {
             tell(c, &["PendingChanged", "EventsChanged"]).await?;

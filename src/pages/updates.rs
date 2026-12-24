@@ -19,8 +19,10 @@ pub enum Situation {
     Looking,
     /// The person has to allow it.
     Waiting(Way),
-    /// It is being done; the event that tells about it, if there is one.
-    Busy(Way, Option<Box<Event>>),
+    /// It is being done, as haled tells it.
+    Busy(Box<Event>),
+    /// The previous version is being put in place, more is not known yet.
+    Returning,
     /// This version starts with the next restart.
     Ready(Words),
     /// The previous version starts with the next restart.
@@ -53,18 +55,19 @@ pub fn situation(app: &Center) -> Situation {
     }
     if let Some(job) = app.image_job() {
         let event = app.events.get().and_then(|all| all.iter().find(|e| !job.event.is_empty() && e.id == job.event));
-        return match job.step {
-            Step::Waiting => Situation::Waiting(way(job)),
-            Step::Running => Situation::Busy(way(job), event.cloned().map(Box::new)),
-            Step::Asked | Step::Settling if job.deed == Deed::GoBack => Situation::Busy(Way::Back, None),
-            Step::Asked | Step::Settling => Situation::Looking,
+        return match (job.step, event) {
+            (Step::Waiting, _) => Situation::Waiting(way(job)),
+            // Also for the moment between its end and the new list of versions.
+            (Step::Running | Step::Settling, Some(e)) => Situation::Busy(Box::new(e.clone())),
+            _ if job.deed == Deed::GoBack => Situation::Returning,
+            _ => Situation::Looking,
         };
     }
     if let Some(e) = app.image_work() {
         let way = if e.is_upgrade() { Way::Up } else { Way::Back };
         return match e.state {
             State::Waiting => Situation::Waiting(way),
-            _ => Situation::Busy(way, Some(Box::new(e.clone()))),
+            _ => Situation::Busy(Box::new(e.clone())),
         };
     }
     let i = match &app.images {
@@ -106,8 +109,8 @@ pub fn name_of(image: &Image, running: &Image) -> Words {
 fn words(app: &Center, now: &Situation) -> (Words, Words) {
     let goes_on = || {
         t(
-            "Bilgisayarı kullanmaya devam edebilirsin, bu pencereyi kapatmak da indirmeyi durdurmaz.",
-            "You can go on using the computer. Closing this window does not stop the download.",
+            "Bilgisayarı kullanmaya devam edebilirsin. Bu pencereyi kapatsan da sürer.",
+            "You can go on using the computer. It continues even if you close this window.",
         )
     };
     match now {
@@ -130,10 +133,10 @@ fn words(app: &Center, now: &Situation) -> (Words, Words) {
                 "When you allow it on the approval screen, the previous version starts with the next restart.",
             ),
         ),
-        Situation::Busy(Way::Up, _) => {
-            (t("Yeni sürüm indiriliyor.", "The new version is being downloaded."), goes_on())
-        }
-        Situation::Busy(Way::Back, _) => {
+        // It may be looking for the version, downloading it or getting it ready.
+        Situation::Busy(e) if e.is_upgrade() && e.is_open() => (parts::sentence(&e.title), goes_on()),
+        Situation::Busy(e) => (parts::sentence(&e.title), Words::default()),
+        Situation::Returning => {
             (t("Önceki sürüm hazırlanıyor.", "The previous version is being prepared."), Words::default())
         }
         Situation::Ready(name) => (
@@ -181,7 +184,7 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
     if early {
         env.again_in(400.0 - env.now);
     }
-    let detail = if let Situation::Busy(_, Some(e)) = &now { how_far(e) } else { None };
+    let detail = if let Situation::Busy(e) = &now { how_far(e) } else { None };
     let images = app.images.get().map(|i| versions(app, i));
     let opening = parts::opening(env, title, more).opacity(if early { 0.0 } else { 1.0 });
     parts::page([Some(opening), detail, parts::news(app), images])
@@ -257,7 +260,7 @@ pub fn actions(app: &Center) -> Vec<Node<Msg>> {
             all.push(action(t("Onay ekranını aç", "Open the approval screen"), Msg::Do(Deed::ShowApproval)).node());
             all
         }
-        Situation::Busy(..) => stop(app, t("Durdur", "Stop")).into_iter().collect(),
+        Situation::Busy(_) | Situation::Returning => stop(app, t("Durdur", "Stop")).into_iter().collect(),
         Situation::Ready(_) | Situation::GoesBack(_) => vec![restart()],
         Situation::Failed(_) => vec![action(t("Yeniden dene", "Try again"), Msg::Do(Deed::Upgrade)).node()],
         Situation::Available(_) => vec![action(t("İndir", "Download"), Msg::Do(Deed::Upgrade)).node()],

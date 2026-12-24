@@ -213,17 +213,20 @@ impl Center {
         self.events.get()?.iter().find(|e| e.is_about_image() && e.is_open())
     }
 
-    /// The newest event about a new version, if it did not work and nothing has gone well since.
+    /// The last attempt to bring in the new version that is known, if it did not work.
     pub fn failed_upgrade(&self) -> Option<&Event> {
-        // haled writes nothing down when there was nothing new. A failure that is not followed by
+        // When no new version is known, only the look for one failed: that happens to every computer
+        // without a network, and it looks again by itself.
+        self.images.get()?.available.as_ref()?;
+        // haled may write nothing down when there was nothing new. A failure that is not followed by
         // another one for so long was followed by such a quiet success.
         let old = self.looked.unwrap_or(0).max(self.now() - FAILURES_COUNT_FOR);
         self.events.get()?.iter().find(|e| e.is_upgrade()).filter(|e| e.state == State::Failed && e.time > old)
     }
 }
 
-/// Three days, in milliseconds: new versions are looked for every day.
-const FAILURES_COUNT_FOR: i64 = 3 * 24 * 60 * 60 * 1000;
+/// A day, in milliseconds: new versions are looked for several times a day.
+const FAILURES_COUNT_FOR: i64 = 24 * 60 * 60 * 1000;
 
 /// Finds out from the times of the pictures whether the person came back to a window that was left
 /// open: they want to see how things are now, and no timer has to look for it.

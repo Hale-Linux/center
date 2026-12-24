@@ -98,6 +98,13 @@ fn the_page_does_not_flash_what_was_true_before() {
 fn a_new_version_that_could_not_be_downloaded_can_be_tried_again() {
     let mut play = page();
     let why = "İnternet bağlantısı yok. Bağlanınca yeniden dene.";
+    // As long as no new version is known, only the look for one failed. The computer looks again.
+    play.change(Heard::Events, |w| w.events = Ok(download("failed", why)));
+    play.shows("Bilinen yeni sürüm yok.");
+    play.change(Heard::Events, |w| {
+        w.events = Ok(download("waiting", ""));
+        w.images = Ok(images(AVAILABLE));
+    });
     play.change(Heard::Events, |w| w.events = Ok(download("failed", why)));
     play.shows("Son güncelleme olmadı.");
     play.shows(why);
@@ -106,9 +113,54 @@ fn a_new_version_that_could_not_be_downloaded_can_be_tried_again() {
     assert_eq!(deed, Deed::Upgrade);
     // This time there was nothing new. haled writes that down nowhere; the page must not go on
     // telling about the old failure.
+    play.world.borrow_mut().images = Ok(images(""));
     play.tell(Told::Did(job, Ok(answer(Status::Ok, "", ("", "")))));
     play.shows("Sistem güncel.");
     play.hides("Son güncelleme olmadı.");
+}
+
+/// haled needs a while to find out what there is to do, and says so in an event.
+#[test]
+fn the_approval_screen_opens_whatever_is_heard_first() {
+    let look = |state| {
+        let words = ["Yeni sürüm aranıyor", "Looking for a new version", "", ""];
+        list(&[about_image(&event("50", 0, "user", words, state, "no"), "bootc_upgrade")])
+    };
+    for order in [[Heard::Events, Heard::Pending], [Heard::Pending, Heard::Events]] {
+        let mut play = page();
+        play.world.borrow_mut().images = Ok(images(AVAILABLE));
+        play.stage.press(hale_ui::Code::F(5));
+        play.stage.advance(1200.0);
+        let (job, deed) = play.press("action");
+        assert_eq!(deed, Deed::Upgrade);
+        play.world.borrow_mut().events = Ok(look("running"));
+        play.tell(Told::Did(job, Ok(answer(Status::Running, "50", ("", "")))));
+        play.shows("Yeni sürüm aranıyor.");
+        play.shows("Bu pencereyi kapatsan da sürer.");
+        assert_eq!(play.deeds(), []);
+        play.world.borrow_mut().events = Ok(look("waiting"));
+        play.world.borrow_mut().pending = Ok(waiting(&[("50", "Sistem güncellenecek", "The system will be updated")]));
+        for heard in order {
+            play.tell(Told::Heard(heard));
+        }
+        play.shows("Yeni sürüm için onayın bekleniyor.");
+        assert_eq!(play.deeds(), [(0, Deed::ShowApproval)], "once");
+    }
+}
+
+#[test]
+fn a_look_that_found_nothing_is_no_update() {
+    let mut play = page();
+    let (job, _) = play.press("action");
+    let words = ["Yeni sürüm arandı", "Looked for a new version", "Sistem güncel, sürüm 0.2.", "Up to date."];
+    let done = about_image(&event("50", 0, "user", words, "done", "no"), "bootc_upgrade");
+    play.world.borrow_mut().events = Ok(list(&[done]));
+    play.tell(Told::Did(job, Ok(answer(Status::Running, "50", ("", "")))));
+    play.shows("Sistem güncel.");
+    assert!(play.stage.click("page status"));
+    play.stage.advance(1200.0);
+    play.shows("Her şey yolunda.");
+    play.shows("Dün 09:20");
 }
 
 #[test]
@@ -116,8 +168,9 @@ fn a_failure_of_last_week_is_no_news() {
     let mut play = page();
     let words = ["Güncelleme", "Update", "İnternet yoktu.", "There was no internet."];
     let old = about_image(&event("9", 8 * 24 * 3_600_000, "system", words, "failed", "no"), "bootc_upgrade");
+    play.world.borrow_mut().images = Ok(images(AVAILABLE));
     play.change(Heard::Events, |w| w.events = Ok(list(&[old])));
-    play.shows("Bilinen yeni sürüm yok.");
+    play.shows("Yeni bir sürüm var.");
 }
 
 #[test]
@@ -177,7 +230,7 @@ fn a_job_nobody_hears_of_any_more_is_looked_for() {
     let mut play = page();
     let (job, _) = play.press("action");
     play.tell(Told::Did(job, Ok(answer(Status::Running, "50", ("", "")))));
-    play.shows("Yeni sürüm indiriliyor.");
+    play.shows("Yeni sürüm aranıyor.");
     play.asked();
     // The signal got lost.
     play.world.borrow_mut().events = Ok(download("done", ""));

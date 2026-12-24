@@ -88,10 +88,15 @@ fn a_new_version_and_a_failed_one_are_told() {
 
     let words = ["Güncelleme", "Update", "Disk dolu.", "The disk is full."];
     let failed = about_image(&event("70", 0, "system", words, "failed", "no"), "bootc_upgrade");
-    let mut play = page(|w| w.events = Ok(list(&[failed])));
+    let mut play = page(|w| {
+        w.events = Ok(list(std::slice::from_ref(&failed)));
+        w.images = Ok(images(AVAILABLE));
+    });
     play.shows("Son güncelleme olmadı.");
     play.shows("Disk dolu.");
     assert_eq!(play.press("action").1, Deed::Upgrade);
+    // Without a network even the look for a new version fails. That is nothing to worry about.
+    page(|w| w.events = Ok(list(&[failed]))).shows("Her şey yolunda.");
 }
 
 #[test]

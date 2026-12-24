@@ -192,7 +192,10 @@ impl Center {
             }
             match event.state {
                 State::Running => self.jobs[i].step = Step::Running,
-                State::Waiting => self.jobs[i].step = Step::Waiting,
+                State::Waiting => {
+                    self.jobs[i].step = Step::Waiting;
+                    self.show_approval(i);
+                }
                 State::Failed => self.failed(i, event.detail, cx),
                 State::Refused => self.refused(i, event.detail, cx),
                 State::Done | State::Undone | State::Other => self.succeeded(i, cx),
@@ -203,12 +206,13 @@ impl Center {
     /// Something waits for the person. If they asked for it here a moment ago, the approval screen
     /// opens by itself: that is what they are waiting for.
     pub(super) fn something_waits(&mut self) {
-        let Some(waiting) = self.pending.get() else { return };
-        if waiting.is_empty() {
-            return;
-        }
-        let asked = |j: &Job| j.deed.lasts() && !j.shown && matches!(j.step, Step::Asked | Step::Waiting);
-        if let Some(i) = self.jobs.iter().position(asked) {
+        let Some([first, rest @ ..]) = self.pending.get().map(Vec::as_slice) else { return };
+        // As long as haled has not answered, nobody knows the name of a job; then it is most likely this.
+        let asked = |j: &Job| match j.step {
+            Step::Asked => j.deed.lasts(),
+            _ => first.id == j.event || rest.iter().any(|p| p.id == j.event),
+        };
+        if let Some(i) = self.jobs.iter().position(|j| !j.shown && asked(j)) {
             self.jobs[i].step = Step::Waiting;
             self.show_approval(i);
         }

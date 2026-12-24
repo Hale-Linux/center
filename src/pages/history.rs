@@ -31,17 +31,21 @@ pub fn draw(app: &Center, env: &Env) -> Node<Msg> {
         column([text(title).medium().node(), text(more).ink(Ink::Text2).max_width(parts::READABLE)]).gap(4.0)
     };
     let title = parts::title(env, t("Geçmiş", "History"));
-    let body = match &app.history.events {
-        Known::Asked => space(),
-        Known::No(why) => quiet(t("Geçmiş şu an görünmüyor.", "The history cannot be shown right now."), why.words()),
-        Known::Yes(all) if all.is_empty() => quiet(
+    // A look that found nothing did nothing to the computer.
+    let all: Option<Vec<&Event>> = app.history.events.get().map(|e| e.iter().filter(|e| !e.found_nothing()).collect());
+    let body = match (&app.history.events, all.as_deref()) {
+        (Known::No(why), _) => {
+            quiet(t("Geçmiş şu an görünmüyor.", "The history cannot be shown right now."), why.words())
+        }
+        (_, None) => space(),
+        (_, Some([])) => quiet(
             t("Henüz bir şey yapılmadı.", "Nothing has been done yet."),
             t(
                 "Senin, Memo’nun ve sistemin bu bilgisayarda yaptıkları burada görünür.",
                 "What you, Memo and the system do on this computer will be shown here.",
             ),
         ),
-        Known::Yes(all) => list(app, all),
+        (_, Some(all)) => list(app, all),
     };
     column([title, parts::news(app).unwrap_or_else(space), body]).gap(20.0).width(FILL).max_width(860.0)
 }
@@ -54,7 +58,7 @@ pub fn activity(app: &Center) -> Option<(RingState, Words, Words)> {
 }
 
 /// Every event below the name of its day.
-fn list(app: &Center, all: &[Event]) -> Node<Msg> {
+fn list(app: &Center, all: &[&Event]) -> Node<Msg> {
     let now = app.now();
     let mut rows = Vec::new();
     let mut last = None;
@@ -66,7 +70,8 @@ fn list(app: &Center, all: &[Event]) -> Node<Msg> {
         }
         rows.push(line(app, e));
     }
-    if all.len() as u32 >= app.history.most && app.history.most < 10 * PAGE_OF_EVENTS {
+    let there = app.history.events.get().map_or(0, Vec::len) as u32;
+    if there >= app.history.most && app.history.most < 10 * PAGE_OF_EVENTS {
         rows.push(
             link(t("Daha eskileri göster", "Show older ones"), Msg::More)
                 .id("more")

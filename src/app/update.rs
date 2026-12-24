@@ -254,7 +254,7 @@ impl Center {
 }
 
 fn last_update(events: &[Event]) -> Option<i64> {
-    events.iter().filter(|e| e.is_upgrade() && e.state == State::Done).map(|e| e.time).max()
+    events.iter().filter(|e| e.brought_version()).map(|e| e.time).max()
 }
 
 fn last_image_work(events: &[Event]) -> Option<(&str, State)> {

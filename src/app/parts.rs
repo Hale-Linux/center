@@ -104,6 +104,12 @@ pub fn both(a: Words, b: Words) -> Words {
     t(format!("{}, {}", a.tr, b.tr), format!("{}, {}", a.en, b.en))
 }
 
+/// A title as a sentence of its own.
+pub fn sentence(title: &Words) -> Words {
+    let end = |s: &str| if s.ends_with(['.', '?', '…']) || s.is_empty() { s.to_owned() } else { format!("{s}.") };
+    t(end(title.tr.trim_end()), end(title.en.trim_end()))
+}
+
 /// Puts a word of either language into a sentence: `with("{} hazır.", "{} is ready.", name)`.
 pub fn with(tr: &str, en: &str, words: &Words) -> Words {
     t(tr.replace("{}", words.get(Lang::Tr)), en.replace("{}", words.get(Lang::En)))
@@ -119,5 +125,6 @@ mod tests {
         assert_eq!((number(7), number(1_000_000)), (same("7"), t("1.000.000", "1,000,000")));
         assert_eq!(both(same("a"), Words::default()), same("a"));
         assert_eq!(with("{} hazır.", "{} is ready.", &t("Yeni", "New")), t("Yeni hazır.", "New is ready."));
+        assert_eq!(sentence(&t("İndiriliyor", "Downloading… ")), t("İndiriliyor.", "Downloading…"));
     }
 }

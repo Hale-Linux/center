@@ -10,8 +10,9 @@ use std::{
 pub(super) const PEER: Peer =
     Peer { name: Service::System.name(), path: "/org/halelinux/System1", interface: "org.halelinux.System1" };
 
-/// Looking for a new version can take this long before haled says anything about it.
-const SETTLE: Duration = Duration::from_secs(120);
+/// haled gives up before that: a minute and a half for finding out what there is to do, and two more
+/// for a look at a server.
+const SETTLE: Duration = Duration::from_secs(240);
 /// Never ask more often than this.
 const ROUND: Duration = Duration::from_secs(2);
 
@@ -68,17 +69,19 @@ impl System {
         self.settled(|| self.answer("Execute", &request))
     }
 
-    /// While haled is still finding out what there is to do, it answers `running` but has written
-    /// nothing down, so nobody could follow it, and if there is nothing to do nobody would hear of
-    /// it. An identical request joins the one that is under way, so asking again is safe.
+    /// An answer `running` is worth something only if haled has written an event down that can be
+    /// followed. It never does for what only looks, and older ones not before they know what there is
+    /// to do. An identical request joins the one that is under way, so it is safe to ask again.
     fn settled(&self, ask: impl Fn() -> Result<Answer, Trouble>) -> Result<Answer, Trouble> {
         let begin = Instant::now();
         loop {
             let round = Instant::now();
             let answer = ask()?;
-            let written = || Ok(self.events(20)?.iter().any(|e| e.id == answer.snapshot_id));
-            if answer.status != Status::Running || begin.elapsed() > SETTLE || written()? {
+            if answer.status != Status::Running || self.events(20)?.iter().any(|e| e.id == answer.snapshot_id) {
                 return Ok(answer);
+            }
+            if begin.elapsed() > SETTLE {
+                return Err(Trouble::Silent);
             }
             thread::sleep(ROUND.saturating_sub(round.elapsed()));
         }
