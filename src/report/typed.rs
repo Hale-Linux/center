@@ -76,8 +76,10 @@ fn looks(line: &str, add: Add) {
     }
     for (at, key) in line.match_indices("caption=\"") {
         let from = at + key.len();
-        let closes = |(i, _): &(usize, &str)| line[from + i + 1..].chars().next().is_none_or(|c| " ,;)]\n".contains(c));
-        if let Some((end, _)) = line[from..].match_indices('"').find(closes).filter(|(end, _)| *end > 0) {
+        // A title can have quotes in it: the last one that ends a word of the program closes it.
+        let rest = line[from..].split(key).next().unwrap_or_default();
+        let closes = |(i, _): &(usize, &str)| rest[i + 1..].chars().next().is_none_or(|c| "),\n".contains(c));
+        if let Some((end, _)) = rest.match_indices('"').rfind(closes).filter(|(end, _)| *end > 0) {
             add(from, from + end, Kind::File, &line[from..from + end]);
         }
     }
@@ -170,7 +172,7 @@ fn decoded(digits: &str) -> Option<String> {
         return None;
     }
     let value = |d: u8| if d.is_ascii_digit() { d - b'0' } else { d - b'A' + 10 };
-    let bytes: Vec<u8> = b.chunks_exact(2).map(|p| value(p[0]) << 4 | value(p[1])).collect();
+    let bytes: Vec<u8> = b.as_chunks().0.iter().map(|[high, low]| value(*high) << 4 | value(*low)).collect();
     let sign = |c: char| match c {
         '"' => '\'',
         c if c.is_control() => ' ',
