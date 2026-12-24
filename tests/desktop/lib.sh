@@ -1,6 +1,9 @@
 # What the tests in KWin have in common. Each of them runs through tests/wayland/kwin.sh of ui.
 bad=0
 ok() { if "${@:2}"; then echo "ok      $1"; else echo "FAILED  $1"; bad=1; fi; }
+# end: the last line of a test. The Makefile looks for its word, because proot returns the status of
+# whichever process ends last, and that may be one of the desktop's.
+end() { [[ $bad == 0 ]] && echo passed; }
 # kwin JAVASCRIPT: does something with the windows of the program, each of them as w
 kwin() {
   echo "for (const w of workspace.windowList()) if (w.desktopFileName == 'org.halelinux.center') { $1 }" >/run-test/do.js

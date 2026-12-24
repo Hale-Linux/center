@@ -21,4 +21,4 @@ kwin 'w.closeWindow();'
 wait $center; ok "the window closes" test $? = 0
 wait $second; ok "the second one too" test $? = 0
 kill $fake
-[[ $bad == 0 ]]
+end

@@ -12,4 +12,4 @@ ok "it stays without the services" kill -0 $center
 cost "without services" $center 2
 input down 29 tap 16 up 29 wait 800   # Ctrl+Q
 wait $center; ok "Ctrl+Q ends it without an error" test $? = 0
-[[ $bad == 0 ]]
+end

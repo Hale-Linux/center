@@ -15,8 +15,8 @@ input tap 1 wait 1000                 # Esc: not now
 shot update-6-ready
 ok "it is still there" kill -0 $center
 sed 's/^/called  /' /run-test/calls
-ok "nobody asks twice" test "$(grep -c bootc_check /run-test/calls)" = 1
+ok "the download is asked for once" test "$(grep -c bootc_upgrade /run-test/calls)" = 1
 kwin 'w.closeWindow();'
 wait $center; ok "the window closes" test $? = 0
 kill $fake
-[[ $bad == 0 ]]
+end

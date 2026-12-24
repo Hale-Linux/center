@@ -29,10 +29,12 @@ desktop: build
 	$(CARGO) build --release --locked --example fake-hale
 	$(CARGO) build --release --locked --manifest-path $(UI)/Cargo.toml --target-dir target/ui -p hale-ui \
 		--features wayland --example fake-input
+	mkdir -p tests/out
 	for test in alone update window; do \
 		$(UI)/tests/wayland/kwin.sh -r $(TREE) -x $(SCALE) -o tests/out/desktop-$(SCALE) -t tests/desktop/$$test.sh \
 			$(PROGRAM) data/org.halelinux.center.desktop tests/desktop/lib.sh target/release/examples/fake-hale \
-			target/ui/release/examples/fake-input || exit 1; \
+			target/ui/release/examples/fake-input | tee tests/out/$$test.log; \
+		grep -qx passed tests/out/$$test.log || exit 1; \
 	done
 
 install:
