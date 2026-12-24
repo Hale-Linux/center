@@ -1,0 +1,212 @@
+//! From looking for a new version to the restart, and what can go wrong on the way.
+
+mod world;
+
+use hale_center::{
+    app::Page,
+    bus::Heard,
+    model::{Images, Status, Trouble},
+    work::{Deed, Source, Told},
+};
+use hale_ui::t;
+use world::{AVAILABLE, NEXT, NOW, Play, World, about_image, answer, event, images, list, waiting};
+
+/// A download as haled tells about it.
+fn download(state: &str, detail: &str) -> Vec<hale_center::model::Event> {
+    let words = ["Yeni sürüm indiriliyor", "Downloading the new version", detail, detail];
+    list(&[about_image(&event("50", 0, "user", words, state, "no"), "bootc_upgrade")])
+}
+
+fn page() -> Play {
+    let mut play = Play::usual(World::ordinary(), Page::Updates);
+    play.world.borrow_mut().events = Ok(Vec::new());
+    play.tell(Told::Heard(Heard::Events));
+    play.asked();
+    play
+}
+
+#[test]
+fn a_new_version_is_looked_for_downloaded_and_started() {
+    let mut play = page();
+    play.shows("Bilinen yeni sürüm yok.");
+    let (job, deed) = play.press("action");
+    assert_eq!(deed, Deed::Look);
+    play.shows("Yeni sürüm aranıyor.");
+    play.keep("updates/way-1-looking");
+    assert!(play.stage.click("action") && play.deeds().is_empty(), "once is enough");
+
+    // There is one. Nothing was downloaded yet.
+    play.world.borrow_mut().images = Ok(images(AVAILABLE));
+    play.tell(Told::Did(job, Ok(answer(Status::Ok, "", ("", "")))));
+    play.shows("Yeni bir sürüm var.");
+    play.shows("24 Aralık 2026 sürümü.");
+    play.keep("updates/way-2-available");
+
+    // Bringing it in needs the approval screen, which opens by itself.
+    let (job, deed) = play.press("action");
+    assert_eq!(deed, Deed::Upgrade);
+    play.world.borrow_mut().pending =
+        Ok(waiting(&[("50", "Yeni sürüm indirilecek", "The new version will be downloaded")]));
+    play.tell(Told::Did(
+        job,
+        Ok(answer(Status::PendingApproval, "50", ("Onay ekranında.", "On the approval screen."))),
+    ));
+    play.shows("Yeni sürüm için onayın bekleniyor.");
+    play.shows("Onayını bekliyor");
+    assert_eq!(play.deeds(), [(0, Deed::ShowApproval)]);
+    play.keep("updates/way-3-waiting");
+
+    // The person allowed it, and can see how far it is.
+    play.world.borrow_mut().events = Ok(download("running", "412 MB’ın 180 MB’ı indi."));
+    play.change(Heard::Pending, |w| w.pending = Ok(Vec::new()));
+    play.tell(Told::Heard(Heard::Events));
+    play.shows("Yeni sürüm indiriliyor.");
+    play.shows("412 MB’ın 180 MB’ı indi.");
+    play.keep("updates/way-4-downloading");
+    let (_, deed) = play.press("stop");
+    assert_eq!(deed, Deed::Cancel(Source::System, "50".into()));
+
+    // It is there.
+    play.change(Heard::Events, |w| {
+        w.events = Ok(download("done", ""));
+        w.images = Ok(images(NEXT));
+    });
+    play.shows("Hale 0.3 hazır.");
+    play.keep("updates/way-5-ready");
+    assert_eq!(play.press("action").1, Deed::Restart);
+}
+
+#[test]
+fn the_page_does_not_flash_what_was_true_before() {
+    let mut play = page();
+    let (job, _) = play.press("action");
+    // The answer is there, the new list of versions is not.
+    play.world.borrow_mut().silent = true;
+    play.tell(Told::Did(job, Ok(answer(Status::Ok, "", ("", "")))));
+    play.shows("Yeni sürüm aranıyor.");
+    play.world.borrow_mut().silent = false;
+    play.tell(Told::Images(Ok(images(""))));
+    play.shows("Sistem güncel.");
+}
+
+#[test]
+fn a_new_version_that_could_not_be_downloaded_can_be_tried_again() {
+    let mut play = page();
+    let why = "İnternet bağlantısı yok. Bağlanınca yeniden dene.";
+    play.change(Heard::Events, |w| w.events = Ok(download("failed", why)));
+    play.shows("Son güncelleme olmadı.");
+    play.shows(why);
+    play.keep("updates/failed");
+    let (job, deed) = play.press("action");
+    assert_eq!(deed, Deed::Upgrade);
+    // This time there was nothing new. haled writes that down nowhere; the page must not go on
+    // telling about the old failure.
+    play.tell(Told::Did(job, Ok(answer(Status::Ok, "", ("", "")))));
+    play.shows("Sistem güncel.");
+    play.hides("Son güncelleme olmadı.");
+}
+
+#[test]
+fn a_failure_of_last_week_is_no_news() {
+    let mut play = page();
+    let words = ["Güncelleme", "Update", "İnternet yoktu.", "There was no internet."];
+    let old = about_image(&event("9", 8 * 24 * 3_600_000, "system", words, "failed", "no"), "bootc_upgrade");
+    play.change(Heard::Events, |w| w.events = Ok(list(&[old])));
+    play.shows("Bilinen yeni sürüm yok.");
+}
+
+#[test]
+fn what_the_computer_does_by_itself_is_shown_but_cannot_be_stopped() {
+    let mut play = page();
+    let words = ["Yeni sürüm indiriliyor", "Downloading the new version", "", ""];
+    let own = |state| list(&[about_image(&event("9", 0, "system", words, state, "no"), "bootc_upgrade")]);
+    play.change(Heard::Events, |w| w.events = Ok(own("running")));
+    play.shows("Yeni sürüm indiriliyor.");
+    play.hides("Durdur");
+    // When it is done, the versions are asked for although nobody here wanted it.
+    play.change(Heard::Events, |w| {
+        w.events = Ok(own("done"));
+        w.images = Ok(images(NEXT));
+    });
+    play.shows("Hale 0.3 hazır.");
+}
+
+#[test]
+fn the_previous_version_is_one_press_away() {
+    let mut play = page();
+    let (job, deed) = play.press("go back");
+    assert_eq!(deed, Deed::GoBack);
+    play.shows("Önceki sürüm hazırlanıyor.");
+    play.world.borrow_mut().images = Ok(Images { goes_back: true, ..images("") });
+    let words = ["Önceki sürüm seçildi", "The previous version was chosen", "", ""];
+    let back = about_image(&event("51", 0, "user", words, "done", "yes"), "bootc_rollback");
+    play.world.borrow_mut().events = Ok(list(&[back]));
+    play.tell(Told::Did(job, Ok(answer(Status::Ok, "51", ("", "")))));
+    play.shows("Önceki sürüme dönülecek.");
+    play.shows("Sırada");
+    play.keep("updates/goes-back");
+    // And back again.
+    assert_eq!(play.press("call off").1, Deed::Undo(Source::System, "51".into()));
+}
+
+#[test]
+fn a_refusal_is_said_and_leaves_everything_as_it_was() {
+    let mut play = page();
+    let (job, _) = play.press("action");
+    let text = (
+        "Bu isteği az önce geri çevirdin. Bir dakika sonra yeniden sorulabilir.",
+        "You turned this down a moment ago.",
+    );
+    play.tell(Told::Did(job, Ok(answer(Status::Denied, "", text))));
+    play.shows(text.0);
+    play.shows("Bilinen yeni sürüm yok.");
+    play.keep("updates/refused");
+    // It is gone with the next page.
+    assert!(play.stage.click("page status") && play.stage.click("page updates"));
+    play.stage.advance(300.0);
+    play.hides(text.0);
+}
+
+#[test]
+fn a_job_nobody_hears_of_any_more_is_looked_for() {
+    let mut play = page();
+    let (job, _) = play.press("action");
+    play.tell(Told::Did(job, Ok(answer(Status::Running, "50", ("", "")))));
+    play.shows("Yeni sürüm indiriliyor.");
+    play.asked();
+    // The signal got lost.
+    play.world.borrow_mut().events = Ok(download("done", ""));
+    play.world.borrow_mut().images = Ok(images(NEXT));
+    play.stage.advance(21_000.0);
+    play.shows("Hale 0.3 hazır.");
+    play.asked();
+    play.stage.advance(3_600_000.0);
+    assert_eq!(play.asked(), [], "nothing is asked while nothing happens");
+}
+
+#[test]
+fn versions_that_cannot_be_read_can_be_asked_again() {
+    let mut world = World::ordinary();
+    let why = t("Sürümler okunamadı, hiçbir şey değişmedi.", "The versions could not be read. Nothing was changed.");
+    world.images = Err(Trouble::Said(why.clone()));
+    let mut play = Play::usual(world, Page::Updates);
+    play.shows("Sürümler şu an görünmüyor.");
+    play.shows(&why.tr);
+    play.keep("updates/unknown");
+    play.world.borrow_mut().images = Ok(images(""));
+    assert!(play.stage.click("action"));
+    play.stage.advance(1000.0);
+    play.shows("Bilinen yeni sürüm yok.");
+}
+
+#[test]
+fn two_versions_of_one_day_are_told_apart_by_the_time() {
+    let mut world = World::ordinary();
+    let same = r#","next":{"version":"0.2","time":"2026-12-23T20:30:00Z","digest":"sha256:aa"}"#;
+    world.images = Ok(images(same));
+    let play = Play::usual(world, Page::Updates);
+    play.shows("23 Aralık 2026, 23:30");
+    play.shows("23 Aralık 2026, 21:04");
+    play.keep("updates/one-day");
+    assert_eq!(hale_center::time::date(NOW).tr, "24 Aralık 2026");
+}
