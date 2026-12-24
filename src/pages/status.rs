@@ -75,7 +75,7 @@ fn about_images(app: &Center, images: Option<&Images>) -> Option<Attention> {
     if let Some(e) = app.failed_upgrade() {
         return Some(Attention::UpdateFailed(e.detail.clone()));
     }
-    i.available.as_ref().map(|new| Attention::Available(name_of(new, &i.running)))
+    i.newer().map(|new| Attention::Available(name_of(new, &i.running)))
 }
 
 impl Attention {

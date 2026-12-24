@@ -195,6 +195,8 @@ pub fn images(more: &str) -> Images {
 
 pub const NEXT: &str = r#","next":{"version":"0.3","time":"2026-12-24T17:30:00Z","digest":"sha256:aa"}"#;
 pub const AVAILABLE: &str = r#","available":{"version":"0.2","time":"2026-12-24T17:30:00Z","digest":"sha256:aa"}"#;
+pub const OLDER: &str =
+    r#","available":{"version":"0.0","time":"2026-12-01T17:30:00Z","digest":"sha256:aa","older":true}"#;
 
 pub fn waiting(all: &[(&str, &str, &str)]) -> Vec<Pending> {
     let one = |(id, tr, en): &(&str, &str, &str)| {

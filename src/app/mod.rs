@@ -240,7 +240,7 @@ impl Center {
     pub fn failed_upgrade(&self) -> Option<&Event> {
         // When no new version is known, only the look for one failed: that happens to every computer
         // without a network, and it looks again by itself.
-        self.images.get()?.available.as_ref()?;
+        self.images.get()?.newer()?;
         // haled may write nothing down when there was nothing new. A failure that is not followed by
         // another one for so long was followed by such a quiet success.
         let old = self.looked.unwrap_or(0).max(self.now() - FAILURES_COUNT_FOR);

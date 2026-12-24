@@ -9,7 +9,7 @@ use hale_center::{
     work::{Deed, Source, Told},
 };
 use hale_ui::t;
-use world::{AVAILABLE, NEXT, NOW, Play, World, about_image, answer, event, images, list, waiting};
+use world::{AVAILABLE, NEXT, NOW, OLDER, Play, World, about_image, answer, event, images, list, waiting};
 
 /// A download as haled tells about it.
 fn download(state: &str, detail: &str) -> Vec<hale_center::model::Event> {
@@ -223,6 +223,18 @@ fn the_previous_version_is_one_press_away() {
     play.keep("updates/goes-back");
     // And back again.
     assert_eq!(play.press("call off").1, Deed::Undo(Source::System, "51".into()));
+}
+
+#[test]
+fn an_older_version_on_the_server_is_no_new_one() {
+    let mut play = page();
+    play.change(Heard::Events, |w| {
+        w.events = Ok(download("waiting", ""));
+        w.images = Ok(images(OLDER));
+    });
+    play.change(Heard::Events, |w| w.events = Ok(download("failed", "İnternet yoktu.")));
+    play.shows("Bilinen yeni sürüm yok.");
+    assert_eq!(play.press("action").1, Deed::Look);
 }
 
 #[test]

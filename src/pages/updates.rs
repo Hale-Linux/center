@@ -84,7 +84,7 @@ pub fn situation(app: &Center) -> Situation {
     if let Some(e) = app.failed_upgrade() {
         return Situation::Failed(e.detail.clone());
     }
-    match &i.available {
+    match i.newer() {
         Some(new) => Situation::Available(name_of(new, &i.running)),
         None => Situation::Fine,
     }

@@ -9,7 +9,7 @@ use hale_center::{
     model::{Images, Status, Trouble},
     work::{Ask, Deed, Told},
 };
-use world::{AVAILABLE, NEXT, Play, World, about_image, answer, event, images, list, waiting};
+use world::{AVAILABLE, NEXT, OLDER, Play, World, about_image, answer, event, images, list, waiting};
 
 const GB: u64 = 1_000_000_000;
 
@@ -116,6 +116,15 @@ fn a_restart_that_leads_back_is_announced() {
     let play = page(|w| w.images = Ok(Images { goes_back: true, ..images("") }));
     play.shows("Önceki sürüme dönülecek.");
     play.shows("Bilgisayar yeniden başlayınca şununla açılır: Hale 0.1. Dosyaların, uygulamaların, parolan ve ayarların kalır.");
+}
+
+#[test]
+fn only_a_new_version_is_called_one() {
+    page(|w| w.images = Ok(images(OLDER))).shows("Her şey yolunda.");
+    // Nor the one that somebody went back from.
+    let mut back = images(AVAILABLE);
+    back.previous = back.available.clone();
+    page(|w| w.images = Ok(back)).shows("Her şey yolunda.");
 }
 
 #[test]

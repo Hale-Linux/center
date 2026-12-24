@@ -16,6 +16,8 @@ pub struct Image {
     pub time: String,
     /// The one name that is never the same twice.
     pub digest: String,
+    /// It is on the server and was not made after the one that runs, or nobody can tell.
+    pub older: bool,
 }
 
 impl Image {
@@ -49,6 +51,15 @@ pub struct Images {
     pub available: Option<Image>,
     /// The previous one starts after a restart.
     pub goes_back: bool,
+}
+
+impl Images {
+    /// The version on the server, if it is a new one. The one that somebody went back from is not: it is
+    /// still on this computer.
+    pub fn newer(&self) -> Option<&Image> {
+        let is_here = |i: &Image| self.previous.as_ref().is_some_and(|p| p.digest == i.digest);
+        self.available.as_ref().filter(|i| !i.older && !is_here(i))
+    }
 }
 
 #[cfg(test)]
