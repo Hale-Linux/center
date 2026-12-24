@@ -3,6 +3,7 @@
 use super::{Asked, IMAGE_TOOL, Trouble, cut, list, read, shorten, title};
 use hale_ui::Words;
 use serde::{Deserialize, Deserializer, de::DeserializeOwned};
+use std::collections::HashSet;
 
 /// The tool of the restore points.
 pub const POINTS_TOOL: &str = "sys_btrfs_snapshot";
@@ -173,10 +174,12 @@ impl Event {
     }
 }
 
-/// Reads a list of events; a service without any may say `null`.
+/// Reads a list of events; a service without any may say `null`. Of two with one name the first stays: a press
+/// on the second would open the first.
 pub fn events(json: &str) -> Result<Vec<Event>, Trouble> {
     let mut all: Vec<Event> = list(read(json)?);
-    all.retain(|e| !e.id.is_empty() && !e.title.is_empty());
+    let mut seen = HashSet::new();
+    all.retain(|e| !e.id.is_empty() && !e.title.is_empty() && seen.insert(e.id.clone()));
     all.truncate(MOST_EVENTS);
     for e in &mut all {
         title(&mut e.title, TITLE);
@@ -279,6 +282,8 @@ mod tests {
         assert_eq!((all[0].actor, all[0].state, all[0].undo), (Actor::Memo, State::Done, Undo::Yes));
         assert_eq!((all[1].actor, all[1].state, all[1].undo), (Actor::Other, State::Other, Undo::No));
         assert_eq!(events("null").unwrap(), []);
+        let twice = r#"[{"id":"1","time":9,"title":{"tr":"a"}}, {"id":"1","time":5,"title":{"tr":"b"}}]"#;
+        assert_eq!(events(twice).unwrap().iter().map(|e| e.time).collect::<Vec<_>>(), [9]);
         // Who asked is told since 24 December; what cannot be understood costs nothing.
         let who = r#"[{"id":"1","title":{"tr":"a"},"asked":{"who":"Memo","known":true}},
                       {"id":"2","title":{"tr":"b"},"asked":"Memo"}, {"id":"3","title":{"tr":"c"}}]"#;
